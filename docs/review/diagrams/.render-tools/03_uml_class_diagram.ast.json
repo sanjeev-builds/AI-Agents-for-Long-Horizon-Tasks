@@ -1,0 +1,475 @@
+{
+  "type": "class",
+  "getClasses": {
+    "Orchestrator": {
+      "id": "Orchestrator",
+      "type": "",
+      "label": "Orchestrator",
+      "text": "Orchestrator",
+      "shape": "classBox",
+      "cssClasses": "default",
+      "methods": [
+        {
+          "memberType": "method",
+          "visibility": "+",
+          "classifier": "",
+          "text": "\\+run_task(task_id, user_goal) : TaskState",
+          "id": "run_task",
+          "parameters": "task_id, user_goal",
+          "returnType": "TaskState"
+        },
+        {
+          "memberType": "method",
+          "visibility": "-",
+          "classifier": "",
+          "text": "\\-_finalize_goal() : TaskState",
+          "id": "_finalize_goal",
+          "parameters": "",
+          "returnType": "TaskState"
+        }
+      ],
+      "members": [],
+      "annotations": [],
+      "styles": [],
+      "domId": "classId-Orchestrator-0"
+    },
+    "Planner": {
+      "id": "Planner",
+      "type": "",
+      "label": "Planner",
+      "text": "Planner",
+      "shape": "classBox",
+      "cssClasses": "default",
+      "methods": [
+        {
+          "memberType": "method",
+          "visibility": "+",
+          "classifier": "",
+          "text": "\\+create_plan() : TaskPlan",
+          "id": "create_plan",
+          "parameters": "",
+          "returnType": "TaskPlan"
+        },
+        {
+          "memberType": "method",
+          "visibility": "+",
+          "classifier": "",
+          "text": "\\+replan() : TaskPlan",
+          "id": "replan",
+          "parameters": "",
+          "returnType": "TaskPlan"
+        }
+      ],
+      "members": [],
+      "annotations": [],
+      "styles": [],
+      "domId": "classId-Planner-1"
+    },
+    "Executor": {
+      "id": "Executor",
+      "type": "",
+      "label": "Executor",
+      "text": "Executor",
+      "shape": "classBox",
+      "cssClasses": "default",
+      "methods": [
+        {
+          "memberType": "method",
+          "visibility": "+",
+          "classifier": "",
+          "text": "\\+execute_subtask() : ExecutionReport",
+          "id": "execute_subtask",
+          "parameters": "",
+          "returnType": "ExecutionReport"
+        }
+      ],
+      "members": [],
+      "annotations": [],
+      "styles": [],
+      "domId": "classId-Executor-2"
+    },
+    "IndependentVerifier": {
+      "id": "IndependentVerifier",
+      "type": "",
+      "label": "IndependentVerifier",
+      "text": "IndependentVerifier",
+      "shape": "classBox",
+      "cssClasses": "default",
+      "methods": [
+        {
+          "memberType": "method",
+          "visibility": "+",
+          "classifier": "",
+          "text": "\\+bind_contract() : RevenueTaskContract",
+          "id": "bind_contract",
+          "parameters": "",
+          "returnType": "RevenueTaskContract"
+        },
+        {
+          "memberType": "method",
+          "visibility": "+",
+          "classifier": "",
+          "text": "\\+verify_subtask() : VerificationEvidence",
+          "id": "verify_subtask",
+          "parameters": "",
+          "returnType": "VerificationEvidence"
+        },
+        {
+          "memberType": "method",
+          "visibility": "+",
+          "classifier": "",
+          "text": "\\+verify_goal_contract() : GoalVerification",
+          "id": "verify_goal_contract",
+          "parameters": "",
+          "returnType": "GoalVerification"
+        }
+      ],
+      "members": [],
+      "annotations": [],
+      "styles": [],
+      "domId": "classId-IndependentVerifier-3"
+    },
+    "TaskStateStore": {
+      "id": "TaskStateStore",
+      "type": "",
+      "label": "TaskStateStore",
+      "text": "TaskStateStore",
+      "shape": "classBox",
+      "cssClasses": "default",
+      "methods": [
+        {
+          "memberType": "method",
+          "visibility": "+",
+          "classifier": "",
+          "text": "\\+initialize_task() : TaskState",
+          "id": "initialize_task",
+          "parameters": "",
+          "returnType": "TaskState"
+        },
+        {
+          "memberType": "method",
+          "visibility": "+",
+          "classifier": "",
+          "text": "\\+apply_plan() : TaskState",
+          "id": "apply_plan",
+          "parameters": "",
+          "returnType": "TaskState"
+        },
+        {
+          "memberType": "method",
+          "visibility": "+",
+          "classifier": "",
+          "text": "\\+record_goal_verification() : TaskState",
+          "id": "record_goal_verification",
+          "parameters": "",
+          "returnType": "TaskState"
+        },
+        {
+          "memberType": "method",
+          "visibility": "+",
+          "classifier": "",
+          "text": "\\+load() : TaskState",
+          "id": "load",
+          "parameters": "",
+          "returnType": "TaskState"
+        }
+      ],
+      "members": [],
+      "annotations": [],
+      "styles": [],
+      "domId": "classId-TaskStateStore-4"
+    },
+    "ReplanningPolicy": {
+      "id": "ReplanningPolicy",
+      "type": "",
+      "label": "ReplanningPolicy",
+      "text": "ReplanningPolicy",
+      "shape": "classBox",
+      "cssClasses": "default",
+      "methods": [
+        {
+          "memberType": "method",
+          "visibility": "+",
+          "classifier": "",
+          "text": "\\+evaluate_post_subtask() : PolicyDecision",
+          "id": "evaluate_post_subtask",
+          "parameters": "",
+          "returnType": "PolicyDecision"
+        }
+      ],
+      "members": [],
+      "annotations": [],
+      "styles": [],
+      "domId": "classId-ReplanningPolicy-5"
+    },
+    "BudgetController": {
+      "id": "BudgetController",
+      "type": "",
+      "label": "BudgetController",
+      "text": "BudgetController",
+      "shape": "classBox",
+      "cssClasses": "default",
+      "methods": [
+        {
+          "memberType": "method",
+          "visibility": "+",
+          "classifier": "",
+          "text": "\\+check_budget() : BudgetCheckResult",
+          "id": "check_budget",
+          "parameters": "",
+          "returnType": "BudgetCheckResult"
+        }
+      ],
+      "members": [],
+      "annotations": [],
+      "styles": [],
+      "domId": "classId-BudgetController-6"
+    },
+    "EventLogger": {
+      "id": "EventLogger",
+      "type": "",
+      "label": "EventLogger",
+      "text": "EventLogger",
+      "shape": "classBox",
+      "cssClasses": "default",
+      "methods": [
+        {
+          "memberType": "method",
+          "visibility": "+",
+          "classifier": "",
+          "text": "\\+log_event() : LogEntry",
+          "id": "log_event",
+          "parameters": "",
+          "returnType": "LogEntry"
+        }
+      ],
+      "members": [],
+      "annotations": [],
+      "styles": [],
+      "domId": "classId-EventLogger-7"
+    },
+    "WorkspaceToolRegistry": {
+      "id": "WorkspaceToolRegistry",
+      "type": "",
+      "label": "WorkspaceToolRegistry",
+      "text": "WorkspaceToolRegistry",
+      "shape": "classBox",
+      "cssClasses": "default",
+      "methods": [
+        {
+          "memberType": "method",
+          "visibility": "+",
+          "classifier": "",
+          "text": "\\+execute_tool() : dict",
+          "id": "execute_tool",
+          "parameters": "",
+          "returnType": "dict"
+        },
+        {
+          "memberType": "method",
+          "visibility": "+",
+          "classifier": "",
+          "text": "\\+available_tool_names() : list",
+          "id": "available_tool_names",
+          "parameters": "",
+          "returnType": "list"
+        }
+      ],
+      "members": [],
+      "annotations": [],
+      "styles": [],
+      "domId": "classId-WorkspaceToolRegistry-8"
+    },
+    "OllamaClient": {
+      "id": "OllamaClient",
+      "type": "",
+      "label": "OllamaClient",
+      "text": "OllamaClient",
+      "shape": "classBox",
+      "cssClasses": "default",
+      "methods": [
+        {
+          "memberType": "method",
+          "visibility": "+",
+          "classifier": "",
+          "text": "\\+generate_structured() : BaseModel",
+          "id": "generate_structured",
+          "parameters": "",
+          "returnType": "BaseModel"
+        }
+      ],
+      "members": [],
+      "annotations": [],
+      "styles": [],
+      "domId": "classId-OllamaClient-9"
+    },
+    "TaskState": {
+      "id": "TaskState",
+      "type": "",
+      "label": "TaskState",
+      "text": "TaskState",
+      "shape": "classBox",
+      "cssClasses": "default",
+      "methods": [],
+      "members": [
+        {
+          "memberType": "attribute",
+          "visibility": "+",
+          "classifier": "",
+          "text": "\\+TaskOverallStatus overall_status",
+          "id": "TaskOverallStatus overall_status"
+        },
+        {
+          "memberType": "attribute",
+          "visibility": "+",
+          "classifier": "",
+          "text": "\\+RevenueTaskContract acceptance_contract",
+          "id": "RevenueTaskContract acceptance_contract"
+        },
+        {
+          "memberType": "attribute",
+          "visibility": "+",
+          "classifier": "",
+          "text": "\\+GoalVerification goal_verification",
+          "id": "GoalVerification goal_verification"
+        },
+        {
+          "memberType": "attribute",
+          "visibility": "+",
+          "classifier": "",
+          "text": "\\+dict artifacts",
+          "id": "dict artifacts"
+        }
+      ],
+      "annotations": [],
+      "styles": [],
+      "domId": "classId-TaskState-10"
+    }
+  },
+  "getRelations": [
+    {
+      "id1": "Orchestrator",
+      "id2": "Planner",
+      "relation": {
+        "type1": "none",
+        "type2": 3,
+        "lineType": 0
+      },
+      "relationTitle1": "none",
+      "relationTitle2": "none"
+    },
+    {
+      "id1": "Orchestrator",
+      "id2": "Executor",
+      "relation": {
+        "type1": "none",
+        "type2": 3,
+        "lineType": 0
+      },
+      "relationTitle1": "none",
+      "relationTitle2": "none"
+    },
+    {
+      "id1": "Orchestrator",
+      "id2": "IndependentVerifier",
+      "relation": {
+        "type1": "none",
+        "type2": 3,
+        "lineType": 0
+      },
+      "relationTitle1": "none",
+      "relationTitle2": "none"
+    },
+    {
+      "id1": "Orchestrator",
+      "id2": "TaskStateStore",
+      "relation": {
+        "type1": "none",
+        "type2": 3,
+        "lineType": 0
+      },
+      "relationTitle1": "none",
+      "relationTitle2": "none"
+    },
+    {
+      "id1": "Orchestrator",
+      "id2": "ReplanningPolicy",
+      "relation": {
+        "type1": "none",
+        "type2": 3,
+        "lineType": 0
+      },
+      "relationTitle1": "none",
+      "relationTitle2": "none"
+    },
+    {
+      "id1": "Orchestrator",
+      "id2": "BudgetController",
+      "relation": {
+        "type1": "none",
+        "type2": 3,
+        "lineType": 0
+      },
+      "relationTitle1": "none",
+      "relationTitle2": "none"
+    },
+    {
+      "id1": "Orchestrator",
+      "id2": "EventLogger",
+      "relation": {
+        "type1": "none",
+        "type2": 3,
+        "lineType": 0
+      },
+      "relationTitle1": "none",
+      "relationTitle2": "none"
+    },
+    {
+      "id1": "Planner",
+      "id2": "OllamaClient",
+      "relation": {
+        "type1": "none",
+        "type2": 3,
+        "lineType": 0
+      },
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "LLMClientProtocol"
+    },
+    {
+      "id1": "Executor",
+      "id2": "OllamaClient",
+      "relation": {
+        "type1": "none",
+        "type2": 3,
+        "lineType": 0
+      },
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "LLMClientProtocol"
+    },
+    {
+      "id1": "Executor",
+      "id2": "WorkspaceToolRegistry",
+      "relation": {
+        "type1": "none",
+        "type2": 3,
+        "lineType": 0
+      },
+      "relationTitle1": "none",
+      "relationTitle2": "none"
+    },
+    {
+      "id1": "TaskStateStore",
+      "id2": "TaskState",
+      "relation": {
+        "type1": "none",
+        "type2": 3,
+        "lineType": 0
+      },
+      "relationTitle1": "none",
+      "relationTitle2": "none",
+      "title": "persists"
+    }
+  ]
+}

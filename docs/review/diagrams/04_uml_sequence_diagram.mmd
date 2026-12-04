@@ -1,0 +1,24 @@
+%% AAFLHT / Retry sequence
+%% Validated against local implementation; see README.md for scope and evidence.
+sequenceDiagram
+    participant P as Planner
+    participant O as Orchestrator
+    participant E as Executor
+    participant T as Tools
+    participant V as Verifier
+    participant S as StateStore
+    Note over P,S: Scripted demo_run.py retry with budget available<br/>Setup: bind contract -> initialize_task -> create/validate plan -> apply_plan
+    loop Attempt 1 fails then attempt 2 succeeds
+        O->>E: execute_subtask(subtask, facts, limits)
+        E->>T: Attempt 1: write_json_file<br/>Attempt 2: aggregate_csv_by_month
+        E-->>O: ExecutionReport - claimed_success=True
+        O->>S: record_execution_report(report): UNTRUSTED
+        O->>V: verify_subtask(subtask)
+        V-->>O: Evidence: false then true (99999.0 vs 18250.75)
+        O->>S: record_verification_outcome(evidence)
+        Note over O,S: If unfinished: policy -> RETRY -> queue_for_retry<br/>Repeated failure / blocker: REPLAN or ABORT (outside this trace)
+    end
+    O->>V: verify_goal_contract(original contract)
+    V-->>O: GoalVerification with file hashes
+    O->>S: record_goal_verification(goal): COMPLETED
+    %% All Store mutations are called by Orchestrator. No direct verifier writes.

@@ -1,0 +1,275 @@
+{
+  "type": "flowchart-v2",
+  "getVertices": {
+    "USER": {
+      "id": "USER",
+      "labelType": "string",
+      "domId": "flowchart-USER-0",
+      "styles": [],
+      "classes": [],
+      "text": "User / caller",
+      "type": "square",
+      "props": {}
+    },
+    "P1": {
+      "id": "P1",
+      "labelType": "string",
+      "domId": "flowchart-P1-1",
+      "styles": [],
+      "classes": [],
+      "text": "1.0 / Orchestrator<br>Contract lifecycle + dispatch",
+      "type": "square",
+      "props": {}
+    },
+    "P2": {
+      "id": "P2",
+      "labelType": "string",
+      "domId": "flowchart-P2-2",
+      "styles": [],
+      "classes": [],
+      "text": "2.0 / Planner<br>Plan validation",
+      "type": "square",
+      "props": {}
+    },
+    "P3": {
+      "id": "P3",
+      "labelType": "string",
+      "domId": "flowchart-P3-3",
+      "styles": [],
+      "classes": [],
+      "text": "3.0 / Executor + tools<br>Bounded fresh-context work",
+      "type": "square",
+      "props": {}
+    },
+    "P4": {
+      "id": "P4",
+      "labelType": "string",
+      "domId": "flowchart-P4-4",
+      "styles": [],
+      "classes": [],
+      "text": "4.0 / Verifier<br>Read-only checks + final gate",
+      "type": "square",
+      "props": {}
+    },
+    "P5": {
+      "id": "P5",
+      "labelType": "string",
+      "domId": "flowchart-P5-5",
+      "styles": [],
+      "classes": [],
+      "text": "5.0 / StateStore<br>State invariants + digests",
+      "type": "square",
+      "props": {}
+    },
+    "P6": {
+      "id": "P6",
+      "labelType": "string",
+      "domId": "flowchart-P6-6",
+      "styles": [],
+      "classes": [],
+      "text": "6.0 / Budget + policy<br>Limits + recovery decisions",
+      "type": "square",
+      "props": {}
+    },
+    "LLM": {
+      "id": "LLM",
+      "labelType": "string",
+      "domId": "flowchart-LLM-7",
+      "styles": [],
+      "classes": [],
+      "text": "Ollama<br>Structured JSON",
+      "type": "square",
+      "props": {}
+    },
+    "D1": {
+      "id": "D1",
+      "labelType": "string",
+      "domId": "flowchart-D1-8",
+      "styles": [],
+      "classes": [],
+      "text": "D1 / Workspace<br>CSV + JSON files",
+      "type": "cylinder",
+      "props": {}
+    },
+    "D2": {
+      "id": "D2",
+      "labelType": "string",
+      "domId": "flowchart-D2-9",
+      "styles": [],
+      "classes": [],
+      "text": "D2 / task_state.json",
+      "type": "cylinder",
+      "props": {}
+    },
+    "D3": {
+      "id": "D3",
+      "labelType": "string",
+      "domId": "flowchart-D3-10",
+      "styles": [],
+      "classes": [],
+      "text": "D3 / events.jsonl",
+      "type": "cylinder",
+      "props": {}
+    }
+  },
+  "getEdges": [
+    {
+      "start": "USER",
+      "end": "P1",
+      "type": "double_arrow_point",
+      "text": "request / TaskState",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_USER_P1_0"
+    },
+    {
+      "start": "P1",
+      "end": "P2",
+      "type": "double_arrow_point",
+      "text": "goal, snapshot / plan",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_P1_P2_0"
+    },
+    {
+      "start": "P1",
+      "end": "P3",
+      "type": "double_arrow_point",
+      "text": "subtask, facts / report",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_P1_P3_0"
+    },
+    {
+      "start": "P1",
+      "end": "P4",
+      "type": "double_arrow_point",
+      "text": "spec, checks / evidence",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_P1_P4_0"
+    },
+    {
+      "start": "P1",
+      "end": "P5",
+      "type": "double_arrow_point",
+      "text": "updates / snapshot",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_P1_P5_0"
+    },
+    {
+      "start": "P1",
+      "end": "P6",
+      "type": "double_arrow_point",
+      "text": "state, time / decision",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_P1_P6_0"
+    },
+    {
+      "start": "P2",
+      "end": "LLM",
+      "type": "double_arrow_point",
+      "text": "TaskPlan",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_P2_LLM_0"
+    },
+    {
+      "start": "P3",
+      "end": "LLM",
+      "type": "double_arrow_point",
+      "text": "ExecutorStepDecision",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_P3_LLM_0"
+    },
+    {
+      "start": "P3",
+      "end": "D1",
+      "type": "double_arrow_point",
+      "text": "file reads / writes",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_P3_D1_0"
+    },
+    {
+      "start": "D1",
+      "end": "P4",
+      "type": "arrow_point",
+      "text": "source + output bytes",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_D1_P4_0"
+    },
+    {
+      "start": "D1",
+      "end": "P5",
+      "type": "arrow_point",
+      "text": "artifact hash rechecks",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_D1_P5_0"
+    },
+    {
+      "start": "P5",
+      "end": "D2",
+      "type": "double_arrow_point",
+      "text": "load / atomic save",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_P5_D2_0"
+    },
+    {
+      "start": "P1",
+      "end": "D3",
+      "type": "arrow_point",
+      "text": "EventLogger.log_event",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_P1_D3_0"
+    }
+  ],
+  "getSubGraphs": [],
+  "getClasses": {}
+}

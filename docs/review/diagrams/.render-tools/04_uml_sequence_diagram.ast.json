@@ -1,0 +1,199 @@
+{
+  "type": "sequence",
+  "getActors": {
+    "P": {
+      "name": "P",
+      "description": "Planner",
+      "wrap": false,
+      "links": {},
+      "properties": {},
+      "actorCnt": null,
+      "rectData": null,
+      "type": "participant",
+      "nextActor": "O"
+    },
+    "O": {
+      "name": "O",
+      "description": "Orchestrator",
+      "wrap": false,
+      "prevActor": "P",
+      "links": {},
+      "properties": {},
+      "actorCnt": null,
+      "rectData": null,
+      "type": "participant",
+      "nextActor": "E"
+    },
+    "E": {
+      "name": "E",
+      "description": "Executor",
+      "wrap": false,
+      "prevActor": "O",
+      "links": {},
+      "properties": {},
+      "actorCnt": null,
+      "rectData": null,
+      "type": "participant",
+      "nextActor": "T"
+    },
+    "T": {
+      "name": "T",
+      "description": "Tools",
+      "wrap": false,
+      "prevActor": "E",
+      "links": {},
+      "properties": {},
+      "actorCnt": null,
+      "rectData": null,
+      "type": "participant",
+      "nextActor": "V"
+    },
+    "V": {
+      "name": "V",
+      "description": "Verifier",
+      "wrap": false,
+      "prevActor": "T",
+      "links": {},
+      "properties": {},
+      "actorCnt": null,
+      "rectData": null,
+      "type": "participant",
+      "nextActor": "S"
+    },
+    "S": {
+      "name": "S",
+      "description": "StateStore",
+      "wrap": false,
+      "prevActor": "V",
+      "links": {},
+      "properties": {},
+      "actorCnt": null,
+      "rectData": null,
+      "type": "participant"
+    }
+  },
+  "getMessages": [
+    {
+      "id": "0",
+      "from": "P",
+      "to": "S",
+      "message": "Scripted demo_run.py retry with budget available<br/>Setup: bind contract -> initialize_task -> create/validate plan -> apply_plan",
+      "wrap": false,
+      "type": 2,
+      "placement": 2
+    },
+    {
+      "id": "1",
+      "message": "Attempt 1 fails then attempt 2 succeeds",
+      "wrap": false,
+      "type": 10,
+      "activate": false
+    },
+    {
+      "id": "2",
+      "from": "O",
+      "to": "E",
+      "message": "execute_subtask(subtask, facts, limits)",
+      "wrap": false,
+      "type": 0,
+      "activate": false
+    },
+    {
+      "id": "3",
+      "from": "E",
+      "to": "T",
+      "message": "Attempt 1: write_json_file<br/>Attempt 2: aggregate_csv_by_month",
+      "wrap": false,
+      "type": 0,
+      "activate": false
+    },
+    {
+      "id": "4",
+      "from": "E",
+      "to": "O",
+      "message": "ExecutionReport - claimed_success=True",
+      "wrap": false,
+      "type": 1,
+      "activate": false
+    },
+    {
+      "id": "5",
+      "from": "O",
+      "to": "S",
+      "message": "record_execution_report(report): UNTRUSTED",
+      "wrap": false,
+      "type": 0,
+      "activate": false
+    },
+    {
+      "id": "6",
+      "from": "O",
+      "to": "V",
+      "message": "verify_subtask(subtask)",
+      "wrap": false,
+      "type": 0,
+      "activate": false
+    },
+    {
+      "id": "7",
+      "from": "V",
+      "to": "O",
+      "message": "Evidence: false then true (99999.0 vs 18250.75)",
+      "wrap": false,
+      "type": 1,
+      "activate": false
+    },
+    {
+      "id": "8",
+      "from": "O",
+      "to": "S",
+      "message": "record_verification_outcome(evidence)",
+      "wrap": false,
+      "type": 0,
+      "activate": false
+    },
+    {
+      "id": "9",
+      "from": "O",
+      "to": "S",
+      "message": "If unfinished: policy -> RETRY -> queue_for_retry<br/>Repeated failure / blocker: REPLAN or ABORT (outside this trace)",
+      "wrap": false,
+      "type": 2,
+      "placement": 2
+    },
+    {
+      "id": "10",
+      "message": "",
+      "wrap": false,
+      "type": 11,
+      "activate": false
+    },
+    {
+      "id": "11",
+      "from": "O",
+      "to": "V",
+      "message": "verify_goal_contract(original contract)",
+      "wrap": false,
+      "type": 0,
+      "activate": false
+    },
+    {
+      "id": "12",
+      "from": "V",
+      "to": "O",
+      "message": "GoalVerification with file hashes",
+      "wrap": false,
+      "type": 1,
+      "activate": false
+    },
+    {
+      "id": "13",
+      "from": "O",
+      "to": "S",
+      "message": "record_goal_verification(goal): COMPLETED",
+      "wrap": false,
+      "type": 0,
+      "activate": false
+    }
+  ]
+}

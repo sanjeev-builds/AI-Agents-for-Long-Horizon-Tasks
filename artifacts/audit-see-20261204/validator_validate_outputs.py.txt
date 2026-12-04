@@ -1,0 +1,30 @@
+[
+  {
+    "state": "artifacts\\audit-see-20261204\\demo_offline_run\\demo1_offline_success\\task_state.json",
+    "total": "18250.75",
+    "months": {
+      "2026-01": "5000.50",
+      "2026-02": "7499.50",
+      "2026-03": "5750.75"
+    },
+    "contract_sha256": "b431a531b5beb9e752e890576e15cab1539cc094587e3fe23cc68b5289ed107a",
+    "report_sha256": "dcddb1431cbbf91ba7c042790f1e9743223178a52c9202994b4e4d8cdd6a1e97",
+    "source_sha256": "ad7a0ca3329e0678ead267e42929255fc3dc462b73627640a28837d58206a740",
+    "result": "passed"
+  },
+  {
+    "state": "artifacts\\audit-see-20261204\\demo_offline_run\\demo2_controlled_recovery\\task_state.json",
+    "total": "18250.75",
+    "months": {
+      "2026-01": "5000.50",
+      "2026-02": "7499.50",
+      "2026-03": "5750.75"
+    },
+    "contract_sha256": "98ff5ba399b27a16f739dca23435bf64df29c6023a3e8bd552a11e2ad95e7b3d",
+    "report_sha256": "dcddb1431cbbf91ba7c042790f1e9743223178a52c9202994b4e4d8cdd6a1e97",
+    "source_sha256": "ad7a0ca3329e0678ead267e42929255fc3dc462b73627640a28837d58206a740",
+    "result": "passed"
+  }
+]
+
+STDERR:

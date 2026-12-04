@@ -1,0 +1,35 @@
+flowchart LR
+    classDef rioFocus fill:#dbeafe,stroke:#1d4ed8,stroke-width:3px,color:#1e3a8a
+    classDef coreModule fill:#f8fafc,stroke:#475569,stroke-width:1.5px,color:#0f172a
+    classDef phase2Future fill:#fef3c7,stroke:#d97706,stroke-width:1.5px,stroke-dasharray: 5 5,color:#78350f
+
+    subgraph Phase1["AAFLHT Phase-I Implemented System (Sanjeev Kumar, R23EA106 — Single-Author Repo)"]
+        direction LR
+        subgraph PlanExec["Planning, Orchestration & Sandboxed Execution"]
+            ORCH["Orchestrator & Policy Loop (orchestrator.py, policy.py)"]:::coreModule
+            PLAN["LLM Planner & Lexical Validator (planner.py, llm_client.py)"]:::coreModule
+            EXEC["Fresh-Context Executor & 7 Safe Tools (executor.py, tools.py)"]:::coreModule
+        end
+
+        subgraph RioHighlight["RIO Internship Highlight: Deterministic Verification & Contract-Bound State"]
+            CONTRACT["Immutable Goal Contract (RevenueTaskSpec / RevenueTaskContract in schemas.py)"]:::rioFocus
+            VER["IndependentVerifier: Decimal CSV Oracle & Final Goal Gate (verifier.py)"]:::rioFocus
+            STORE["TaskStateStore & JSONL Audit Logger (state_store.py, logger.py)"]:::rioFocus
+        end
+    end
+
+    subgraph Phase2["Phase-II Roadmap Proposals (Deferred / Not Claimed in Phase-I)"]
+        P2_DOM["Multi-Domain Contract Registry"]:::phase2Future
+        P2_RES["Crash Resume & Durable Outbox Journal"]:::phase2Future
+        P2_EVAL["Comparative Long-Horizon Benchmark Suite"]:::phase2Future
+    end
+
+    PLAN -->|"Validated TaskPlan"| ORCH
+    ORCH -->|"SubtaskSpec"| EXEC
+    EXEC -->|"Untrusted ExecutionReport"| ORCH
+    CONTRACT -->|"Pinned source_sha256"| VER
+    ORCH -->|"Subtask & Goal Gate Checks"| VER
+    VER -->|"VerificationEvidence & GoalVerification"| STORE
+    STORE -->|"Authoritative TaskState"| ORCH
+    RioHighlight -.->|"Phase-II Extension"| Phase2
+

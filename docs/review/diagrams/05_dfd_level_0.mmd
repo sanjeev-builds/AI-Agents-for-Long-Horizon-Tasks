@@ -1,0 +1,18 @@
+%% AAFLHT / Data flow / context overview
+%% Validated against local implementation; see README.md for scope and evidence.
+flowchart LR
+    USER["User / application caller"]
+    SYS(("0 / AAFLHT<br/>Revenue-contract workflow"))
+    LLM["Local Ollama server<br/>Default model: qwen2.5:7b"]
+    WS[("D1 / Workspace files<br/>sales.csv + monthly_revenue.json")]
+    STATE[("D2 / task_state.json<br/>Contract, requirements, evidence,<br/>facts and artifact hashes")]
+    LOG[("D3 / events.jsonl<br/>Structured lifecycle records")]
+    USER -->|task_id, goal, configured spec| SYS
+    SYS -->|TaskState and terminal status| USER
+    SYS -->|prompts + JSON schemas| LLM
+    LLM -->|TaskPlan / ExecutorStepDecision| SYS
+    WS -->|CSV and artifact bytes| SYS
+    SYS -->|output writes; verified separately| WS
+    SYS <-->|load / atomic state save| STATE
+    SYS -->|append LogEntry| LOG
+    %% Context overview with internal stores exposed; not a strict single-process context DFD.

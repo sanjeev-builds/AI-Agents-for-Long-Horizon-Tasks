@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & environment
+.env
+.env.*
+!.env.example
+
+# Disposable runtime workspaces & temp files
+artifacts/pytest_tmp/
+workspace/demo_runs/
+workspace/api_runs/
+*.tmp
+.audit-run-20261112/
+
+# Large historical binary checkpoints (tracked locally, excluded from VCS bloat)
+artifacts/checkpoints/*.zip
+artifacts/audit-20261114-current/checkpoint.zip
+artifacts/historical_demo_runs/
+
+# Frontend build & dependencies
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/coverage/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/

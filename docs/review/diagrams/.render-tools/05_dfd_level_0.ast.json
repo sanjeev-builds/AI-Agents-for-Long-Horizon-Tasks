@@ -1,0 +1,165 @@
+{
+  "type": "flowchart-v2",
+  "getVertices": {
+    "USER": {
+      "id": "USER",
+      "labelType": "string",
+      "domId": "flowchart-USER-0",
+      "styles": [],
+      "classes": [],
+      "text": "User / application caller",
+      "type": "square",
+      "props": {}
+    },
+    "SYS": {
+      "id": "SYS",
+      "labelType": "string",
+      "domId": "flowchart-SYS-1",
+      "styles": [],
+      "classes": [],
+      "text": "0 / AAFLHT<br>Revenue-contract workflow",
+      "type": "circle",
+      "props": {}
+    },
+    "LLM": {
+      "id": "LLM",
+      "labelType": "string",
+      "domId": "flowchart-LLM-2",
+      "styles": [],
+      "classes": [],
+      "text": "Local Ollama server<br>Default model: qwen2.5:7b",
+      "type": "square",
+      "props": {}
+    },
+    "WS": {
+      "id": "WS",
+      "labelType": "string",
+      "domId": "flowchart-WS-3",
+      "styles": [],
+      "classes": [],
+      "text": "D1 / Workspace files<br>sales.csv + monthly_revenue.json",
+      "type": "cylinder",
+      "props": {}
+    },
+    "STATE": {
+      "id": "STATE",
+      "labelType": "string",
+      "domId": "flowchart-STATE-4",
+      "styles": [],
+      "classes": [],
+      "text": "D2 / task_state.json<br>Contract, requirements, evidence,<br>facts and artifact hashes",
+      "type": "cylinder",
+      "props": {}
+    },
+    "LOG": {
+      "id": "LOG",
+      "labelType": "string",
+      "domId": "flowchart-LOG-5",
+      "styles": [],
+      "classes": [],
+      "text": "D3 / events.jsonl<br>Structured lifecycle records",
+      "type": "cylinder",
+      "props": {}
+    }
+  },
+  "getEdges": [
+    {
+      "start": "USER",
+      "end": "SYS",
+      "type": "arrow_point",
+      "text": "task_id, goal, configured spec",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_USER_SYS_0"
+    },
+    {
+      "start": "SYS",
+      "end": "USER",
+      "type": "arrow_point",
+      "text": "TaskState and terminal status",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_SYS_USER_0"
+    },
+    {
+      "start": "SYS",
+      "end": "LLM",
+      "type": "arrow_point",
+      "text": "prompts + JSON schemas",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_SYS_LLM_0"
+    },
+    {
+      "start": "LLM",
+      "end": "SYS",
+      "type": "arrow_point",
+      "text": "TaskPlan / ExecutorStepDecision",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_LLM_SYS_0"
+    },
+    {
+      "start": "WS",
+      "end": "SYS",
+      "type": "arrow_point",
+      "text": "CSV and artifact bytes",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_WS_SYS_0"
+    },
+    {
+      "start": "SYS",
+      "end": "WS",
+      "type": "arrow_point",
+      "text": "output writes; verified separately",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_SYS_WS_0"
+    },
+    {
+      "start": "SYS",
+      "end": "STATE",
+      "type": "double_arrow_point",
+      "text": "load / atomic state save",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_SYS_STATE_0"
+    },
+    {
+      "start": "SYS",
+      "end": "LOG",
+      "type": "arrow_point",
+      "text": "append LogEntry",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_SYS_LOG_0"
+    }
+  ],
+  "getSubGraphs": [],
+  "getClasses": {}
+}

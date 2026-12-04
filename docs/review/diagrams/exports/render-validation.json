@@ -1,0 +1,53 @@
+{
+  "renderer": "Mermaid 11.12.0 parser AST + explicit PowerPoint SVG layout; sharp PNG",
+  "diagrams": [
+    {
+      "file": "01_system_architecture.mmd",
+      "syntax": "pass",
+      "nodes": 13,
+      "edges": 14,
+      "minimumTextPxAt1920": 21
+    },
+    {
+      "file": "02_execution_flowchart.mmd",
+      "syntax": "pass",
+      "nodes": 14,
+      "edges": 19,
+      "minimumTextPxAt1920": 21
+    },
+    {
+      "file": "03_uml_class_diagram.mmd",
+      "syntax": "pass",
+      "classes": 11,
+      "relations": 11,
+      "minimumTextPxAt1920": 22
+    },
+    {
+      "file": "04_uml_sequence_diagram.mmd",
+      "syntax": "pass",
+      "messages": 14,
+      "minimumTextPxAt1920": 23
+    },
+    {
+      "file": "05_dfd_level_0.mmd",
+      "syntax": "pass",
+      "nodes": 6,
+      "edges": 8,
+      "minimumTextPxAt1920": 21
+    },
+    {
+      "file": "06_dfd_level_1.mmd",
+      "syntax": "pass",
+      "nodes": 11,
+      "edges": 13,
+      "minimumTextPxAt1920": 21
+    },
+    {
+      "file": "07_rio_internship_module.mmd",
+      "syntax": "pass",
+      "nodes": 8,
+      "edges": 7,
+      "minimumTextPxAt1920": 21
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+%% AAFLHT / Execution and recovery
+%% Validated against local implementation; see README.md for scope and evidence.
+flowchart TB
+    subgraph SETUP["1 / Bind and plan"]
+        A["run_task<br/>task_id + user_goal"] --> B["Bind revenue_v1 contract<br/>initialize_task"]
+        B --> C{"Acceptance and<br/>pinned source?"}
+        C -->|yes| D["create_plan + validate_plan<br/>apply_plan"]
+    end
+    subgraph LOOP["2 / Execute and verify"]
+        E{"Budget within limits?"} -->|yes| F["Select next PENDING<br/>execute_subtask"]
+        F --> G["Record execution report<br/>UNTRUSTED or BLOCKED"]
+        G --> H["If not BLOCKED:<br/>verify_subtask + record evidence"]
+        H --> I{"All requirements<br/>COMPLETED?"}
+    end
+    subgraph RECOVERY["3 / Recover or finish"]
+        J["evaluate_post_subtask<br/>PROCEED / RETRY / REPLAN / ABORT"]
+        K["_finalize_goal<br/>Verify original contract<br/>Record goal; recheck file hashes"]
+        L(["COMPLETED<br/>Only on passing final gate"])
+        M(["BLOCKED<br/>Failure reason recorded"])
+        N(["BUDGET_EXCEEDED"])
+    end
+    D --> E
+    C -->|no: mark_failed| M
+    E -->|no| N
+    G -->|tool/runtime limit| N
+    I -->|yes| K
+    I -->|no| J
+    J -->|PROCEED| E
+    J -->|RETRY: queue_for_retry| E
+    J -->|REPLAN: replan + apply_plan| E
+    J -->|ABORT| M
+    K -->|pass| L
+    K -->|fail| M

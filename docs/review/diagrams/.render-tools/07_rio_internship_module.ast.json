@@ -1,0 +1,250 @@
+{
+  "type": "flowchart-v2",
+  "getVertices": {
+    "PLAN": {
+      "id": "PLAN",
+      "labelType": "string",
+      "domId": "flowchart-PLAN-0",
+      "styles": [],
+      "classes": [],
+      "text": "Planner<br>Lexical plan validation",
+      "type": "square",
+      "props": {}
+    },
+    "ORCH": {
+      "id": "ORCH",
+      "labelType": "string",
+      "domId": "flowchart-ORCH-1",
+      "styles": [],
+      "classes": [],
+      "text": "Orchestrator + policy<br>Single coordinating loop",
+      "type": "square",
+      "props": {}
+    },
+    "EXEC": {
+      "id": "EXEC",
+      "labelType": "string",
+      "domId": "flowchart-EXEC-2",
+      "styles": [],
+      "classes": [],
+      "text": "Executor + tools<br>Fresh context; 7-tool allowlist",
+      "type": "square",
+      "props": {}
+    },
+    "CONTRACT": {
+      "id": "CONTRACT",
+      "labelType": "string",
+      "domId": "flowchart-CONTRACT-3",
+      "styles": [],
+      "classes": [
+        "focus"
+      ],
+      "text": "RevenueTaskSpec / Contract<br>Workspace + pinned input hash",
+      "type": "square",
+      "props": {}
+    },
+    "VER": {
+      "id": "VER",
+      "labelType": "string",
+      "domId": "flowchart-VER-4",
+      "styles": [],
+      "classes": [
+        "focus"
+      ],
+      "text": "IndependentVerifier<br>Decimal revenue oracle<br>Original-contract final gate",
+      "type": "square",
+      "props": {}
+    },
+    "STORE": {
+      "id": "STORE",
+      "labelType": "string",
+      "domId": "flowchart-STORE-5",
+      "styles": [],
+      "classes": [
+        "focus"
+      ],
+      "text": "TaskStateStore<br>Contract, evidence + hashes",
+      "type": "square",
+      "props": {}
+    },
+    "LOG": {
+      "id": "LOG",
+      "labelType": "string",
+      "domId": "flowchart-LOG-6",
+      "styles": [],
+      "classes": [],
+      "text": "EventLogger<br>Append JSONL",
+      "type": "square",
+      "props": {}
+    },
+    "ROAD": {
+      "id": "ROAD",
+      "labelType": "string",
+      "domId": "flowchart-ROAD-7",
+      "styles": [],
+      "classes": [
+        "future"
+      ],
+      "text": "More contract domains<br>Crash resume + journal/outbox<br>Comparative evaluation",
+      "type": "square",
+      "props": {}
+    },
+    "RIO": {
+      "id": "RIO",
+      "labelType": "text",
+      "domId": "flowchart-RIO-20",
+      "styles": [],
+      "classes": [],
+      "text": "RIO",
+      "props": {}
+    }
+  },
+  "getEdges": [
+    {
+      "start": "PLAN",
+      "end": "ORCH",
+      "type": "double_arrow_point",
+      "text": "plan / replan",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_PLAN_ORCH_0"
+    },
+    {
+      "start": "ORCH",
+      "end": "EXEC",
+      "type": "double_arrow_point",
+      "text": "subtask / untrusted report",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_ORCH_EXEC_0"
+    },
+    {
+      "start": "CONTRACT",
+      "end": "VER",
+      "type": "arrow_point",
+      "text": "bind + verify",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_CONTRACT_VER_0"
+    },
+    {
+      "start": "ORCH",
+      "end": "VER",
+      "type": "double_arrow_point",
+      "text": "request / evidence",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_ORCH_VER_0"
+    },
+    {
+      "start": "ORCH",
+      "end": "STORE",
+      "type": "arrow_point",
+      "text": "record evidence + goal",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_ORCH_STORE_0"
+    },
+    {
+      "start": "ORCH",
+      "end": "LOG",
+      "type": "arrow_point",
+      "text": "events",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "normal",
+      "length": 1,
+      "id": "L_ORCH_LOG_0"
+    },
+    {
+      "start": "RIO",
+      "end": "ROAD",
+      "type": "arrow_point",
+      "text": "roadmap extension",
+      "labelType": "text",
+      "classes": [],
+      "isUserDefinedId": false,
+      "stroke": "dotted",
+      "length": 1,
+      "id": "L_RIO_ROAD_0"
+    }
+  ],
+  "getSubGraphs": [
+    {
+      "id": "RIO",
+      "nodes": [
+        "CONTRACT",
+        "VER",
+        "STORE"
+      ],
+      "title": "RIO focus / Verification and contract-bound state",
+      "classes": [],
+      "labelType": "string"
+    },
+    {
+      "id": "CURRENT",
+      "nodes": [
+        "PLAN",
+        "ORCH",
+        "EXEC",
+        "RIO",
+        "LOG"
+      ],
+      "title": "Phase I / Implemented Python modules",
+      "classes": [],
+      "labelType": "string"
+    },
+    {
+      "id": "FUTURE",
+      "nodes": [
+        "ROAD"
+      ],
+      "title": "Phase II / Proposals, not implemented",
+      "classes": [],
+      "labelType": "string"
+    }
+  ],
+  "getClasses": {
+    "focus": {
+      "id": "focus",
+      "styles": [
+        "fill:#dbeafe",
+        "stroke:#1d4ed8",
+        "stroke-width:2px",
+        "color:#172554"
+      ],
+      "textStyles": [
+        "color:#172554"
+      ]
+    },
+    "future": {
+      "id": "future",
+      "styles": [
+        "fill:#fff4d6",
+        "stroke:#b45309",
+        "stroke-width:2px",
+        "stroke-dasharray:5 5",
+        "color:#78350f"
+      ],
+      "textStyles": [
+        "color:#78350f"
+      ]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+==============================================================================
+  DEMO 2: Controlled Failure (Wrong Numbers Claimed) -> Verifier Rejects -> Retry Recovers
+==============================================================================
+  Demo validation: PASS (completed state, oracle totals, verified artifact digest)
+  Goal contract: PASS (075496e28892340531afab1b27ecbf9ffdb36f4b5eff8c8a2d5c7e208b2445f6)
+  Overall Task Status : COMPLETED
+  Subtask Attempts    : 2 (Attempt 1 rejected, Attempt 2 verified)
+
+  Event Trace Showing Rejection & Recovery:
+    01. task_initialized
+    02. plan_created
+    03. subtask_started
+    04. execution_reported -> claimed_success=True, recorded_status=untrusted
+    05. verification_completed -> passed=False, status=untrusted | Subtask 'subtask_1' FAILED independent verification (2/3 checks passed). Failures: Numerical verification FAILED on 'monthly_revenue.json': observed total_revenue=99999.0 does not match source CSV 'sales.csv' ground-truth total_revenue=18250.75.
+    06. policy_decision -> action=retry_subtask
+    07. subtask_queued_for_retry
+    08. subtask_started
+    09. execution_reported -> claimed_success=True, recorded_status=untrusted
+    10. verification_completed -> passed=True, status=completed | Subtask 'subtask_1' PASSED independent verification (3/3 deterministic checks succeeded).
+    11. goal_verification_completed
+    12. task_completed
+
+All demo artifacts saved under: C:\Users\Sanjeev\Desktop\STACK\AAFLHT\workspace\demo_runs\run_20261113_171920_980057

@@ -1,0 +1,43 @@
+flowchart TB
+    USER["External Entity: User / Application Caller"]
+    OLLAMA["External Entity: Local Ollama Server (qwen2.5:7b)"]
+
+    P1(("1.0 Contract Binding & Orchestration"))
+    P2(("2.0 LLM Planning & Plan Validation"))
+    P3(("3.0 Bounded Subtask Execution & Tools"))
+    P4(("4.0 Deterministic Subtask & Goal Verification"))
+    P5(("5.0 Authoritative State & Hash Management"))
+    P6(("6.0 Budget, Recovery Policy & Event Logging"))
+
+    D1[("D1: Workspace Files (sales.csv, monthly_revenue.json)")]
+    D2[("D2: Task State Store (task_state.json)")]
+    D3[("D3: Event Log Store (events.jsonl)")]
+
+    USER -->|"user_goal + RevenueTaskSpec"| P1
+    P1 -->|"bind_contract(spec)"| P4
+    P4 -->|"Read source_csv & compute SHA-256"| D1
+    P4 -->|"RevenueTaskContract + input_metadata"| P1
+
+    P1 -->|"user_goal, files, input_metadata / state_snapshot"| P2
+    P2 <-->|"JSON Schema /api/chat"| OLLAMA
+    P2 -->|"Validated TaskPlan (v1 / v2)"| P1
+
+    P1 -->|"SubtaskSpec + verified_facts"| P3
+    P3 <-->|"ExecutorStepDecision"| OLLAMA
+    P3 <-->|"Sandboxed CSV Read / JSON Write"| D1
+    P3 -->|"ExecutionReport (UNTRUSTED)"| P1
+
+    P1 -->|"verify_subtask() / verify_goal_contract()"| P4
+    P4 -->|"Read-only Decimal check & output SHA-256"| D1
+    P4 -->|"VerificationEvidence / GoalVerification"| P1
+
+    P1 -->|"Initialize, Apply Plan, Record Report/Evidence/Goal"| P5
+    P5 <-->|"Atomic save, immutable contract & digest check"| D2
+    P5 -->|"Updated TaskState snapshot"| P1
+
+    P1 -->|"TaskState + RequirementRecord + elapsed_seconds"| P6
+    P6 -->|"BudgetCheckResult & PolicyDecision (PROCEED/RETRY/REPLAN/ABORT)"| P1
+    P6 -->|"Append structured LogEntry"| D3
+
+    P1 -->|"Final Verified TaskState"| USER
+

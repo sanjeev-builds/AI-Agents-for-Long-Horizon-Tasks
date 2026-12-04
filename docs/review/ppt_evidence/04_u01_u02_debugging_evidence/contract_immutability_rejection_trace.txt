@@ -1,0 +1,5 @@
+1. Direct field mutation on frozen RevenueTaskContract raised ValidationError: 1 validation error for RevenueTaskContract
+output_json
+  Instance is frozen [type=frozen_instance, input_value='different.json', input_type=str]
+    For further information visit https://errors.pydantic.dev/2.13/v/frozen_instance
+2. Saving replaced acceptance_contract to TaskStateStore raised StateStoreError: The original task acceptance contract is immutable

@@ -1,0 +1,26 @@
+{
+  "run_directory": "c:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\workspace\\demo_runs\\run_20261113_171920_980057",
+  "source_csv_sha256": "ad7a0ca3329e0678ead267e42929255fc3dc462b73627640a28837d58206a740",
+  "monthly_revenue_json_sha256": "dcddb1431cbbf91ba7c042790f1e9743223178a52c9202994b4e4d8cdd6a1e97",
+  "decimal_oracle_ground_truth": {
+    "total_revenue": "18250.75",
+    "monthly_breakdown": {
+      "2026-01": "5000.50",
+      "2026-02": "7499.50",
+      "2026-03": "5750.75"
+    }
+  },
+  "demo1_live_success_check": {
+    "overall_status": "completed",
+    "goal_verification_passed": true,
+    "contract_sha256": "4ebbc65988f1a971d12b9398ab51fa24925c2b652d291360987db2bee22830d7",
+    "output_sha256_matches_disk": true
+  },
+  "demo2_controlled_recovery_check": {
+    "overall_status": "completed",
+    "attempts_recorded": 2,
+    "attempt_1_rejection_reason": "Subtask 'subtask_1' FAILED independent verification (2/3 checks passed). Failures: Numerical verification FAILED on 'monthly_revenue.json': observed total_revenue=99999.0 does not match source CSV 'sales.csv' ground-truth total_revenue=18250.75.",
+    "goal_verification_passed": true,
+    "contract_sha256": "075496e28892340531afab1b27ecbf9ffdb36f4b5eff8c8a2d5c7e208b2445f6"
+  }
+}

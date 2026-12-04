@@ -1,0 +1,43 @@
+flowchart TD
+    START(["Submit user_goal + RevenueTaskSpec"]) --> CHECK_SPEC{"Is acceptance spec provided?"}
+    CHECK_SPEC -->|"No (acceptance=None)"| REFUSE["initialize_task() + mark_failed(UNSUPPORTED_GOAL_CONTRACT)"]
+    REFUSE --> END_BLOCK(["Terminal State: BLOCKED"])
+
+    CHECK_SPEC -->|"Yes (revenue_v1)"| BIND["IndependentVerifier.bind_contract(spec) Pins workspace_root & source_sha256"]
+    BIND --> INIT["TaskStateStore.initialize_task(user_goal, acceptance_contract)"]
+    INIT --> SOURCE_OK{"Is source_csv present & pinned?"}
+    SOURCE_OK -->|"No (source_sha256 is None)"| MISSING_SRC["mark_failed(UNSATISFIED_GOAL_CONTRACT)"]
+    MISSING_SRC --> END_BLOCK
+
+    SOURCE_OK -->|"Yes"| PLAN["Planner.create_plan(user_goal, files, input_metadata) + validate_plan()"]
+    PLAN --> APPLY["TaskStateStore.apply_plan(plan) Note: acceptance_contract is IMMUTABLE"]
+
+    APPLY --> NEXT_SUB{"Select next IN_PROGRESS or PENDING SubtaskSpec"}
+    NEXT_SUB -->|"Subtask found"| BUDGET_CHK{"BudgetController.check_budget() Within rounds, tools, runtime?"}
+    BUDGET_CHK -->|"Exceeded"| EXCEED["TaskStateStore.mark_budget_exceeded()"]
+    EXCEED --> END_BUDGET(["Terminal State: BUDGET_EXCEEDED"])
+
+    BUDGET_CHK -->|"Within budget"| EXEC["Executor.execute_subtask() Fresh context + allowlisted tools"]
+    EXEC --> REC_EXEC["TaskStateStore.record_execution_report() Status = UNTRUSTED (or BLOCKED)"]
+    REC_EXEC --> IS_BLOCKED{"Did Executor report a blocker?"}
+
+    IS_BLOCKED -->|"No"| VERIFY_SUB["IndependentVerifier.verify_subtask() Deterministic read-only checks"]
+    VERIFY_SUB --> REC_VER["TaskStateStore.record_verification_outcome() Updates status & verified_artifacts"]
+    REC_VER --> POLICY["ReplanningPolicy.evaluate_post_subtask()"]
+    IS_BLOCKED -->|"Yes (status=BLOCKED)"| POLICY
+
+    POLICY -->|"PROCEED_NEXT_SUBTASK (Subtask COMPLETED)"| NEXT_SUB
+    POLICY -->|"RETRY_SUBTASK (1st failure, attempts <= max_retries)"| RETRY["TaskStateStore.queue_for_retry()"]
+    RETRY --> NEXT_SUB
+
+    POLICY -->|"REPLAN (Repeated failure or blocker, replan_count < max_replans)"| REPLAN["Planner.replan(state_snapshot, trigger_reason) Preserves COMPLETED subtasks; CANNOT modify acceptance_contract"]
+    REPLAN --> APPLY
+
+    POLICY -->|"ABORT_BLOCKED (Retries & replans exhausted)"| END_BLOCK
+
+    NEXT_SUB -->|"All planned subtasks COMPLETED"| GOAL_GATE["Orchestrator._finalize_goal() IndependentVerifier.verify_goal_contract(acceptance_contract)"]
+    GOAL_GATE --> REC_GOAL["TaskStateStore.record_goal_verification(goal) Checks contract_sha256, source_sha256, output_sha256 & Decimal totals"]
+    REC_GOAL --> GOAL_PASS{"Did GoalVerification pass?"}
+    GOAL_PASS -->|"Yes"| END_OK(["Terminal State: COMPLETED"])
+    GOAL_PASS -->|"No (e.g. omitted output or wrong values)"| END_BLOCK
+

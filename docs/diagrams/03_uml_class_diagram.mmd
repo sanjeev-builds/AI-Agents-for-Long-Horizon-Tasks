@@ -1,0 +1,60 @@
+%% AAFLHT / Core UML classes
+%% Validated against local implementation; see README.md for scope and evidence.
+classDiagram
+    direction LR
+    class Orchestrator {
+        +run_task(task_id, user_goal) TaskState
+        -_finalize_goal() TaskState
+    }
+    class Planner {
+        +create_plan() TaskPlan
+        +replan() TaskPlan
+    }
+    class Executor {
+        +execute_subtask() ExecutionReport
+    }
+    class IndependentVerifier {
+        +bind_contract() RevenueTaskContract
+        +verify_subtask() VerificationEvidence
+        +verify_goal_contract() GoalVerification
+    }
+    class TaskStateStore {
+        +initialize_task() TaskState
+        +apply_plan() TaskState
+        +record_goal_verification() TaskState
+        +load() TaskState
+    }
+    class ReplanningPolicy {
+        +evaluate_post_subtask() PolicyDecision
+    }
+    class BudgetController {
+        +check_budget() BudgetCheckResult
+    }
+    class EventLogger {
+        +log_event() LogEntry
+    }
+    class WorkspaceToolRegistry {
+        +execute_tool() dict
+        +available_tool_names() list
+    }
+    class OllamaClient {
+        +generate_structured() BaseModel
+    }
+    class TaskState {
+        +TaskOverallStatus overall_status
+        +RevenueTaskContract acceptance_contract
+        +GoalVerification goal_verification
+        +dict artifacts
+    }
+    Orchestrator --> Planner
+    Orchestrator --> Executor
+    Orchestrator --> IndependentVerifier
+    Orchestrator --> TaskStateStore
+    Orchestrator --> ReplanningPolicy
+    Orchestrator --> BudgetController
+    Orchestrator --> EventLogger
+    Planner --> OllamaClient : LLMClientProtocol
+    Executor --> OllamaClient : LLMClientProtocol
+    Executor --> WorkspaceToolRegistry
+    TaskStateStore --> TaskState : persists
+    %% Selected real methods and fields; optional arguments are omitted for slide readability.
