@@ -176,6 +176,8 @@ export class AgentWorldScene extends Phaser.Scene {
   private activeStation: WorkstationId = 'orchestrator';
 
   private queue: AnimationStep[] = [];
+  private pendingPreserved: string[] = [];
+  private isSceneReady = false;
   private playedIndex = -1;
   private isAnimating = false;
   private isPaused = false;
@@ -195,7 +197,14 @@ export class AgentWorldScene extends Phaser.Scene {
     this.drawAllWorkstations();
     this.createCharacters();
     this.createCourierAndHUD();
+    this.isSceneReady = true;
     this.highlightStation('orchestrator');
+    this.events.once(Phaser.Scenes.Events.DESTROY, () => {
+      this.isSceneReady = false;
+    });
+    if (this.queue.length > 0 || this.pendingPreserved.length > 0) {
+      this.syncAnimationSteps(this.queue, this.pendingPreserved);
+    }
   }
 
   private drawLaboratoryFloorAndCorridors(): void {
@@ -400,6 +409,10 @@ export class AgentWorldScene extends Phaser.Scene {
 
   public syncAnimationSteps(steps: AnimationStep[], preservedSubtasks: string[]): void {
     this.queue = steps;
+    this.pendingPreserved = preservedSubtasks;
+    if (!this.isSceneReady) {
+      return;
+    }
     if (preservedSubtasks.length > 0) {
       this.preservedVaultBadge.setText(`LOCKED VERIFIED: ${preservedSubtasks.join(', ')}`);
     } else {
@@ -415,16 +428,20 @@ export class AgentWorldScene extends Phaser.Scene {
   }
 
   public resetVisualState(): void {
-    this.tweens.killAll();
     this.queue = [];
+    this.pendingPreserved = [];
     this.playedIndex = -1;
     this.isAnimating = false;
-    this.courierSprite.setVisible(false);
-    this.courierPkg.setVisible(false);
-    this.courierLabel.setVisible(false);
-    this.preservedVaultBadge.setText('');
+    if (!this.isSceneReady) {
+      return;
+    }
+    this.tweens?.killAll();
+    this.courierSprite?.setVisible(false);
+    this.courierPkg?.setVisible(false);
+    this.courierLabel?.setVisible(false);
+    this.preservedVaultBadge?.setText('');
     this.activeStation = 'orchestrator';
-    this.statusBanner.setText('Agent World ready — launch a run or select a historical run to replay.');
+    this.statusBanner?.setText('Agent World ready — launch a run or select a historical run to replay.');
     this.refreshStationBorders();
   }
 
@@ -433,13 +450,20 @@ export class AgentWorldScene extends Phaser.Scene {
     this.isPaused = opts.paused;
     this.speedMultiplier = Math.max(0.25, opts.speed);
     this.reducedMotion = opts.reducedMotion;
-    if (wasPaused && !this.isPaused && !this.isAnimating && this.playedIndex < this.queue.length - 1) {
+    if (
+      this.isSceneReady &&
+      wasPaused &&
+      !this.isPaused &&
+      !this.isAnimating &&
+      this.playedIndex < this.queue.length - 1
+    ) {
       this.playNextStep();
     }
   }
 
   public restartPlayback(): void {
-    this.tweens.killAll();
+    if (!this.isSceneReady) return;
+    this.tweens?.killAll();
     this.playedIndex = -1;
     this.isAnimating = false;
     if (!this.isPaused && this.queue.length > 0) {
@@ -448,8 +472,8 @@ export class AgentWorldScene extends Phaser.Scene {
   }
 
   public skipToLatest(): void {
-    if (this.queue.length === 0) return;
-    this.tweens.killAll();
+    if (!this.isSceneReady || this.queue.length === 0) return;
+    this.tweens?.killAll();
     this.isAnimating = false;
     this.playedIndex = this.queue.length - 1;
     const last = this.queue[this.playedIndex];
@@ -457,7 +481,7 @@ export class AgentWorldScene extends Phaser.Scene {
   }
 
   public stepForward(): void {
-    if (this.isAnimating || this.playedIndex >= this.queue.length - 1) return;
+    if (!this.isSceneReady || this.isAnimating || this.playedIndex >= this.queue.length - 1) return;
     this.playNextStep(true);
   }
 
@@ -639,7 +663,7 @@ export function createAgentWorldGame(
 ): { game: Phaser.Game; scene: AgentWorldScene } {
   const scene = new AgentWorldScene(callbacks);
   const game = new Phaser.Game({
-    type: Phaser.AUTO,
+    type: Phaser.CANVAS,
     parent,
     width: LAB_WIDTH,
     height: LAB_HEIGHT,
