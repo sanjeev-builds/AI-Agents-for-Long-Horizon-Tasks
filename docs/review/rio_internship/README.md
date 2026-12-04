@@ -18,7 +18,7 @@ Within the single-author AAFLHT codebase (`src/aaflht/`), the RIO Internship rev
 2. **Read-Only Deterministic Verification (`src/aaflht/verifier.py`):**
    - `IndependentVerifier.bind_contract()` — Pins caller input files before LLM planning/execution.
    - `IndependentVerifier.verify_subtask()` — Evaluates 7 deterministic check types (`file_exists`, `file_contains`, `json_valid`, `json_has_keys`, `json_field_equals`, `command_output_contains`, `file_unchanged`).
-   - `IndependentVerifier._reference_revenue()` — Recomputes monthly and total revenue directly from pinned `sales.csv` using `decimal.Decimal` (`0.01` absolute tolerance), independent of the Executor's aggregation tool.
+   - `IndependentVerifier._reference_revenue()` — Recomputes monthly and total revenue directly from pinned `sales.csv` using `decimal.Decimal` (**exact Decimal equality** for revenue totals and monthly values; generic `0.01` tolerance applies only to non-revenue `json_field_equals`), independent of the Executor's aggregation tool.
    - `IndependentVerifier.verify_goal_contract()` — Final completion gate preventing omitted-report (`U01`) or replan-dropped-obligation (`U02`) false completions.
 3. **Authoritative Single-Writer State Store (`src/aaflht/state_store.py`):**
    - Enforces `caller_role="orchestrator"`, marks all Executor reports `UNTRUSTED`, blocks replacement of `acceptance_contract` on save, and revalidates SHA-256 digests on `load()`.

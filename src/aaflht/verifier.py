@@ -863,6 +863,75 @@ class IndependentVerifier:
                     ),
                 )
 
+        # Deterministic numerical cross-check for structured_json_v1 summary keys
+        if isinstance(self._bound_contract, StructuredJsonTaskContract) and any(
+            k in ("total_value", "summary_by_category", "record_count") for k in required_keys
+        ):
+            src_json = resolve_workspace_path(self.workspace_dir, self._bound_contract.source_json)
+            try:
+                expected_json = self._reference_structured_json(
+                    src_json,
+                    group_by_field=self._bound_contract.group_by_field,
+                    value_field=self._bound_contract.value_field,
+                )
+            except (WorkspaceToolError, OSError) as exc:
+                return VerificationCheckResult(
+                    check_type=rule.check_type,
+                    target_path=rule.target_path,
+                    passed=False,
+                    observed_value=parsed,
+                    details=f"Failed to read source JSON '{src_json.name}' for numerical verification: {exc}",
+                )
+            if "total_value" in required_keys:
+                obs_val = parsed.get("total_value")
+                exp_val = expected_json["total_value"]
+                if _to_decimal(obs_val) is None or _to_decimal(obs_val) != _to_decimal(exp_val):
+                    return VerificationCheckResult(
+                        check_type=rule.check_type,
+                        target_path=rule.target_path,
+                        passed=False,
+                        observed_value={"total_value": obs_val},
+                        details=(
+                            f"Numerical verification FAILED on '{rule.target_path}': "
+                            f"observed total_value={obs_val!r} != ground-truth {exp_val!r}."
+                        ),
+                    )
+            if "summary_by_category" in required_keys:
+                obs_sum = parsed.get("summary_by_category")
+                exp_sum = expected_json["summary_by_category"]
+                if (
+                    not isinstance(obs_sum, dict)
+                    or set(obs_sum) != set(exp_sum)
+                    or any(
+                        _to_decimal(obs_sum[k]) is None or _to_decimal(obs_sum[k]) != _to_decimal(exp_sum[k])
+                        for k in exp_sum
+                    )
+                ):
+                    return VerificationCheckResult(
+                        check_type=rule.check_type,
+                        target_path=rule.target_path,
+                        passed=False,
+                        observed_value={"summary_by_category": obs_sum},
+                        details=(
+                            f"Numerical verification FAILED on '{rule.target_path}': "
+                            f"observed summary_by_category={obs_sum!r} != ground-truth {exp_sum!r}."
+                        ),
+                    )
+            return VerificationCheckResult(
+                check_type=rule.check_type,
+                target_path=rule.target_path,
+                passed=True,
+                observed_value={
+                    "present_keys": present_keys,
+                    "verified_against_json": src_json.name,
+                    "total_value": parsed.get("total_value"),
+                },
+                details=(
+                    f"All required keys {required_keys} present in '{rule.target_path}' "
+                    f"and numerical values deterministically verified against '{src_json.name}'."
+                ),
+            )
+
         return VerificationCheckResult(
             check_type=rule.check_type,
             target_path=rule.target_path,
