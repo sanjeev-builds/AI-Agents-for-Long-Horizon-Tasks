@@ -40,6 +40,7 @@ from aaflht.schemas import (
     TaskOverallStatus,
     TaskState,
     RevenueTaskSpec,
+    StructuredJsonTaskSpec,
 )
 from aaflht.state_store import StateStoreError, TaskStateStore
 from aaflht.tools import WorkspaceToolRegistry
@@ -63,7 +64,7 @@ class Orchestrator:
         tool_registry: WorkspaceToolRegistry,
         logger: EventLogger,
         budget: ExecutionBudget | None = None,
-        acceptance: RevenueTaskSpec | None = RevenueTaskSpec(),
+        acceptance: RevenueTaskSpec | StructuredJsonTaskSpec | None = RevenueTaskSpec(),
     ) -> None:
         self.planner = planner
         self.executor = executor
@@ -74,27 +75,54 @@ class Orchestrator:
         self.budget = budget or ExecutionBudget()
         self.budget_controller = BudgetController(self.budget)
         self.policy = ReplanningPolicy(self.budget)
-        if acceptance is not None and type(acceptance) is not RevenueTaskSpec:
-            raise ValueError("Unsupported acceptance request; supply RevenueTaskSpec")
+        if acceptance is not None and type(acceptance) not in (
+            RevenueTaskSpec,
+            StructuredJsonTaskSpec,
+        ):
+            raise ValueError(
+                "Unsupported acceptance request; supply RevenueTaskSpec or StructuredJsonTaskSpec"
+            )
         self.acceptance = acceptance
 
     def _finalize_goal(self) -> TaskState:
         state = self.state_store.get_snapshot()
         if state.acceptance_contract is None:
             raise ValueError("No supported task-level acceptance contract was supplied")
+        self.logger.log_event(
+            "goal_verification_started",
+            {
+                "contract_kind": state.acceptance_contract.kind,
+                "output_json": state.acceptance_contract.output_json,
+            },
+            component="verifier",
+            plan_version=state.plan_version,
+        )
         goal = self.verifier.verify_goal_contract(state.acceptance_contract)
         deadline = RUN_DEADLINE.get()
         if deadline is not None and time.monotonic() >= deadline:
             raise RuntimeBudgetExceeded("Runtime limit exceeded during goal verification")
         state = self.state_store.record_goal_verification(goal, caller_role=self.ROLE)
-        self.logger.log_event("goal_verification_completed", {
-            "passed": goal.verification.passed, "summary": goal.verification.summary,
-            "contract_sha256": goal.contract_sha256, "output_sha256": goal.output_sha256,
-        })
+        self.logger.log_event(
+            "goal_verification_completed",
+            {
+                "passed": goal.verification.passed,
+                "summary": goal.verification.summary,
+                "contract_sha256": goal.contract_sha256,
+                "output_sha256": goal.output_sha256,
+            },
+            component="verifier",
+            plan_version=state.plan_version,
+        )
         self.logger.log_event(
             "task_completed" if state.overall_status == TaskOverallStatus.COMPLETED else "task_blocked",
-            {"overall_status": state.overall_status.value, "total_rounds": state.total_rounds,
-             "total_tool_calls": state.total_tool_calls, "replan_count": state.replan_count},
+            {
+                "overall_status": state.overall_status.value,
+                "total_rounds": state.total_rounds,
+                "total_tool_calls": state.total_tool_calls,
+                "replan_count": state.replan_count,
+            },
+            component="orchestrator",
+            plan_version=state.plan_version,
         )
         return state
 
@@ -106,6 +134,8 @@ class Orchestrator:
     def _to_subtask_spec(req: RequirementRecord) -> SubtaskSpec:
         return SubtaskSpec(
             subtask_id=req.subtask_id,
+            requirement_id=req.requirement_id,
+            depends_on=list(req.depends_on),
             title=req.title,
             description=req.description,
             acceptance_criteria=req.acceptance_criteria,
@@ -113,8 +143,16 @@ class Orchestrator:
 
     @staticmethod
     def _next_pending_requirement(state: TaskState) -> RequirementRecord | None:
+        """Select the first PENDING requirement whose upstream `depends_on` are all COMPLETED."""
         for req in state.requirements.values():
-            if req.status == RequirementStatus.PENDING:
+            if req.status != RequirementStatus.PENDING:
+                continue
+            deps_satisfied = all(
+                dep in state.requirements
+                and state.requirements[dep].status == RequirementStatus.COMPLETED
+                for dep in req.depends_on
+            )
+            if deps_satisfied:
                 return req
         return None
 
@@ -142,10 +180,11 @@ class Orchestrator:
             if state.task_id != task_id:
                 raise
             reason = f"{type(exc).__name__}: {exc}"
-            state = self.state_store.mark_failed(reason)
+            state = self.state_store.mark_failed(reason, caller_role=self.ROLE)
             self.logger.log_event(
                 "task_failed",
                 {"reason": reason, "exception_type": type(exc).__name__},
+                component="orchestrator",
             )
             return state
         finally:
@@ -177,6 +216,8 @@ class Orchestrator:
             raise ValueError("No supported task-level acceptance contract supplied; execution refused")
         if state.acceptance_contract.source_sha256 is None:
             raise ValueError("Required contract source was not pinned before execution")
+        # B11: Protect pinned contract input from agent write tools as first line of defense.
+        self.tool_registry.protect_read_only_path(state.acceptance_contract.source_path)
 
         # 2. PLAN: Generate initial structured plan from user goal
         workspace_files = self._current_workspace_files()
@@ -184,6 +225,12 @@ class Orchestrator:
         metadata["task_acceptance_contract"] = state.acceptance_contract.model_dump()
         for key, value in metadata.items():
             self.state_store.record_fact(key, value, verified=True, caller_role=self.ROLE)
+        self.logger.log_event(
+            "planning_started",
+            {"user_goal": user_goal, "workspace_files": workspace_files},
+            component="planner",
+            plan_version=1,
+        )
         initial_plan = self.planner.create_plan(
             user_goal=user_goal,
             workspace_files=workspace_files,
@@ -200,7 +247,18 @@ class Orchestrator:
                 "plan_version": initial_plan.plan_version,
                 "goal_summary": initial_plan.goal_summary,
                 "subtask_ids": [s.subtask_id for s in initial_plan.subtasks],
+                "subtasks": [
+                    {
+                        "subtask_id": s.subtask_id,
+                        "requirement_id": state.requirements[s.subtask_id].requirement_id,
+                        "title": s.title,
+                        "depends_on": s.depends_on,
+                    }
+                    for s in initial_plan.subtasks
+                ],
             },
+            component="planner",
+            plan_version=initial_plan.plan_version,
         )
 
         # 3. Main Orchestration Loop
@@ -228,13 +286,44 @@ class Orchestrator:
                     r.status == RequirementStatus.COMPLETED for r in state.requirements.values()
                 ):
                     return self._finalize_goal()
-                # Otherwise, remaining requirements are unverified/blocked
-                state = self.state_store.mark_requirement_blocked(
-                    next(iter(state.requirements.keys())),
-                    "No pending subtasks remain, but task is not fully verified.",
-                    mark_task_blocked=True,
-                    caller_role=self.ROLE,
-                )
+                # B04: Never overwrite a COMPLETED requirement in the fallback blocker path.
+                incomplete_ids = [
+                    req_id
+                    for req_id, r in state.requirements.items()
+                    if r.status != RequirementStatus.COMPLETED
+                ]
+                if incomplete_ids:
+                    target_id = incomplete_ids[0]
+                    self.state_store.mark_requirement_blocked(
+                        target_id,
+                        "No runnable pending subtasks remain, but task is not fully verified.",
+                        mark_task_blocked=True,
+                        caller_role=self.ROLE,
+                    )
+                    self.logger.log_event(
+                        "task_blocked",
+                        {
+                            "overall_status": TaskOverallStatus.BLOCKED.value,
+                            "reason": "No runnable pending subtasks remain, but task is not fully verified.",
+                        },
+                        subtask_id=target_id,
+                        component="orchestrator",
+                        plan_version=state.plan_version,
+                    )
+                else:
+                    self.state_store.mark_failed(
+                        "No requirements exist to satisfy the task.",
+                        caller_role=self.ROLE,
+                    )
+                    self.logger.log_event(
+                        "task_blocked",
+                        {
+                            "overall_status": TaskOverallStatus.BLOCKED.value,
+                            "reason": "No requirements exist to satisfy the task.",
+                        },
+                        component="orchestrator",
+                        plan_version=state.plan_version,
+                    )
                 return self.state_store.get_snapshot()
 
             subtask_spec = self._to_subtask_spec(next_req)
@@ -254,14 +343,30 @@ class Orchestrator:
                     "attempt": attempt_number,
                 },
                 subtask_id=subtask_spec.subtask_id,
+                component="executor",
+                requirement_id=next_req.requirement_id,
+                attempt=attempt_number,
+                plan_version=state.plan_version,
             )
 
             # 4. EXECUTE: Run subtask in a fresh Executor context
+            def _on_tool_event(ev_type: str, ev_payload: dict[str, Any]) -> None:
+                self.logger.log_event(
+                    ev_type,
+                    ev_payload,
+                    subtask_id=subtask_spec.subtask_id,
+                    component="executor",
+                    requirement_id=next_req.requirement_id,
+                    attempt=attempt_number,
+                    plan_version=state.plan_version,
+                )
+
             report = self.executor.execute_subtask(
                 subtask=subtask_spec,
                 known_facts=context_facts,
                 max_tool_calls=self.budget.max_tool_calls - state.total_tool_calls,
                 deadline=start_time + self.budget.max_runtime_seconds,
+                on_tool_event=_on_tool_event,
             )
 
             # 5. REMEMBER (Untrusted): Record Executor's claim in TaskStateStore
@@ -269,27 +374,56 @@ class Orchestrator:
                 report,
                 caller_role=self.ROLE,
             )
+            # B08: Retain sanitized tool-call details in audit log across retries.
+            sanitized_calls = [
+                {
+                    "tool_name": tc.tool_name,
+                    "arguments": tc.arguments,
+                    "succeeded": tc.succeeded,
+                    "output_preview": tc.output[:240],
+                }
+                for tc in report.tool_calls
+            ]
             self.logger.log_event(
                 "execution_reported",
                 {
                     "claimed_success": report.claimed_success,
                     "recorded_status": updated_req.status.value,
                     "tool_calls_count": len(report.tool_calls),
+                    "tool_calls": sanitized_calls,
                     "produced_artifacts": report.produced_artifacts,
                     "blocker_reason": report.blocker_reason,
                     "output_summary": report.output_summary,
                 },
                 subtask_id=subtask_spec.subtask_id,
+                component="state_store",
+                requirement_id=updated_req.requirement_id,
+                attempt=updated_req.attempts,
+                plan_version=state.plan_version,
             )
 
             if report.budget_exceeded_reason or time.monotonic() - start_time >= self.budget.max_runtime_seconds:
                 reason = report.budget_exceeded_reason or "Runtime limit exceeded"
                 state = self.state_store.mark_budget_exceeded(reason, caller_role=self.ROLE)
-                self.logger.log_event("budget_exceeded", {"reason": reason})
+                self.logger.log_event(
+                    "budget_exceeded",
+                    {"reason": reason},
+                    component="budget",
+                    plan_version=state.plan_version,
+                )
                 return state
 
             # 6. VERIFY & REMEMBER (Authoritative): Run Independent Verifier if not blocked
             if updated_req.status != RequirementStatus.BLOCKED:
+                self.logger.log_event(
+                    "verification_started",
+                    {"criteria_count": len(subtask_spec.acceptance_criteria)},
+                    subtask_id=subtask_spec.subtask_id,
+                    component="verifier",
+                    requirement_id=updated_req.requirement_id,
+                    attempt=updated_req.attempts,
+                    plan_version=state.plan_version,
+                )
                 evidence = self.verifier.verify_subtask(subtask_spec)
                 if time.monotonic() - start_time >= self.budget.max_runtime_seconds:
                     raise RuntimeBudgetExceeded("Runtime limit exceeded during verification")
@@ -303,8 +437,21 @@ class Orchestrator:
                         "passed": evidence.passed,
                         "resulting_status": updated_req.status.value,
                         "summary": evidence.summary,
+                        "checks": [
+                            {
+                                "check_type": c.check_type.value,
+                                "target_path": c.target_path,
+                                "passed": c.passed,
+                                "details": c.details,
+                            }
+                            for c in evidence.check_results
+                        ],
                     },
                     subtask_id=subtask_spec.subtask_id,
+                    component="verifier",
+                    requirement_id=updated_req.requirement_id,
+                    attempt=updated_req.attempts,
+                    plan_version=state.plan_version,
                 )
 
             state = self.state_store.get_snapshot()
@@ -320,6 +467,10 @@ class Orchestrator:
                     "reason": decision.reason,
                 },
                 subtask_id=subtask_spec.subtask_id,
+                component="policy",
+                requirement_id=updated_req.requirement_id,
+                attempt=updated_req.attempts,
+                plan_version=state.plan_version,
             )
 
             if decision.action == PolicyAction.PROCEED_NEXT_SUBTASK:
@@ -334,11 +485,33 @@ class Orchestrator:
                     "subtask_queued_for_retry",
                     {"attempts_so_far": updated_req.attempts},
                     subtask_id=updated_req.subtask_id,
+                    component="recovery",
+                    requirement_id=updated_req.requirement_id,
+                    attempt=updated_req.attempts,
+                    plan_version=state.plan_version,
                 )
                 state = self.state_store.get_snapshot()
                 continue
 
             if decision.action == PolicyAction.REPLAN:
+                preserved_before = [
+                    rid
+                    for rid, r in state.requirements.items()
+                    if r.status == RequirementStatus.COMPLETED
+                ]
+                self.logger.log_event(
+                    "replanning_started",
+                    {
+                        "trigger_reason": decision.reason,
+                        "current_plan_version": state.plan_version,
+                        "preserved_subtask_ids": preserved_before,
+                    },
+                    subtask_id=updated_req.subtask_id,
+                    component="recovery",
+                    requirement_id=updated_req.requirement_id,
+                    attempt=updated_req.attempts,
+                    plan_version=state.plan_version,
+                )
                 new_plan = self.planner.replan(
                     state_snapshot=state,
                     trigger_reason=decision.reason,
@@ -349,13 +522,31 @@ class Orchestrator:
                     is_replan=True,
                     caller_role=self.ROLE,
                 )
+                preserved_after = [
+                    rid
+                    for rid, r in state.requirements.items()
+                    if r.status == RequirementStatus.COMPLETED
+                ]
+                if preserved_after:
+                    self.logger.log_event(
+                        "verified_progress_preserved",
+                        {
+                            "preserved_subtask_ids": preserved_after,
+                            "plan_version": new_plan.plan_version,
+                        },
+                        component="state_store",
+                        plan_version=new_plan.plan_version,
+                    )
                 self.logger.log_event(
                     "replan_applied",
                     {
                         "plan_version": new_plan.plan_version,
                         "replan_count": state.replan_count,
                         "subtask_ids": [s.subtask_id for s in new_plan.subtasks],
+                        "preserved_subtask_ids": preserved_after,
                     },
+                    component="recovery",
+                    plan_version=new_plan.plan_version,
                 )
                 continue
 
@@ -374,6 +565,10 @@ class Orchestrator:
                         "reason": decision.reason,
                     },
                     subtask_id=updated_req.subtask_id,
+                    component="recovery",
+                    requirement_id=updated_req.requirement_id,
+                    attempt=updated_req.attempts,
+                    plan_version=state.plan_version,
                 )
                 return state
 

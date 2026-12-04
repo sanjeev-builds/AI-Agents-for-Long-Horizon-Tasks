@@ -23,6 +23,7 @@ import time
 from contextvars import ContextVar
 import re
 from typing import Any, Protocol, TypeVar
+from urllib.parse import urlparse
 
 import httpx
 from pydantic import BaseModel, ValidationError
@@ -103,9 +104,27 @@ def extract_json_payload(raw_text: str) -> str:
     return cleaned
 
 
+LOOPBACK_HOSTS: frozenset[str] = frozenset({"localhost", "127.0.0.1", "::1"})
+
+
+def is_loopback_url(url: str) -> bool:
+    """Return True only when `url` targets a verified local loopback host."""
+    try:
+        parsed = urlparse(url)
+    except ValueError:
+        return False
+    host = (parsed.hostname or "").strip().lower()
+    return parsed.scheme in ("http", "https") and host in LOOPBACK_HOSTS
+
+
 class OllamaClient:
     """
     HTTP client for local Ollama inference (`http://localhost:11434`).
+
+    For verified loopback base URLs (`localhost`, `127.0.0.1`, `::1`), uses
+    `trust_env=False` so system/environment HTTP_PROXY variables do not
+    misroute local daemon calls. Remote endpoints retain standard proxy
+    resolution (`trust_env=True`).
     """
 
     def __init__(
@@ -117,6 +136,14 @@ class OllamaClient:
         self.model = model
         self.base_url = base_url.rstrip("/")
         self.timeout_seconds = timeout_seconds
+        self.last_usage: dict[str, int] | None = None
+
+    def _trust_env_for_base_url(self) -> bool:
+        """Disable proxy inheritance only for verified local loopback URLs."""
+        return not is_loopback_url(self.base_url)
+
+    def _create_http_client(self, timeout: float) -> httpx.Client:
+        return httpx.Client(timeout=timeout, trust_env=self._trust_env_for_base_url())
 
     def list_local_models(self) -> list[str]:
         """
@@ -125,7 +152,7 @@ class OllamaClient:
         """
         url = f"{self.base_url}/api/tags"
         try:
-            with httpx.Client(timeout=10.0) as client:
+            with self._create_http_client(timeout=10.0) as client:
                 response = client.get(url)
                 response.raise_for_status()
                 data = response.json()
@@ -188,7 +215,7 @@ class OllamaClient:
         }
 
         try:
-            with httpx.Client(timeout=remaining_timeout(self.timeout_seconds)) as client:
+            with self._create_http_client(timeout=remaining_timeout(self.timeout_seconds)) as client:
                 response = client.post(url, json=payload)
                 if response.status_code == 404:
                     raise LLMModelNotFoundError(
@@ -216,6 +243,12 @@ class OllamaClient:
         remaining_timeout(self.timeout_seconds)
         if not isinstance(body, dict) or not isinstance(body.get("message"), dict):
             raise LLMOutputValidationError("Ollama response requires a message object.")
+        usage: dict[str, int] = {}
+        for key in ("prompt_eval_count", "eval_count", "total_duration"):
+            val = body.get(key)
+            if isinstance(val, int) and not isinstance(val, bool):
+                usage[key] = val
+        self.last_usage = usage or None
         raw_content = body["message"].get("content", "")
         if not isinstance(raw_content, str):
             raise LLMOutputValidationError("Ollama message content must be a string.")

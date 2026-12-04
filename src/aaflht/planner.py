@@ -244,6 +244,39 @@ def validate_plan(plan: TaskPlan, *, require_content_check: bool = True) -> Task
             "(e.g., 'json_valid', 'json_has_keys', 'json_field_equals', or 'file_contains')."
         )
 
+    # Phase 03: Validate optional dependency graph (`depends_on`) for unknown refs & cycles.
+    dep_map: dict[str, list[str]] = {}
+    for subtask in plan.subtasks:
+        for dep in subtask.depends_on:
+            if dep == subtask.subtask_id:
+                raise PlanValidationError(
+                    f"Subtask '{subtask.subtask_id}' cannot depend on itself."
+                )
+            if dep not in seen_ids:
+                raise PlanValidationError(
+                    f"Subtask '{subtask.subtask_id}' declares unknown dependency '{dep}'."
+                )
+        dep_map[subtask.subtask_id] = list(subtask.depends_on)
+
+    visiting: set[str] = set()
+    visited: set[str] = set()
+
+    def _dfs(node: str) -> None:
+        if node in visiting:
+            raise PlanValidationError(
+                f"Circular dependency detected involving subtask '{node}'."
+            )
+        if node in visited:
+            return
+        visiting.add(node)
+        for dep in dep_map.get(node, ()):
+            _dfs(dep)
+        visiting.remove(node)
+        visited.add(node)
+
+    for sid in seen_ids:
+        _dfs(sid)
+
     return plan
 
 

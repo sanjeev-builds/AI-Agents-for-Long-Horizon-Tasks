@@ -17,34 +17,52 @@ from __future__ import annotations
 
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from aaflht.schemas import utc_now
 
+EVENT_SCHEMA_VERSION = "1.0"
+
 
 class LogEntry(BaseModel):
-    """Single immutable event record written to the JSONL log file."""
+    """Single immutable versioned event record written to the JSONL log file."""
 
     model_config = ConfigDict(extra="forbid")
 
+    schema_version: str = Field(default=EVENT_SCHEMA_VERSION, min_length=1)
+    run_id: str | None = None
     seq: int = Field(..., ge=1, description="Monotonically increasing event sequence number")
     timestamp: datetime = Field(default_factory=utc_now)
     task_id: str = Field(..., min_length=1)
     event_type: str = Field(..., min_length=1)
+    component: str = Field(default="orchestrator", min_length=1)
     subtask_id: str | None = None
+    requirement_id: str | None = None
+    attempt: int | None = None
+    plan_version: int | None = None
     payload: dict[str, Any] = Field(default_factory=dict)
 
 
 class EventLogger:
     """
-    Append-only JSON Lines (`.jsonl`) logger for orchestrator lifecycle events.
+    Append-only JSON Lines (`.jsonl`) logger for orchestrator lifecycle events,
+    with optional real-time callback hooks for live streaming (SSE).
     """
 
-    def __init__(self, log_file_path: str | Path, task_id: str) -> None:
+    def __init__(
+        self,
+        log_file_path: str | Path,
+        task_id: str,
+        *,
+        run_id: str | None = None,
+        on_event: Callable[[LogEntry], None] | None = None,
+    ) -> None:
         self.log_file_path = Path(log_file_path)
         self.task_id = task_id
+        self.run_id = run_id or task_id
+        self._on_event = on_event
         self._seq = 0
         self.log_file_path.parent.mkdir(parents=True, exist_ok=True)
         if self.log_file_path.exists():
@@ -61,18 +79,34 @@ class EventLogger:
         payload: dict[str, Any] | None = None,
         *,
         subtask_id: str | None = None,
+        component: str = "orchestrator",
+        requirement_id: str | None = None,
+        attempt: int | None = None,
+        plan_version: int | None = None,
     ) -> LogEntry:
-        """Append a structured `LogEntry` to the `.jsonl` file and return it."""
+        """Append a structured `LogEntry` to the `.jsonl` file and notify listeners."""
         self._seq += 1
         entry = LogEntry(
+            schema_version=EVENT_SCHEMA_VERSION,
+            run_id=self.run_id,
             seq=self._seq,
             task_id=self.task_id,
             event_type=event_type,
+            component=component,
             subtask_id=subtask_id,
+            requirement_id=requirement_id,
+            attempt=attempt,
+            plan_version=plan_version,
             payload=payload or {},
         )
         with self.log_file_path.open("a", encoding="utf-8") as f:
             f.write(entry.model_dump_json() + "\n")
+        if self._on_event is not None:
+            try:
+                self._on_event(entry)
+            except Exception:
+                # Streaming listener errors must never disrupt authoritative execution.
+                pass
         return entry
 
     def read_events(self) -> list[LogEntry]:

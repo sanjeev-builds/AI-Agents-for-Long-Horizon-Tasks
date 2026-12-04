@@ -41,6 +41,8 @@ from aaflht.schemas import (
     VerificationRule,
     RevenueTaskSpec,
     RevenueTaskContract,
+    StructuredJsonTaskSpec,
+    StructuredJsonTaskContract,
     GoalVerification,
 )
 from aaflht.tools import (
@@ -118,11 +120,17 @@ class IndependentVerifier:
     def __init__(self, workspace_dir: str | Path) -> None:
         self.workspace_dir = Path(workspace_dir).resolve()
         # Capture caller-supplied inputs before execution. Reports cannot choose inputs.
-        self._sources = {}
+        self._sources: dict[Path, str] = {}
+        self._json_sources: dict[Path, str] = {}
+        self._bound_contract: RevenueTaskContract | StructuredJsonTaskContract | None = None
         for path in self.workspace_dir.rglob("*.csv"):
             resolved = resolve_workspace_path(self.workspace_dir, path.relative_to(self.workspace_dir).as_posix())
             if resolved.is_file():
                 self._sources[resolved] = compute_sha256(resolved)
+        for path in self.workspace_dir.rglob("*.json"):
+            resolved = resolve_workspace_path(self.workspace_dir, path.relative_to(self.workspace_dir).as_posix())
+            if resolved.is_file():
+                self._json_sources[resolved] = compute_sha256(resolved)
 
     def input_metadata(self) -> dict[str, Any]:
         headers = {}
@@ -131,26 +139,104 @@ class IndependentVerifier:
                 raise WorkspaceToolError("Input changed before planning")
             with source.open(encoding="utf-8", newline="") as stream:
                 headers[source.relative_to(self.workspace_dir).as_posix()] = next(csv.reader(stream), [])
-        return {"csv_headers": headers}
+        meta: dict[str, Any] = {"csv_headers": headers}
+        if isinstance(self._bound_contract, StructuredJsonTaskContract):
+            src = resolve_workspace_path(self.workspace_dir, self._bound_contract.source_json)
+            if src in self._json_sources and compute_sha256(src) == self._json_sources[src]:
+                try:
+                    raw = json.loads(src.read_text(encoding="utf-8"))
+                    if isinstance(raw, list) and raw and isinstance(raw[0], dict):
+                        meta["json_record_keys"] = {
+                            self._bound_contract.source_json: sorted(raw[0].keys())
+                        }
+                except (OSError, ValueError):
+                    pass
+        return meta
 
-    def bind_contract(self, spec: RevenueTaskSpec) -> RevenueTaskContract:
+    def bind_contract(
+        self, spec: RevenueTaskSpec | StructuredJsonTaskSpec
+    ) -> RevenueTaskContract | StructuredJsonTaskContract:
         """Bind trusted configuration before any planner/executor activity."""
+        if isinstance(spec, StructuredJsonTaskSpec):
+            source = resolve_workspace_path(self.workspace_dir, spec.source_json)
+            output = resolve_workspace_path(self.workspace_dir, spec.output_json)
+            if source == output:
+                raise ValueError("Contract source and output resolve to the same file")
+            contract: RevenueTaskContract | StructuredJsonTaskContract = StructuredJsonTaskContract(
+                source_json=source.relative_to(self.workspace_dir).as_posix(),
+                output_json=output.relative_to(self.workspace_dir).as_posix(),
+                group_by_field=spec.group_by_field,
+                value_field=spec.value_field,
+                workspace_root=str(self.workspace_dir),
+                source_sha256=self._json_sources.get(source),
+            )
+            self._bound_contract = contract
+            return contract
+
         source = resolve_workspace_path(self.workspace_dir, spec.source_csv)
         output = resolve_workspace_path(self.workspace_dir, spec.output_json)
         if source == output:
             raise ValueError("Contract source and output resolve to the same file")
-        return RevenueTaskContract(
+        contract = RevenueTaskContract(
             source_csv=source.relative_to(self.workspace_dir).as_posix(),
             output_json=output.relative_to(self.workspace_dir).as_posix(),
-            workspace_root=str(self.workspace_dir), source_sha256=self._sources.get(source),
+            date_column=spec.date_column,
+            amount_column=spec.amount_column,
+            workspace_root=str(self.workspace_dir),
+            source_sha256=self._sources.get(source),
         )
+        self._bound_contract = contract
+        return contract
 
-    def verify_goal_contract(self, contract: RevenueTaskContract) -> GoalVerification:
-        """Read-only final verification of fixed revenue_v1 obligations.
+    def _reference_structured_json(
+        self, source: Path, *, group_by_field: str = "category", value_field: str = "amount"
+    ) -> dict[str, Any]:
+        if not source.is_file() or compute_sha256(source) != self._json_sources.get(source):
+            raise WorkspaceToolError("Source JSON changed since verifier initialization.")
+        try:
+            def reject_constant(value: str):
+                raise ValueError(f"Nonfinite JSON constant: {value}")
+
+            records = json.loads(
+                source.read_bytes(), parse_float=Decimal, parse_constant=reject_constant
+            )
+            if not isinstance(records, list):
+                raise ValueError("Expected source JSON to be an array of objects")
+            grouped: dict[str, Decimal] = {}
+            total = Decimal("0")
+            for idx, item in enumerate(records):
+                if not isinstance(item, dict):
+                    raise ValueError(f"Record {idx} is not an object")
+                cat = item.get(group_by_field)
+                if not isinstance(cat, str) or not cat.strip():
+                    raise ValueError(f"Record {idx} missing valid '{group_by_field}'")
+                amt = _to_decimal(item.get(value_field))
+                if amt is None:
+                    raise ValueError(f"Record {idx} missing finite numeric '{value_field}'")
+                key = cat.strip()
+                grouped[key] = grouped.get(key, Decimal("0")) + amt
+                total += amt
+            return {
+                "record_count": len(records),
+                "total_value": self._display_decimal(total),
+                "summary_by_category": {
+                    k: self._display_decimal(v) for k, v in sorted(grouped.items())
+                },
+            }
+        except (ValueError, ArithmeticError, KeyError, TypeError) as exc:
+            raise WorkspaceToolError(f"Invalid source JSON: {exc}") from exc
+
+    def verify_goal_contract(
+        self, contract: RevenueTaskContract | StructuredJsonTaskContract
+    ) -> GoalVerification:
+        """Read-only final verification of fixed contract obligations (`revenue_v1` or `structured_json_v1`).
 
         Hashes identify the bytes actually parsed, independent of model criteria.
         The state store rechecks them at completion commit and on subsequent loads.
         """
+        if isinstance(contract, StructuredJsonTaskContract):
+            return self._verify_structured_json_contract(contract)
+
         source_digest = output_digest = None
         try:
             if Path(contract.workspace_root).resolve() != self.workspace_dir:
@@ -183,7 +269,11 @@ class IndependentVerifier:
             claimed = report["source_csv"]
             if not isinstance(claimed, str) or resolve_workspace_path(self.workspace_dir, claimed) != source:
                 raise ValueError("Report source identity differs from original contract")
-            expected = self._reference_revenue(source)
+            expected = self._reference_revenue(
+                source,
+                date_column=contract.date_column,
+                amount_column=contract.amount_column,
+            )
             if (_to_decimal(report["total_revenue"]) is None
                     or _to_decimal(report["total_revenue"]) != _to_decimal(expected["total_revenue"])):
                 raise ValueError("Report total differs from independent source calculation")
@@ -199,6 +289,71 @@ class IndependentVerifier:
             passed, detail = True, "Original revenue contract passed: source, structure, exact totals and artifact digest"
         except (OSError, ValueError, TypeError, ArithmeticError, WorkspaceToolError) as exc:
             passed, detail = False, f"Original revenue contract failed: {exc}"
+        return GoalVerification(
+            contract_sha256=contract.fingerprint(), source_sha256=source_digest,
+            output_sha256=output_digest,
+            verification=VerificationEvidence(subtask_id="__goal_contract__", passed=passed,
+                check_results=[VerificationCheckResult(check_type=VerificationCheckType.JSON_HAS_KEYS,
+                    target_path=contract.output_json, passed=passed, details=detail)], summary=detail),
+        )
+
+    def _verify_structured_json_contract(
+        self, contract: StructuredJsonTaskContract
+    ) -> GoalVerification:
+        source_digest = output_digest = None
+        try:
+            if Path(contract.workspace_root).resolve() != self.workspace_dir:
+                raise ValueError("Contract workspace differs from verifier workspace")
+            source = resolve_workspace_path(self.workspace_dir, contract.source_json)
+            output = resolve_workspace_path(self.workspace_dir, contract.output_json)
+            source_digest = compute_sha256(source)
+            if (contract.source_sha256 is None or source_digest != contract.source_sha256
+                    or self._json_sources.get(source) != contract.source_sha256):
+                raise ValueError("Required source JSON is missing, unbound or changed")
+            payload = output.read_bytes()
+            output_digest = hashlib.sha256(payload).hexdigest()
+
+            def unique_object(pairs):
+                obj = {}
+                for key, value in pairs:
+                    if key in obj:
+                        raise ValueError("Duplicate JSON keys are ambiguous")
+                    obj[key] = value
+                return obj
+
+            def reject_constant(value):
+                raise ValueError(f"Nonfinite JSON constant: {value}")
+
+            report = json.loads(payload, parse_float=Decimal,
+                                object_pairs_hook=unique_object, parse_constant=reject_constant)
+            required = {"source_json", "record_count", "total_value", "summary_by_category"}
+            if not isinstance(report, dict) or not required.issubset(report):
+                raise ValueError("Report requires source_json, record_count, total_value and summary_by_category")
+            claimed = report["source_json"]
+            if not isinstance(claimed, str) or resolve_workspace_path(self.workspace_dir, claimed) != source:
+                raise ValueError("Report source_json differs from original contract")
+            expected = self._reference_structured_json(
+                source,
+                group_by_field=contract.group_by_field,
+                value_field=contract.value_field,
+            )
+            if isinstance(report["record_count"], bool) or report["record_count"] != expected["record_count"]:
+                raise ValueError("Report record_count differs from independent source calculation")
+            if (_to_decimal(report["total_value"]) is None
+                    or _to_decimal(report["total_value"]) != _to_decimal(expected["total_value"])):
+                raise ValueError("Report total_value differs from independent source calculation")
+            summary = report["summary_by_category"]
+            expected_summary = expected["summary_by_category"]
+            if (not isinstance(summary, dict) or set(summary) != set(expected_summary)
+                    or any(_to_decimal(summary[k]) is None
+                           or _to_decimal(summary[k]) != _to_decimal(expected_summary[k])
+                           for k in expected_summary)):
+                raise ValueError("Report summary_by_category differs from independent source calculation")
+            if compute_sha256(source) != source_digest or compute_sha256(output) != output_digest:
+                raise ValueError("Contract files changed during verification")
+            passed, detail = True, "Original structured_json_v1 contract passed: source, structure, exact totals and artifact digest"
+        except (OSError, ValueError, TypeError, ArithmeticError, WorkspaceToolError) as exc:
+            passed, detail = False, f"Original structured_json_v1 contract failed: {exc}"
         return GoalVerification(
             contract_sha256=contract.fingerprint(), source_sha256=source_digest,
             output_sha256=output_digest,
@@ -229,11 +384,23 @@ class IndependentVerifier:
             )
             results.append(res)
 
-        # R2-01 & R2-02: A weaker model-selected rule or non-.json extension cannot
-        # suppress semantic revenue checks when verifying an output artifact for a
-        # revenue task or workspace containing pinned source CSVs.
+        # R2-01, R2-02 & B12: A weaker model-selected rule or non-.json extension
+        # cannot suppress semantic revenue checks on revenue reports, while unrelated
+        # intermediate artifacts under a bound contract are not falsely forced to
+        # carry revenue keys unless they are the contracted output or declare revenue keys.
         subtask_text = f"{subtask.title} {subtask.description}".lower()
-        is_revenue_context = bool(self._sources) or ("revenue" in subtask_text)
+        bound_revenue_output: Path | None = None
+        bound_revenue_source: str | None = source_csv_for_numerical_check
+        if isinstance(self._bound_contract, RevenueTaskContract):
+            bound_revenue_output = resolve_workspace_path(
+                self.workspace_dir, self._bound_contract.output_json
+            )
+            if bound_revenue_source is None:
+                bound_revenue_source = self._bound_contract.source_csv
+        is_revenue_context = (
+            not isinstance(self._bound_contract, StructuredJsonTaskContract)
+            and (bool(self._sources) or ("revenue" in subtask_text))
+        )
 
         for rule in subtask.acceptance_criteria:
             if rule.check_type == VerificationCheckType.COMMAND_OUTPUT_CONTAINS:
@@ -252,7 +419,12 @@ class IndependentVerifier:
                 )
                 continue
 
-            if target in self._sources:
+            bound_json_source = (
+                resolve_workspace_path(self.workspace_dir, self._bound_contract.source_json)
+                if isinstance(self._bound_contract, StructuredJsonTaskContract)
+                else None
+            )
+            if target in self._sources or (bound_json_source is not None and target == bound_json_source):
                 continue
 
             already_checked_revenue_keys = any(
@@ -280,19 +452,31 @@ class IndependentVerifier:
                 except (OSError, ValueError):
                     pass
 
-            requires_revenue_check = has_revenue_keys_in_file or (
-                is_revenue_context
-                and (
-                    rule.check_type
-                    in (
-                        VerificationCheckType.JSON_VALID,
-                        VerificationCheckType.JSON_HAS_KEYS,
-                        VerificationCheckType.JSON_FIELD_EQUALS,
-                    )
-                    or target.suffix.lower() == ".json"
-                    or "revenue" in subtask_text
+            if bound_revenue_output is not None:
+                # Contract-scoped (B12): enforce implicit revenue check on the bound
+                # output target, any file claiming revenue keys, or any subtask explicitly
+                # targeting revenue calculation — while allowing unrelated intermediate
+                # artifacts (e.g. schema/metadata JSON) under the same workspace.
+                requires_revenue_check = (
+                    target == bound_revenue_output
+                    or has_revenue_keys_in_file
+                    or ("revenue" in target.name.lower())
+                    or ("revenue" in subtask_text)
                 )
-            )
+            else:
+                requires_revenue_check = has_revenue_keys_in_file or (
+                    is_revenue_context
+                    and (
+                        rule.check_type
+                        in (
+                            VerificationCheckType.JSON_VALID,
+                            VerificationCheckType.JSON_HAS_KEYS,
+                            VerificationCheckType.JSON_FIELD_EQUALS,
+                        )
+                        or target.suffix.lower() == ".json"
+                        or "revenue" in subtask_text
+                    )
+                )
 
             if requires_revenue_check:
                 semantic = VerificationRule(
@@ -304,7 +488,7 @@ class IndependentVerifier:
                     self._check_json_has_keys(
                         semantic,
                         target,
-                        source_csv_override=source_csv_for_numerical_check,
+                        source_csv_override=bound_revenue_source,
                     )
                 )
 
@@ -362,8 +546,11 @@ class IndependentVerifier:
         if ctype == VerificationCheckType.JSON_VALID:
             return self._check_json_valid(rule, target)
         if ctype == VerificationCheckType.JSON_HAS_KEYS:
+            effective_override = source_csv_override
+            if effective_override is None and isinstance(self._bound_contract, RevenueTaskContract):
+                effective_override = self._bound_contract.source_csv
             return self._check_json_has_keys(
-                rule, target, source_csv_override=source_csv_override
+                rule, target, source_csv_override=effective_override
             )
         if ctype == VerificationCheckType.JSON_FIELD_EQUALS:
             return self._check_json_field_equals(rule, target)
@@ -499,21 +686,27 @@ class IndependentVerifier:
             return as_float
         return value
 
-    def _reference_revenue(self, source: Path) -> dict[str, Any]:
+    def _reference_revenue(
+        self,
+        source: Path,
+        *,
+        date_column: str = "date",
+        amount_column: str = "revenue",
+    ) -> dict[str, Any]:
         if not source.is_file() or compute_sha256(source) != self._sources[source]:
             raise WorkspaceToolError("Source CSV changed since verifier initialization.")
         monthly: dict[str, Decimal] = {}
         try:
             with source.open(encoding="utf-8", newline="") as stream:
                 reader = csv.DictReader(stream)
-                if not reader.fieldnames or not {"date", "revenue"}.issubset(reader.fieldnames):
-                    raise ValueError("Expected date and revenue columns")
+                if not reader.fieldnames or not {date_column, amount_column}.issubset(reader.fieldnames):
+                    raise ValueError(f"Expected {date_column} and {amount_column} columns")
                 if len(reader.fieldnames) != len(set(reader.fieldnames)):
                     raise ValueError("Duplicate CSV headers are ambiguous")
                 for row in reader:
-                    raw = row["date"].strip()
+                    raw = row[date_column].strip()
                     date.fromisoformat(raw + "-01" if len(raw) == 7 else raw)
-                    amount = Decimal(row["revenue"])
+                    amount = Decimal(row[amount_column])
                     if not amount.is_finite():
                         raise ValueError("Revenue must be finite")
                     monthly[raw[:7]] = monthly.get(raw[:7], Decimal(0)) + amount
@@ -593,8 +786,20 @@ class IndependentVerifier:
                 return VerificationCheckResult(check_type=rule.check_type, target_path=rule.target_path,
                     passed=False, details="Numerical verification requires an unambiguous trusted source CSV.")
             if source_csv is not None:
+                date_col = (
+                    self._bound_contract.date_column
+                    if isinstance(self._bound_contract, RevenueTaskContract)
+                    else "date"
+                )
+                amount_col = (
+                    self._bound_contract.amount_column
+                    if isinstance(self._bound_contract, RevenueTaskContract)
+                    else "revenue"
+                )
                 try:
-                    ground_truth = self._reference_revenue(source_csv)
+                    ground_truth = self._reference_revenue(
+                        source_csv, date_column=date_col, amount_column=amount_col
+                    )
                 except (WorkspaceToolError, OSError) as exc:
                     return VerificationCheckResult(
                         check_type=rule.check_type,

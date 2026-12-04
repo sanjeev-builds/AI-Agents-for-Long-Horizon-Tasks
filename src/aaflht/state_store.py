@@ -37,7 +37,9 @@ from aaflht.schemas import (
     TaskState,
     VerificationEvidence,
     RevenueTaskContract,
+    StructuredJsonTaskContract,
     GoalVerification,
+    compute_stable_requirement_id,
     utc_now,
 )
 from aaflht.tools import compute_sha256, resolve_workspace_path
@@ -174,13 +176,33 @@ class TaskStateStore:
                         loaded.requirements[req_id].status = RequirementStatus.UNTRUSTED
                     if loaded.overall_status == TaskOverallStatus.COMPLETED:
                         loaded.overall_status = TaskOverallStatus.IN_PROGRESS
+        # Cascade-invalidate any COMPLETED downstream dependent if an upstream dependency
+        # was invalidated on load (Phase 03 dependency-aware integrity check).
+        invalidated_ids = {
+            req_id
+            for req_id, req in loaded.requirements.items()
+            if req.status != RequirementStatus.COMPLETED
+        }
+        changed = True
+        while changed:
+            changed = False
+            for req_id, req in loaded.requirements.items():
+                if req.status == RequirementStatus.COMPLETED and any(
+                    dep in invalidated_ids for dep in req.depends_on
+                ):
+                    req.status = RequirementStatus.UNTRUSTED
+                    invalidated_ids.add(req_id)
+                    changed = True
+                    if loaded.overall_status == TaskOverallStatus.COMPLETED:
+                        loaded.overall_status = TaskOverallStatus.IN_PROGRESS
+
         if (loaded.acceptance_contract is not None and loaded.goal_verification is not None
                 and loaded.goal_verification.verification.passed):
             contract, goal = loaded.acceptance_contract, loaded.goal_verification
             try:
                 root = Path(contract.workspace_root)
                 intact = (
-                    compute_sha256(resolve_workspace_path(root, contract.source_csv)) == contract.source_sha256
+                    compute_sha256(resolve_workspace_path(root, contract.source_path)) == contract.source_sha256
                     and compute_sha256(resolve_workspace_path(root, contract.output_json)) == goal.output_sha256
                 )
             except (OSError, ValueError):
@@ -203,7 +225,7 @@ class TaskStateStore:
         user_goal: str,
         *,
         caller_role: str = "orchestrator",
-        acceptance_contract: RevenueTaskContract | None = None,
+        acceptance_contract: RevenueTaskContract | StructuredJsonTaskContract | None = None,
     ) -> TaskState:
         """Create and persist a brand-new `TaskState` for `user_goal`."""
         self._assert_orchestrator_authority(caller_role)
@@ -240,22 +262,33 @@ class TaskStateStore:
         state = self._require_loaded_state()
 
         updated_requirements: dict[str, RequirementRecord] = {}
+        completed_by_req_id: dict[str, RequirementRecord] = {}
 
         # First, preserve any already-completed requirements from previous plan versions
         for existing_id, existing_req in state.requirements.items():
             if existing_req.status == RequirementStatus.COMPLETED:
                 updated_requirements[existing_id] = existing_req
+                if existing_req.requirement_id:
+                    completed_by_req_id[existing_req.requirement_id] = existing_req
 
-        # Add or update subtasks from the new plan (never overwriting COMPLETED ones)
+        # Add or update subtasks from the new plan (never overwriting COMPLETED ones,
+        # and deduplicating renamed subtasks that carry an identical verified requirement_id)
         for spec in plan.subtasks:
+            stable_req_id = spec.requirement_id or compute_stable_requirement_id(spec)
             if (
                 spec.subtask_id in updated_requirements
                 and updated_requirements[spec.subtask_id].status == RequirementStatus.COMPLETED
             ):
                 continue
+            if is_replan and stable_req_id in completed_by_req_id:
+                # Renamed subtask targeting an already-verified identical obligation:
+                # preserve the verified progress without repeating work.
+                continue
 
             updated_requirements[spec.subtask_id] = RequirementRecord(
                 subtask_id=spec.subtask_id,
+                requirement_id=stable_req_id,
+                depends_on=list(spec.depends_on),
                 title=spec.title,
                 description=spec.description,
                 status=RequirementStatus.PENDING,
@@ -266,6 +299,10 @@ class TaskStateStore:
         state.plan_version = plan.plan_version
         if is_replan:
             state.replan_count += 1
+            # B09: Consume one-time verified replan trigger after plan transition.
+            if state.verified_facts.get("requires_replan") is True:
+                state.verified_facts["requires_replan"] = False
+                state.facts["requires_replan"] = False
 
         # Determine overall task status after applying plan
         if state.acceptance_contract is None and all(r.status == RequirementStatus.COMPLETED for r in state.requirements.values()):
@@ -302,6 +339,7 @@ class TaskStateStore:
 
         req.attempts += 1
         req.last_execution_report = report
+        req.attempt_history.append(report)
         req.updated_at = utc_now()
 
         state.total_rounds += 1
@@ -352,6 +390,7 @@ class TaskStateStore:
         req = self._get_requirement(state, evidence.subtask_id)
 
         req.verification_evidence = evidence
+        req.verification_history.append(evidence)
         req.updated_at = utc_now()
 
         if evidence.passed:
@@ -403,7 +442,7 @@ class TaskStateStore:
                 raise UnverifiedCompletionError("Subtasks remain unverified")
             root = Path(contract.workspace_root)
             if (contract.source_sha256 is None or goal.source_sha256 != contract.source_sha256
-                    or compute_sha256(resolve_workspace_path(root, contract.source_csv)) != goal.source_sha256
+                    or compute_sha256(resolve_workspace_path(root, contract.source_path)) != goal.source_sha256
                     or not goal.output_sha256
                     or compute_sha256(resolve_workspace_path(root, contract.output_json)) != goal.output_sha256):
                 raise UnverifiedCompletionError("Contract files changed before completion commit")
@@ -535,7 +574,14 @@ class TaskStateStore:
         return self.get_snapshot()
 
 
-    def mark_failed(self, reason: str) -> TaskState:
+    def mark_failed(
+        self,
+        reason: str,
+        *,
+        caller_role: str = "orchestrator",
+    ) -> TaskState:
+        """Transition overall task status to `BLOCKED` due to an unrecoverable error (B06)."""
+        self._assert_orchestrator_authority(caller_role)
         state = self._require_loaded_state()
         state.overall_status = TaskOverallStatus.BLOCKED
         state.facts["failure_reason"] = reason

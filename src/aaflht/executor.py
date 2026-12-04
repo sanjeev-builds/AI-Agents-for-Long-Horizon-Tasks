@@ -23,7 +23,7 @@ from __future__ import annotations
 import json
 import time
 from enum import Enum
-from typing import Any
+from typing import Any, Callable
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -136,7 +136,10 @@ class Executor:
         self,
         subtask: SubtaskSpec,
         known_facts: dict[str, Any] | None = None,
-        *, max_tool_calls: int | None = None, deadline: float | None = None,
+        *,
+        max_tool_calls: int | None = None,
+        deadline: float | None = None,
+        on_tool_event: Callable[[str, dict[str, Any]], None] | None = None,
     ) -> ExecutionReport:
         """
         Execute a single `SubtaskSpec` in a fresh context and return a structured
@@ -243,6 +246,11 @@ class Executor:
 
             if max_tool_calls is not None and len(tool_calls) >= max_tool_calls:
                 return budget_report("Maximum tool calls exceeded")
+            if on_tool_event is not None:
+                on_tool_event(
+                    "tool_call_started",
+                    {"tool_name": tool_name, "arguments": tool_args, "step": step_num},
+                )
             try:
                 result = self.tool_registry.execute_tool(tool_name, tool_args)
                 output_str = json.dumps(result)
@@ -250,13 +258,37 @@ class Executor:
 
                 # Automatically capture produced artifacts & facts from deterministic tools
                 if tool_name in ("write_text_file", "write_json_file") and "path" in result:
-                    produced_artifacts.add(str(result["path"]))
+                    art_path = str(result["path"])
+                    produced_artifacts.add(art_path)
+                    if on_tool_event is not None:
+                        on_tool_event(
+                            "artifact_created",
+                            {"path": art_path, "tool_name": tool_name, "verified": False},
+                        )
                 elif tool_name == "aggregate_csv_by_month":
                     if "output_json_path" in result and result["output_json_path"]:
-                        produced_artifacts.add(str(result["output_json_path"]))
+                        art_path = str(result["output_json_path"])
+                        produced_artifacts.add(art_path)
+                        if on_tool_event is not None:
+                            on_tool_event(
+                                "artifact_created",
+                                {"path": art_path, "tool_name": tool_name, "verified": False},
+                            )
                     accumulated_facts["total_revenue"] = result.get("total_revenue")
                     accumulated_facts["monthly_breakdown"] = result.get("monthly_breakdown")
                     accumulated_facts["row_count"] = result.get("row_count")
+                elif tool_name == "transform_json_records":
+                    if "output_json_path" in result and result["output_json_path"]:
+                        art_path = str(result["output_json_path"])
+                        produced_artifacts.add(art_path)
+                        if on_tool_event is not None:
+                            on_tool_event(
+                                "artifact_created",
+                                {"path": art_path, "tool_name": tool_name, "verified": False},
+                            )
+                    accumulated_facts["record_count"] = result.get("record_count")
+                    accumulated_facts["total_value"] = result.get("total_value")
+                    accumulated_facts["summary_by_category"] = result.get("summary_by_category")
                 elif tool_name == "inspect_csv_file":
                     accumulated_facts["csv_columns"] = result.get("columns")
                     accumulated_facts["csv_row_count"] = result.get("row_count")
@@ -264,6 +296,18 @@ class Executor:
             except WorkspaceToolError as exc:
                 output_str = json.dumps({"error": type(exc).__name__, "message": str(exc)})
                 succeeded = False
+
+            if on_tool_event is not None:
+                on_tool_event(
+                    "tool_call_completed",
+                    {
+                        "tool_name": tool_name,
+                        "arguments": tool_args,
+                        "succeeded": succeeded,
+                        "output_preview": output_str[:300],
+                        "step": step_num,
+                    },
+                )
 
             record = ToolCallRecord(
                 tool_name=tool_name,

@@ -24,6 +24,7 @@ import csv
 import hashlib
 import json
 import math
+from decimal import Decimal, InvalidOperation
 from datetime import date
 from pathlib import Path
 from typing import Any, Callable
@@ -112,6 +113,20 @@ class AggregateCsvMonthlyArgs(BaseModel):
     )
 
 
+class TransformJsonRecordsArgs(BaseModel):
+    """Validated arguments for grouping & summing a JSON array of records using Decimal."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    source_json_path: str = Field(..., min_length=1, description="Workspace-relative input JSON file path")
+    group_by_field: str = Field(default="category", min_length=1, description="Category/grouping field name")
+    value_field: str = Field(default="amount", min_length=1, description="Numeric field to sum")
+    output_json_path: str | None = Field(
+        default=None,
+        description="Optional workspace-relative path to write the transformed JSON summary",
+    )
+
+
 # ---------------------------------------------------------------------------
 # Runtime Path Boundary Enforcement & Helpers
 # ---------------------------------------------------------------------------
@@ -166,6 +181,20 @@ def compute_sha256(file_path: Path) -> str:
     return hasher.hexdigest()
 
 
+def _decimal_to_json_number(value: Decimal) -> int | float | str:
+    """
+    Serialize an exact finite `Decimal` cleanly for JSON output:
+    - If `float(value)` round-trips losslessly via `Decimal(str(as_float)) == value`,
+      return the JSON float so standard numeric JSON consumers work seamlessly.
+    - Otherwise return the exact normalized decimal string to prevent silent drift.
+    """
+    normalized = value.normalize()
+    as_float = float(normalized)
+    if math.isfinite(as_float) and Decimal(str(as_float)) == normalized:
+        return as_float
+    return format(normalized, "f")
+
+
 def compute_csv_monthly_aggregation(
     csv_file_path: Path,
     date_column: str = "date",
@@ -173,7 +202,8 @@ def compute_csv_monthly_aggregation(
 ) -> dict[str, Any]:
     """
     Pure, read-only deterministic calculation of total and monthly (`YYYY-MM`) sums
-    from a CSV file.
+    from a CSV file using exact `decimal.Decimal` arithmetic (no premature per-row
+    floating-point rounding).
 
     Used by `WorkspaceToolRegistry.aggregate_csv_by_month` during execution.
     Note: `IndependentVerifier` uses its own independent `Decimal`-based reference
@@ -182,8 +212,8 @@ def compute_csv_monthly_aggregation(
     if not csv_file_path.exists() or not csv_file_path.is_file():
         raise WorkspaceToolError(f"CSV file not found: '{csv_file_path.name}'")
 
-    monthly_totals: dict[str, float] = {}
-    total_amount = 0.0
+    monthly_totals: dict[str, Decimal] = {}
+    total_amount = Decimal("0")
     row_count = 0
 
     with csv_file_path.open("r", encoding="utf-8", newline="") as f:
@@ -211,26 +241,84 @@ def compute_csv_monthly_aggregation(
                 )
             month_key = raw_date[:7]
             try:
-                date.fromisoformat(raw_date + '-01' if len(raw_date) == 7 else raw_date)
+                date.fromisoformat(raw_date + "-01" if len(raw_date) == 7 else raw_date)
             except ValueError as exc:
                 raise WorkspaceToolError(f"Invalid date '{raw_date}' at line {row_idx}.") from exc
             try:
-                amount = float(raw_amount)
-            except ValueError as exc:
+                amount = Decimal(raw_amount)
+            except (InvalidOperation, ValueError) as exc:
                 raise WorkspaceToolError(
                     f"Invalid numeric value '{raw_amount}' in column '{amount_column}' at line {row_idx}."
                 ) from exc
-            if not math.isfinite(amount):
+            if not amount.is_finite():
                 raise WorkspaceToolError(f"Nonfinite amount at line {row_idx}.")
 
-            monthly_totals[month_key] = round(monthly_totals.get(month_key, 0.0) + amount, 2)
-            total_amount = round(total_amount + amount, 2)
+            monthly_totals[month_key] = monthly_totals.get(month_key, Decimal("0")) + amount
+            total_amount += amount
             row_count += 1
 
     return {
         "row_count": row_count,
-        "total_revenue": total_amount,
-        "monthly_breakdown": dict(sorted(monthly_totals.items())),
+        "total_revenue": _decimal_to_json_number(total_amount),
+        "monthly_breakdown": {
+            k: _decimal_to_json_number(v) for k, v in sorted(monthly_totals.items())
+        },
+    }
+
+
+def compute_structured_json_summary(
+    json_file_path: Path,
+    group_by_field: str = "category",
+    value_field: str = "amount",
+) -> dict[str, Any]:
+    """
+    Pure, read-only deterministic aggregation of a JSON array of record dicts
+    using exact `decimal.Decimal` arithmetic.
+    """
+    if not json_file_path.exists() or not json_file_path.is_file():
+        raise WorkspaceToolError(f"JSON file not found: '{json_file_path.name}'")
+    try:
+        raw_data = json.loads(
+            json_file_path.read_text(encoding="utf-8"),
+            parse_float=Decimal,
+            parse_constant=lambda c: (_ for _ in ()).throw(ValueError(f"Nonfinite constant: {c}")),
+        )
+    except (OSError, ValueError) as exc:
+        raise WorkspaceToolError(f"Invalid JSON input '{json_file_path.name}': {exc}") from exc
+
+    if not isinstance(raw_data, list):
+        raise WorkspaceToolError(
+            f"Expected JSON array of records in '{json_file_path.name}', got {type(raw_data).__name__}."
+        )
+
+    grouped: dict[str, Decimal] = {}
+    total_val = Decimal("0")
+    for idx, item in enumerate(raw_data):
+        if not isinstance(item, dict):
+            raise WorkspaceToolError(f"Record at index {idx} must be a JSON object.")
+        if group_by_field not in item or value_field not in item:
+            raise WorkspaceToolError(
+                f"Record at index {idx} missing required field '{group_by_field}' or '{value_field}'."
+            )
+        cat = item[group_by_field]
+        if not isinstance(cat, str) or not cat.strip():
+            raise WorkspaceToolError(f"Record at index {idx} has invalid '{group_by_field}' value.")
+        raw_num = item[value_field]
+        if isinstance(raw_num, bool) or not isinstance(raw_num, (int, float, Decimal)):
+            raise WorkspaceToolError(f"Record at index {idx} has non-numeric '{value_field}'.")
+        dec = raw_num if isinstance(raw_num, Decimal) else Decimal(str(raw_num))
+        if not dec.is_finite():
+            raise WorkspaceToolError(f"Record at index {idx} has nonfinite '{value_field}'.")
+        cat_clean = cat.strip()
+        grouped[cat_clean] = grouped.get(cat_clean, Decimal("0")) + dec
+        total_val += dec
+
+    return {
+        "record_count": len(raw_data),
+        "total_value": _decimal_to_json_number(total_val),
+        "summary_by_category": {
+            k: _decimal_to_json_number(v) for k, v in sorted(grouped.items())
+        },
     }
 
 
@@ -239,23 +327,57 @@ def compute_csv_monthly_aggregation(
 # ---------------------------------------------------------------------------
 
 
+INTERNAL_PROTECTED_FILENAMES: frozenset[str] = frozenset(
+    {"task_state.json", "events.jsonl"}
+)
+
+
 class WorkspaceToolRegistry:
     """
     Registry of explicitly permitted, workspace-sandboxed tools available to the Executor.
     """
 
-    def __init__(self, workspace_dir: str | Path) -> None:
+    def __init__(
+        self,
+        workspace_dir: str | Path,
+        protected_read_only_paths: set[str] | list[str] | None = None,
+    ) -> None:
         self.workspace_dir = Path(workspace_dir).resolve()
         self.workspace_dir.mkdir(parents=True, exist_ok=True)
+        self._protected_paths: set[Path] = set()
+        for rel in protected_read_only_paths or ():
+            self.protect_read_only_path(rel)
         self._tools: dict[str, tuple[type[BaseModel], Callable[[Any], dict[str, Any]]]] = {
             "list_workspace_files": (EmptyToolArgs, self._list_workspace_files),
             "inspect_csv_file": (InspectCsvArgs, self._inspect_csv_file),
             "aggregate_csv_by_month": (AggregateCsvMonthlyArgs, self._aggregate_csv_by_month),
+            "transform_json_records": (TransformJsonRecordsArgs, self._transform_json_records),
             "read_text_file": (FilePathArgs, self._read_text_file),
             "write_text_file": (WriteTextArgs, self._write_text_file),
             "write_json_file": (WriteJsonArgs, self._write_json_file),
             "compute_file_sha256": (FilePathArgs, self._compute_file_sha256),
         }
+
+    def protect_read_only_path(self, relative_path: str) -> None:
+        """Mark a workspace-relative path as immutable to all agent write tools (B11)."""
+        resolved = resolve_workspace_path(self.workspace_dir, relative_path)
+        self._protected_paths.add(resolved)
+
+    def _assert_writable_target(self, target: Path, raw_path: str) -> None:
+        if target in self._protected_paths:
+            raise WorkspaceSecurityError(
+                f"Write denied: '{raw_path}' is a protected read-only contract input."
+            )
+        if target.name in INTERNAL_PROTECTED_FILENAMES:
+            raise WorkspaceSecurityError(
+                f"Write denied: '{raw_path}' is a protected internal system file."
+            )
+
+    def _assert_readable_target(self, target: Path, raw_path: str) -> None:
+        if target.name in INTERNAL_PROTECTED_FILENAMES:
+            raise WorkspaceSecurityError(
+                f"Read denied: '{raw_path}' is a protected internal system file."
+            )
 
     def available_tool_names(self) -> list[str]:
         """Return sorted list of permitted tool names."""
@@ -287,6 +409,12 @@ class WorkspaceToolRegistry:
             (
                 '7. compute_file_sha256({"path": "<rel_path>"}): '
                 "Computes the SHA-256 hex digest of a workspace file."
+            ),
+            (
+                '8. transform_json_records({"source_json_path": "<rel_path>", "group_by_field": "category", '
+                '"value_field": "amount", "output_json_path": "<optional_rel_path>"}): '
+                "Deterministically groups and sums numeric values from a JSON array of records using Decimal "
+                "and optionally writes the transformed JSON summary report."
             ),
         ]
         return "\n".join(docs)
@@ -365,14 +493,42 @@ class WorkspaceToolRegistry:
 
         if args.output_json_path:
             out_target = resolve_workspace_path(self.workspace_dir, args.output_json_path)
+            if out_target == source:
+                raise WorkspaceSecurityError("Output path cannot overwrite source CSV input.")
+            self._assert_writable_target(out_target, args.output_json_path)
             out_target.parent.mkdir(parents=True, exist_ok=True)
             out_target.write_text(json.dumps(report_data, indent=2), encoding="utf-8")
             report_data["output_json_path"] = args.output_json_path
 
         return report_data
 
+    def _transform_json_records(self, args: TransformJsonRecordsArgs) -> dict[str, Any]:
+        source = resolve_workspace_path(self.workspace_dir, args.source_json_path)
+        self._assert_readable_target(source, args.source_json_path)
+        summary = compute_structured_json_summary(
+            json_file_path=source,
+            group_by_field=args.group_by_field,
+            value_field=args.value_field,
+        )
+        report_data: dict[str, Any] = {
+            "source_json": args.source_json_path,
+            "record_count": summary["record_count"],
+            "total_value": summary["total_value"],
+            "summary_by_category": summary["summary_by_category"],
+        }
+        if args.output_json_path:
+            out_target = resolve_workspace_path(self.workspace_dir, args.output_json_path)
+            if out_target == source:
+                raise WorkspaceSecurityError("Output path cannot overwrite source JSON input.")
+            self._assert_writable_target(out_target, args.output_json_path)
+            out_target.parent.mkdir(parents=True, exist_ok=True)
+            out_target.write_text(json.dumps(report_data, indent=2), encoding="utf-8")
+            report_data["output_json_path"] = args.output_json_path
+        return report_data
+
     def _read_text_file(self, args: FilePathArgs) -> dict[str, Any]:
         target = resolve_workspace_path(self.workspace_dir, args.path)
+        self._assert_readable_target(target, args.path)
         if not target.exists() or not target.is_file():
             raise WorkspaceToolError(f"File not found in workspace: '{args.path}'")
         size = target.stat().st_size
@@ -385,12 +541,14 @@ class WorkspaceToolRegistry:
 
     def _write_text_file(self, args: WriteTextArgs) -> dict[str, Any]:
         target = resolve_workspace_path(self.workspace_dir, args.path)
+        self._assert_writable_target(target, args.path)
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(args.content, encoding="utf-8")
         return {"path": args.path, "bytes_written": target.stat().st_size}
 
     def _write_json_file(self, args: WriteJsonArgs) -> dict[str, Any]:
         target = resolve_workspace_path(self.workspace_dir, args.path)
+        self._assert_writable_target(target, args.path)
         target.parent.mkdir(parents=True, exist_ok=True)
         formatted = json.dumps(args.data, indent=2)
         target.write_text(formatted, encoding="utf-8")
