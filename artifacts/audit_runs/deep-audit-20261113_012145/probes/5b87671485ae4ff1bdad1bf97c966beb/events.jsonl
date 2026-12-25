@@ -1,0 +1,6 @@
+{"seq":1,"timestamp":"2026-11-12T19:54:54.629120Z","task_id":"t","event_type":"task_initialized","subtask_id":null,"payload":{"user_goal":"Calculate monthly revenue from sales.csv and write monthly_revenue.json","overall_status":"initialized"}}
+{"seq":2,"timestamp":"2026-11-12T19:54:54.641123Z","task_id":"t","event_type":"plan_created","subtask_id":null,"payload":{"plan_version":1,"goal_summary":"Generate revenue report","subtask_ids":["s"]}}
+{"seq":3,"timestamp":"2026-11-12T19:54:54.642120Z","task_id":"t","event_type":"subtask_started","subtask_id":"s","payload":{"title":"Inspect input","attempt":1}}
+{"seq":4,"timestamp":"2026-11-12T19:54:54.643122Z","task_id":"t","event_type":"execution_reported","subtask_id":"s","payload":{"claimed_success":true,"recorded_status":"untrusted","tool_calls_count":0,"produced_artifacts":[],"blocker_reason":null,"output_summary":"Everything is done"}}
+{"seq":5,"timestamp":"2026-11-12T19:54:54.651121Z","task_id":"t","event_type":"verification_completed","subtask_id":"s","payload":{"passed":true,"resulting_status":"completed","summary":"Subtask 's' PASSED independent verification (1/1 deterministic checks succeeded)."}}
+{"seq":6,"timestamp":"2026-11-12T19:54:54.656870Z","task_id":"t","event_type":"task_completed","subtask_id":null,"payload":{"overall_status":"completed","total_rounds":1,"total_tool_calls":0,"replan_count":0}}

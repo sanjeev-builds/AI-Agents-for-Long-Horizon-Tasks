@@ -1,0 +1,22 @@
+{
+  "state": "audit-diagnostics-20261112\\bfd1eb3b65ab4bcb8077d120ff5e3c7a\\task_state.json",
+  "status": "completed",
+  "rounds": 2,
+  "replans": 0,
+  "recorded_tool_calls": 2,
+  "expected_monthly": {
+    "2026-01": 5000.5,
+    "2026-02": 7499.5
+  },
+  "expected_total": 12500.0,
+  "actual": {
+    "source_csv": "sales.csv",
+    "row_count": 4,
+    "total_revenue": 12500.0,
+    "monthly_breakdown": {
+      "2026-01": 5000.5,
+      "2026-02": 7499.5
+    }
+  },
+  "matches": true
+}

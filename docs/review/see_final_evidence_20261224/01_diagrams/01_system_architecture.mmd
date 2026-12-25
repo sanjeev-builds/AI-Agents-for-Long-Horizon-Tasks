@@ -1,0 +1,58 @@
+flowchart TB
+    subgraph Client["Frontend: AAFLHT Agent World (React 18 + TS + Phaser 3.87, :5173)"]
+        UI["Dashboard & New Task Launcher (App.tsx, NewRunPanel.tsx)"]
+        RED["Deterministic Event Reducer (eventReducer.ts)"]
+        PHASER["Phaser 3.87 Pixel-Art 8-Room Lab (AgentWorldScene.ts)"]
+        INSP["Engineering Inspector & Research Analytics"]
+        UI --> RED --> PHASER
+        UI --> INSP
+    end
+
+    subgraph ApiLayer["FastAPI Service Layer (api/, :8000)"]
+        ROUTES["12 REST + SSE Endpoints (/api/v1/*)"]
+        RM["RunManager (RLock + Bounded Worker + _RunChannel)"]
+        SCEN["7 Controlled Scenario Drivers (scenarios.py)"]
+        ROUTES --> RM
+        RM -. "offline / fault-injection" .-> SCEN
+    end
+
+    subgraph Core["Canonical AAFLHT Core Engine (src/aaflht/)"]
+        ORCH["Orchestrator (orchestrator.py)"]
+        PLAN["Planner (planner.py + DAG DFS Cycle Check)"]
+        EXEC["Executor (executor.py, Fresh Context <=5 Steps)"]
+        TOOLS["WorkspaceToolRegistry (8 Tools, Decimal, B11 Lock)"]
+        VER["IndependentVerifier (Read-Only Decimal + SHA-256)"]
+        STORE["TaskStateStore (Single-Writer, Immutable Contract, RLock)"]
+        POL["BudgetController & ReplanningPolicy (policy.py)"]
+        LOG["EventLogger (schema_version=1.0 JSONL + Hook)"]
+
+        ORCH -->|"1. bind_contract / 4. verify_subtask / 6. verify_goal_contract"| VER
+        ORCH -->|"2. create_plan / replan"| PLAN
+        ORCH -->|"3. execute_subtask"| EXEC
+        EXEC --> TOOLS
+        ORCH -->|"5. check_budget / evaluate_post_subtask"| POL
+        ORCH -->|"caller_role='orchestrator'"| STORE
+        ORCH --> LOG
+    end
+
+    subgraph Inference["Local Model Inference"]
+        OLLAMA["OllamaClient (trust_env=False loopback) -> qwen2.5:7b"]
+    end
+
+    subgraph Disk["Isolated Per-Run Workspace (workspace/api_runs/{run_id}/)"]
+        WS[("workspace/: sales.csv | records.json + outputs")]
+        STATE[("task_state.json")]
+        EV[("events.jsonl")]
+        META[("run_meta.json")]
+    end
+
+    UI <-->|"Vite Proxy REST + SSE (Last-Event-ID)"| ROUTES
+    RM --> ORCH
+    LOG -->|"on_event -> SSE"| RM
+    PLAN <--> OLLAMA
+    EXEC <--> OLLAMA
+    TOOLS <--> WS
+    VER -->|"Read-Only"| WS
+    STORE <--> STATE
+    LOG --> EV
+    RM <--> META

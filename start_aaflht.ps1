@@ -1,6 +1,6 @@
-﻿<#
+<#
 .SYNOPSIS
-    Starts AAFLHT — Agent World (FastAPI backend + React/Phaser frontend) on Windows.
+    Starts AAFLHT - Agent World (FastAPI backend + React/Phaser frontend) on Windows.
 .DESCRIPTION
     Checks Python, Node.js, port availability (8000, 5173), and local Ollama status
     without modifying system-wide configuration, killing unrelated processes, or
@@ -18,7 +18,7 @@ $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $Root
 
 Write-Host "============================================================" -ForegroundColor Cyan
-Write-Host "  AAFLHT — Agent World (Evidence-Gated Agentic AI Platform)" -ForegroundColor Cyan
+Write-Host "  AAFLHT - Agent World (Evidence-Gated Agentic AI Platform)" -ForegroundColor Cyan
 Write-Host "============================================================" -ForegroundColor Cyan
 
 # 1. Prerequisite checks
@@ -78,7 +78,7 @@ Write-Host "Starting React/Phaser frontend on http://127.0.0.1:5173 ..." -Foregr
 $frontendProc = Start-Process -FilePath "npm.cmd" -ArgumentList @("run", "dev") -WorkingDirectory (Join-Path $Root "frontend") -PassThru
 
 Write-Host "`n============================================================" -ForegroundColor Green
-Write-Host "  AAFLHT — Agent World is running!" -ForegroundColor Green
+Write-Host "  AAFLHT - Agent World is running!" -ForegroundColor Green
 Write-Host "  Frontend UI : http://127.0.0.1:5173" -ForegroundColor White
 Write-Host "  FastAPI Docs: http://127.0.0.1:8000/docs" -ForegroundColor White
 Write-Host "  Backend PID : $($backendProc.Id) | Frontend PID: $($frontendProc.Id)" -ForegroundColor Gray

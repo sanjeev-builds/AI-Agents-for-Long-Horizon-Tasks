@@ -33,7 +33,15 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+from aaflht.domains import (
+    bind_controlled_code_contract,
+    bind_structured_doc_contract,
+    verify_controlled_code_contract,
+    verify_structured_doc_contract,
+)
 from aaflht.schemas import (
+    ControlledCodeTaskContract,
+    ControlledCodeTaskSpec,
     SubtaskSpec,
     VerificationCheckResult,
     VerificationCheckType,
@@ -41,8 +49,12 @@ from aaflht.schemas import (
     VerificationRule,
     RevenueTaskSpec,
     RevenueTaskContract,
+    StructuredDocTaskContract,
+    StructuredDocTaskSpec,
     StructuredJsonTaskSpec,
     StructuredJsonTaskContract,
+    TaskContractUnion,
+    TaskSpecUnion,
     GoalVerification,
 )
 from aaflht.tools import (
@@ -154,9 +166,17 @@ class IndependentVerifier:
         return meta
 
     def bind_contract(
-        self, spec: RevenueTaskSpec | StructuredJsonTaskSpec
-    ) -> RevenueTaskContract | StructuredJsonTaskContract:
+        self, spec: TaskSpecUnion
+    ) -> TaskContractUnion:
         """Bind trusted configuration before any planner/executor activity."""
+        if isinstance(spec, StructuredDocTaskSpec):
+            doc_contract = bind_structured_doc_contract(self.workspace_dir, spec)
+            self._bound_contract = doc_contract
+            return doc_contract
+        if isinstance(spec, ControlledCodeTaskSpec):
+            code_contract = bind_controlled_code_contract(self.workspace_dir, spec)
+            self._bound_contract = code_contract
+            return code_contract
         if isinstance(spec, StructuredJsonTaskSpec):
             source = resolve_workspace_path(self.workspace_dir, spec.source_json)
             output = resolve_workspace_path(self.workspace_dir, spec.output_json)
@@ -187,6 +207,22 @@ class IndependentVerifier:
         )
         self._bound_contract = contract
         return contract
+
+    def restore_contract(self, contract: TaskContractUnion) -> None:
+        """Restore a persisted immutable contract onto a freshly created verifier during crash resume."""
+        if Path(contract.workspace_root).resolve() != self.workspace_dir:
+            raise WorkspaceToolError(
+                f"Persisted contract workspace_root '{contract.workspace_root}' does not match '{self.workspace_dir}'."
+            )
+        self._bound_contract = contract
+        if isinstance(contract, (StructuredDocTaskContract, ControlledCodeTaskContract)):
+            return
+        source = resolve_workspace_path(self.workspace_dir, contract.source_path)
+        if contract.source_sha256 is not None:
+            if isinstance(contract, StructuredJsonTaskContract):
+                self._json_sources[source] = contract.source_sha256
+            else:
+                self._sources[source] = contract.source_sha256
 
     def _reference_structured_json(
         self, source: Path, *, group_by_field: str = "category", value_field: str = "amount"
@@ -227,13 +263,17 @@ class IndependentVerifier:
             raise WorkspaceToolError(f"Invalid source JSON: {exc}") from exc
 
     def verify_goal_contract(
-        self, contract: RevenueTaskContract | StructuredJsonTaskContract
+        self, contract: TaskContractUnion
     ) -> GoalVerification:
-        """Read-only final verification of fixed contract obligations (`revenue_v1` or `structured_json_v1`).
+        """Read-only final verification of fixed contract obligations across all supported domains.
 
         Hashes identify the bytes actually parsed, independent of model criteria.
         The state store rechecks them at completion commit and on subsequent loads.
         """
+        if isinstance(contract, StructuredDocTaskContract):
+            return verify_structured_doc_contract(self.workspace_dir, contract)
+        if isinstance(contract, ControlledCodeTaskContract):
+            return verify_controlled_code_contract(self.workspace_dir, contract)
         if isinstance(contract, StructuredJsonTaskContract):
             return self._verify_structured_json_contract(contract)
 

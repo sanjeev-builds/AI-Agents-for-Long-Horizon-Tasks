@@ -1,0 +1,468 @@
+{
+  "task_id": "run_20261224_100542_23d70505",
+  "user_goal": "Audit Scenario_E_unrecoverable_failure",
+  "acceptance_contract": {
+    "kind": "revenue_v1",
+    "source_csv": "sales.csv",
+    "output_json": "monthly_revenue.json",
+    "date_column": "date",
+    "amount_column": "revenue",
+    "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\audit-status-20261224\\api_scenarios_runs\\run_20261224_100542_23d70505\\workspace",
+    "source_sha256": "5fa80b03bfb16c7803b5f6ae4c072e8a4606ee74167fbc5e4fe7d96779a69c63"
+  },
+  "goal_verification": null,
+  "overall_status": "blocked",
+  "plan_version": 3,
+  "replan_count": 2,
+  "total_rounds": 7,
+  "total_tool_calls": 1,
+  "requirements": {
+    "subtask_1": {
+      "subtask_id": "subtask_1",
+      "requirement_id": "req_19314e9b066d81b9",
+      "depends_on": [],
+      "title": "Inspect sales.csv schema",
+      "description": "Inspect headers and row count of sales.csv.",
+      "status": "completed",
+      "acceptance_criteria": [
+        {
+          "check_type": "file_exists",
+          "target_path": "sales.csv",
+          "expected_value": null,
+          "description": ""
+        },
+        {
+          "check_type": "file_contains",
+          "target_path": "sales.csv",
+          "expected_value": "date",
+          "description": ""
+        }
+      ],
+      "attempts": 1,
+      "last_execution_report": {
+        "budget_exceeded_reason": null,
+        "subtask_id": "subtask_1",
+        "claimed_success": true,
+        "tool_calls": [
+          {
+            "tool_name": "inspect_csv_file",
+            "arguments": {
+              "csv_path": "sales.csv"
+            },
+            "output": "{\"csv_path\": \"sales.csv\", \"columns\": [\"date\", \"region\", \"revenue\"], \"row_count\": 5, \"sample_rows\": [{\"date\": \"2026-01-10\", \"region\": \"North\", \"revenue\": \"3000.00\"}, {\"date\": \"2026-01-22\", \"region\": \"South\", \"revenue\": \"2000.50\"}, {\"date\": \"2026-02-05\", \"region\": \"East\", \"revenue\": \"4500.25\"}, {\"date\": \"2026-02-19\", \"region\": \"West\", \"revenue\": \"2999.25\"}, {\"date\": \"2026-03-12\", \"region\": \"North\", \"revenue\": \"5750.75\"}]}",
+            "succeeded": true,
+            "executed_at": "2026-12-24T04:35:42.346875Z"
+          }
+        ],
+        "output_summary": "CSV inspected.",
+        "blocker_reason": null,
+        "discovered_facts": {
+          "csv_headers": {
+            "sales.csv": [
+              "date",
+              "region",
+              "revenue"
+            ]
+          },
+          "task_acceptance_contract": {
+            "kind": "revenue_v1",
+            "source_csv": "sales.csv",
+            "output_json": "monthly_revenue.json",
+            "date_column": "date",
+            "amount_column": "revenue",
+            "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\audit-status-20261224\\api_scenarios_runs\\run_20261224_100542_23d70505\\workspace",
+            "source_sha256": "5fa80b03bfb16c7803b5f6ae4c072e8a4606ee74167fbc5e4fe7d96779a69c63"
+          },
+          "csv_columns": [
+            "date",
+            "region",
+            "revenue"
+          ],
+          "csv_row_count": 5
+        },
+        "produced_artifacts": [],
+        "completed_at": "2026-12-24T04:35:42.346875Z"
+      },
+      "attempt_history": [
+        {
+          "budget_exceeded_reason": null,
+          "subtask_id": "subtask_1",
+          "claimed_success": true,
+          "tool_calls": [
+            {
+              "tool_name": "inspect_csv_file",
+              "arguments": {
+                "csv_path": "sales.csv"
+              },
+              "output": "{\"csv_path\": \"sales.csv\", \"columns\": [\"date\", \"region\", \"revenue\"], \"row_count\": 5, \"sample_rows\": [{\"date\": \"2026-01-10\", \"region\": \"North\", \"revenue\": \"3000.00\"}, {\"date\": \"2026-01-22\", \"region\": \"South\", \"revenue\": \"2000.50\"}, {\"date\": \"2026-02-05\", \"region\": \"East\", \"revenue\": \"4500.25\"}, {\"date\": \"2026-02-19\", \"region\": \"West\", \"revenue\": \"2999.25\"}, {\"date\": \"2026-03-12\", \"region\": \"North\", \"revenue\": \"5750.75\"}]}",
+              "succeeded": true,
+              "executed_at": "2026-12-24T04:35:42.346875Z"
+            }
+          ],
+          "output_summary": "CSV inspected.",
+          "blocker_reason": null,
+          "discovered_facts": {
+            "csv_headers": {
+              "sales.csv": [
+                "date",
+                "region",
+                "revenue"
+              ]
+            },
+            "task_acceptance_contract": {
+              "kind": "revenue_v1",
+              "source_csv": "sales.csv",
+              "output_json": "monthly_revenue.json",
+              "date_column": "date",
+              "amount_column": "revenue",
+              "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\audit-status-20261224\\api_scenarios_runs\\run_20261224_100542_23d70505\\workspace",
+              "source_sha256": "5fa80b03bfb16c7803b5f6ae4c072e8a4606ee74167fbc5e4fe7d96779a69c63"
+            },
+            "csv_columns": [
+              "date",
+              "region",
+              "revenue"
+            ],
+            "csv_row_count": 5
+          },
+          "produced_artifacts": [],
+          "completed_at": "2026-12-24T04:35:42.346875Z"
+        }
+      ],
+      "verification_evidence": {
+        "subtask_id": "subtask_1",
+        "verified_at": "2026-12-24T04:35:42.350877Z",
+        "passed": true,
+        "check_results": [
+          {
+            "check_type": "file_exists",
+            "target_path": "sales.csv",
+            "passed": true,
+            "observed_value": {
+              "exists": true,
+              "size_bytes": 143
+            },
+            "details": "File 'sales.csv' exists in workspace (143 bytes)."
+          },
+          {
+            "check_type": "file_contains",
+            "target_path": "sales.csv",
+            "passed": true,
+            "observed_value": {
+              "contains_expected": true,
+              "file_length": 143
+            },
+            "details": "File 'sales.csv' contains expected substring 'date'."
+          }
+        ],
+        "summary": "Subtask 'subtask_1' PASSED independent verification (2/2 deterministic checks succeeded)."
+      },
+      "verification_history": [
+        {
+          "subtask_id": "subtask_1",
+          "verified_at": "2026-12-24T04:35:42.350877Z",
+          "passed": true,
+          "check_results": [
+            {
+              "check_type": "file_exists",
+              "target_path": "sales.csv",
+              "passed": true,
+              "observed_value": {
+                "exists": true,
+                "size_bytes": 143
+              },
+              "details": "File 'sales.csv' exists in workspace (143 bytes)."
+            },
+            {
+              "check_type": "file_contains",
+              "target_path": "sales.csv",
+              "passed": true,
+              "observed_value": {
+                "contains_expected": true,
+                "file_length": 143
+              },
+              "details": "File 'sales.csv' contains expected substring 'date'."
+            }
+          ],
+          "summary": "Subtask 'subtask_1' PASSED independent verification (2/2 deterministic checks succeeded)."
+        }
+      ],
+      "blocker_reason": null,
+      "updated_at": "2026-12-24T04:35:42.355875Z"
+    },
+    "subtask_2_v3": {
+      "subtask_id": "subtask_2_v3",
+      "requirement_id": "req_f7063c48b8cb20b4",
+      "depends_on": [
+        "subtask_1"
+      ],
+      "title": "Calculate monthly revenue report",
+      "description": "Aggregate sales.csv (date, revenue) into monthly_revenue.json.",
+      "status": "blocked",
+      "acceptance_criteria": [
+        {
+          "check_type": "file_exists",
+          "target_path": "monthly_revenue.json",
+          "expected_value": null,
+          "description": ""
+        },
+        {
+          "check_type": "json_valid",
+          "target_path": "monthly_revenue.json",
+          "expected_value": null,
+          "description": ""
+        },
+        {
+          "check_type": "json_has_keys",
+          "target_path": "monthly_revenue.json",
+          "expected_value": [
+            "total_revenue",
+            "monthly_breakdown"
+          ],
+          "description": ""
+        }
+      ],
+      "attempts": 2,
+      "last_execution_report": {
+        "budget_exceeded_reason": null,
+        "subtask_id": "subtask_2_v3",
+        "claimed_success": true,
+        "tool_calls": [],
+        "output_summary": "Repeated unrecoverable hallucination.",
+        "blocker_reason": null,
+        "discovered_facts": {
+          "csv_headers": {
+            "sales.csv": [
+              "date",
+              "region",
+              "revenue"
+            ]
+          },
+          "task_acceptance_contract": {
+            "kind": "revenue_v1",
+            "source_csv": "sales.csv",
+            "output_json": "monthly_revenue.json",
+            "date_column": "date",
+            "amount_column": "revenue",
+            "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\audit-status-20261224\\api_scenarios_runs\\run_20261224_100542_23d70505\\workspace",
+            "source_sha256": "5fa80b03bfb16c7803b5f6ae4c072e8a4606ee74167fbc5e4fe7d96779a69c63"
+          },
+          "previous_attempt_verification_failure": "Subtask 'subtask_2_v3' FAILED independent verification (0/3 checks passed). Failures: File 'monthly_revenue.json' does not exist in workspace.; Cannot check json_valid: 'monthly_revenue.json' does not exist.; Cannot check json_has_keys: 'monthly_revenue.json' does not exist."
+        },
+        "produced_artifacts": [],
+        "completed_at": "2026-12-24T04:35:42.493876Z"
+      },
+      "attempt_history": [
+        {
+          "budget_exceeded_reason": null,
+          "subtask_id": "subtask_2_v3",
+          "claimed_success": true,
+          "tool_calls": [],
+          "output_summary": "Repeated unrecoverable hallucination.",
+          "blocker_reason": null,
+          "discovered_facts": {
+            "csv_headers": {
+              "sales.csv": [
+                "date",
+                "region",
+                "revenue"
+              ]
+            },
+            "task_acceptance_contract": {
+              "kind": "revenue_v1",
+              "source_csv": "sales.csv",
+              "output_json": "monthly_revenue.json",
+              "date_column": "date",
+              "amount_column": "revenue",
+              "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\audit-status-20261224\\api_scenarios_runs\\run_20261224_100542_23d70505\\workspace",
+              "source_sha256": "5fa80b03bfb16c7803b5f6ae4c072e8a4606ee74167fbc5e4fe7d96779a69c63"
+            }
+          },
+          "produced_artifacts": [],
+          "completed_at": "2026-12-24T04:35:42.469875Z"
+        },
+        {
+          "budget_exceeded_reason": null,
+          "subtask_id": "subtask_2_v3",
+          "claimed_success": true,
+          "tool_calls": [],
+          "output_summary": "Repeated unrecoverable hallucination.",
+          "blocker_reason": null,
+          "discovered_facts": {
+            "csv_headers": {
+              "sales.csv": [
+                "date",
+                "region",
+                "revenue"
+              ]
+            },
+            "task_acceptance_contract": {
+              "kind": "revenue_v1",
+              "source_csv": "sales.csv",
+              "output_json": "monthly_revenue.json",
+              "date_column": "date",
+              "amount_column": "revenue",
+              "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\audit-status-20261224\\api_scenarios_runs\\run_20261224_100542_23d70505\\workspace",
+              "source_sha256": "5fa80b03bfb16c7803b5f6ae4c072e8a4606ee74167fbc5e4fe7d96779a69c63"
+            },
+            "previous_attempt_verification_failure": "Subtask 'subtask_2_v3' FAILED independent verification (0/3 checks passed). Failures: File 'monthly_revenue.json' does not exist in workspace.; Cannot check json_valid: 'monthly_revenue.json' does not exist.; Cannot check json_has_keys: 'monthly_revenue.json' does not exist."
+          },
+          "produced_artifacts": [],
+          "completed_at": "2026-12-24T04:35:42.493876Z"
+        }
+      ],
+      "verification_evidence": {
+        "subtask_id": "subtask_2_v3",
+        "verified_at": "2026-12-24T04:35:42.498874Z",
+        "passed": false,
+        "check_results": [
+          {
+            "check_type": "file_exists",
+            "target_path": "monthly_revenue.json",
+            "passed": false,
+            "observed_value": {
+              "exists": false
+            },
+            "details": "File 'monthly_revenue.json' does not exist in workspace."
+          },
+          {
+            "check_type": "json_valid",
+            "target_path": "monthly_revenue.json",
+            "passed": false,
+            "observed_value": null,
+            "details": "Cannot check json_valid: 'monthly_revenue.json' does not exist."
+          },
+          {
+            "check_type": "json_has_keys",
+            "target_path": "monthly_revenue.json",
+            "passed": false,
+            "observed_value": null,
+            "details": "Cannot check json_has_keys: 'monthly_revenue.json' does not exist."
+          }
+        ],
+        "summary": "Subtask 'subtask_2_v3' FAILED independent verification (0/3 checks passed). Failures: File 'monthly_revenue.json' does not exist in workspace.; Cannot check json_valid: 'monthly_revenue.json' does not exist.; Cannot check json_has_keys: 'monthly_revenue.json' does not exist."
+      },
+      "verification_history": [
+        {
+          "subtask_id": "subtask_2_v3",
+          "verified_at": "2026-12-24T04:35:42.474875Z",
+          "passed": false,
+          "check_results": [
+            {
+              "check_type": "file_exists",
+              "target_path": "monthly_revenue.json",
+              "passed": false,
+              "observed_value": {
+                "exists": false
+              },
+              "details": "File 'monthly_revenue.json' does not exist in workspace."
+            },
+            {
+              "check_type": "json_valid",
+              "target_path": "monthly_revenue.json",
+              "passed": false,
+              "observed_value": null,
+              "details": "Cannot check json_valid: 'monthly_revenue.json' does not exist."
+            },
+            {
+              "check_type": "json_has_keys",
+              "target_path": "monthly_revenue.json",
+              "passed": false,
+              "observed_value": null,
+              "details": "Cannot check json_has_keys: 'monthly_revenue.json' does not exist."
+            }
+          ],
+          "summary": "Subtask 'subtask_2_v3' FAILED independent verification (0/3 checks passed). Failures: File 'monthly_revenue.json' does not exist in workspace.; Cannot check json_valid: 'monthly_revenue.json' does not exist.; Cannot check json_has_keys: 'monthly_revenue.json' does not exist."
+        },
+        {
+          "subtask_id": "subtask_2_v3",
+          "verified_at": "2026-12-24T04:35:42.498874Z",
+          "passed": false,
+          "check_results": [
+            {
+              "check_type": "file_exists",
+              "target_path": "monthly_revenue.json",
+              "passed": false,
+              "observed_value": {
+                "exists": false
+              },
+              "details": "File 'monthly_revenue.json' does not exist in workspace."
+            },
+            {
+              "check_type": "json_valid",
+              "target_path": "monthly_revenue.json",
+              "passed": false,
+              "observed_value": null,
+              "details": "Cannot check json_valid: 'monthly_revenue.json' does not exist."
+            },
+            {
+              "check_type": "json_has_keys",
+              "target_path": "monthly_revenue.json",
+              "passed": false,
+              "observed_value": null,
+              "details": "Cannot check json_has_keys: 'monthly_revenue.json' does not exist."
+            }
+          ],
+          "summary": "Subtask 'subtask_2_v3' FAILED independent verification (0/3 checks passed). Failures: File 'monthly_revenue.json' does not exist in workspace.; Cannot check json_valid: 'monthly_revenue.json' does not exist.; Cannot check json_has_keys: 'monthly_revenue.json' does not exist."
+        }
+      ],
+      "blocker_reason": "Subtask 'subtask_2_v3' failed verification after 2 attempts (Subtask 'subtask_2_v3' FAILED independent verification (0/3 checks passed). Failures: File 'monthly_revenue.json' does not exist in workspace.; Cannot check json_valid: 'monthly_revenue.json' does not exist.; Cannot check json_has_keys: 'monthly_revenue.json' does not exist.) and replanning budget (2) is exhausted.",
+      "updated_at": "2026-12-24T04:35:42.511874Z"
+    }
+  },
+  "artifacts": {
+    "sales.csv": {
+      "path": "sales.csv",
+      "description": "File checked by independent verification",
+      "produced_by_subtask": "subtask_1",
+      "verified": true,
+      "sha256_hash": "5fa80b03bfb16c7803b5f6ae4c072e8a4606ee74167fbc5e4fe7d96779a69c63",
+      "updated_at": "2026-12-24T04:35:42.356877Z"
+    }
+  },
+  "verified_facts": {
+    "csv_headers": {
+      "sales.csv": [
+        "date",
+        "region",
+        "revenue"
+      ]
+    },
+    "task_acceptance_contract": {
+      "kind": "revenue_v1",
+      "source_csv": "sales.csv",
+      "output_json": "monthly_revenue.json",
+      "date_column": "date",
+      "amount_column": "revenue",
+      "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\audit-status-20261224\\api_scenarios_runs\\run_20261224_100542_23d70505\\workspace",
+      "source_sha256": "5fa80b03bfb16c7803b5f6ae4c072e8a4606ee74167fbc5e4fe7d96779a69c63"
+    }
+  },
+  "facts": {
+    "csv_headers": {
+      "sales.csv": [
+        "date",
+        "region",
+        "revenue"
+      ]
+    },
+    "task_acceptance_contract": {
+      "kind": "revenue_v1",
+      "source_csv": "sales.csv",
+      "output_json": "monthly_revenue.json",
+      "date_column": "date",
+      "amount_column": "revenue",
+      "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\audit-status-20261224\\api_scenarios_runs\\run_20261224_100542_23d70505\\workspace",
+      "source_sha256": "5fa80b03bfb16c7803b5f6ae4c072e8a4606ee74167fbc5e4fe7d96779a69c63"
+    },
+    "csv_columns": [
+      "date",
+      "region",
+      "revenue"
+    ],
+    "csv_row_count": 5,
+    "previous_attempt_verification_failure": "Subtask 'subtask_2_v3' FAILED independent verification (0/3 checks passed). Failures: File 'monthly_revenue.json' does not exist in workspace.; Cannot check json_valid: 'monthly_revenue.json' does not exist.; Cannot check json_has_keys: 'monthly_revenue.json' does not exist."
+  },
+  "created_at": "2026-12-24T04:35:42.319877Z",
+  "updated_at": "2026-12-24T04:35:42.511874Z"
+}

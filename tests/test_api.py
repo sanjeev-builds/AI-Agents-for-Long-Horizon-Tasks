@@ -162,3 +162,150 @@ def test_api_security_rejects_bad_extensions_and_path_traversal(tmp_path: Path) 
 
         bad_id = client.get("/api/v1/runs/bad!id")
         assert bad_id.status_code == 400
+
+
+def test_n01_concurrent_polling_stress_never_returns_404_or_loses_terminal_state(tmp_path: Path) -> None:
+    """Regression test for N01: aggressive concurrent polling on Windows NTFS never yields 404 or hangs."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    app = create_app(runs_root=tmp_path / "runs")
+    with TestClient(app) as client:
+        for scenario_id, domain, expected in [
+            ("false_success_retry", "revenue_v1", "completed"),
+            ("selective_replanning", "revenue_v1", "completed"),
+            ("unrecoverable_failure", "revenue_v1", "blocked"),
+            ("structured_json_success", "structured_json_v1", "completed"),
+        ]:
+            mode = "offline_demo" if "success" in scenario_id else "controlled_failure"
+            create = client.post(
+                "/api/v1/runs",
+                data={"domain": domain, "execution_mode": mode, "scenario_id": scenario_id},
+            )
+            assert create.status_code == 201
+            run_id = create.json()["run_id"]
+
+            stop_flag = False
+            observed_statuses: list[int] = []
+
+            def _hammer() -> None:
+                while not stop_flag:
+                    r = client.get(f"/api/v1/runs/{run_id}")
+                    observed_statuses.append(r.status_code)
+                    time.sleep(0.002)
+
+            with ThreadPoolExecutor(max_workers=3) as pool:
+                futs = [pool.submit(_hammer) for _ in range(3)]
+                try:
+                    detail = _wait_for_run(client, run_id, timeout=10.0)
+                finally:
+                    stop_flag = True
+                for f in futs:
+                    f.result()
+
+            assert detail["meta"]["run_status"] == expected
+            assert 404 not in observed_statuses
+            assert all(code == 200 for code in observed_statuses)
+
+
+def test_n01_transient_lock_retries_and_persistent_lock_returns_503_not_404(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Deterministic unit/API regression for N01: transient locks retry cleanly; persistent locks return 503."""
+    from api.run_manager import RunManager
+
+    runs_root = tmp_path / "runs"
+    app = create_app(runs_root=runs_root)
+    with TestClient(app) as client:
+        create = client.post(
+            "/api/v1/runs",
+            data={"domain": "revenue_v1", "execution_mode": "offline_demo", "scenario_id": "normal_success"},
+        )
+        assert create.status_code == 201
+        run_id = create.json()["run_id"]
+        detail = _wait_for_run(client, run_id)
+        assert detail["meta"]["run_status"] == "completed"
+
+    # Fresh RunManager simulates restart (empty in-memory cache)
+    app_restart = create_app(runs_root=runs_root)
+    orig_read_text = Path.read_text
+    transient_calls = {"count": 0}
+
+    def flaky_read_text(self: Path, *args, **kwargs):
+        if self.name == "run_meta.json" and transient_calls["count"] < 2:
+            transient_calls["count"] += 1
+            raise PermissionError(13, "Access is denied", str(self))
+        return orig_read_text(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", flaky_read_text)
+    with TestClient(app_restart) as client:
+        resp = client.get(f"/api/v1/runs/{run_id}")
+        assert resp.status_code == 200
+        assert resp.json()["meta"]["run_status"] == "completed"
+        assert transient_calls["count"] == 2
+
+    # Persistent lock on a fresh RunManager must return HTTP 503, NEVER false 404
+    app_locked = create_app(runs_root=runs_root)
+
+    def always_locked(self: Path, *args, **kwargs):
+        if self.name == "run_meta.json":
+            raise PermissionError(13, "Access is denied", str(self))
+        return orig_read_text(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", always_locked)
+    with TestClient(app_locked) as client:
+        resp = client.get(f"/api/v1/runs/{run_id}")
+        assert resp.status_code == 503
+        # Genuinely nonexistent run still returns 404
+        missing = client.get("/api/v1/runs/run_does_not_exist_0001")
+        assert missing.status_code == 404
+
+
+def test_n01_stale_update_blocked_and_worker_exception_records_failed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Stale non-terminal writes cannot overwrite terminal state; worker failures persist 'failed'."""
+    from api.run_manager import RunManager
+
+    runs_root = tmp_path / "runs"
+    mgr = RunManager(runs_root=runs_root)
+    meta = mgr.create_and_start_run(
+        domain="revenue_v1",
+        user_goal="Normal run",
+        execution_mode="offline_demo",
+        scenario_id="normal_success",
+    )
+    deadline = time.monotonic() + 10.0
+    while time.monotonic() < deadline:
+        det = mgr.get_run_detail(meta.run_id)
+        if det and det.meta.run_status not in ("queued", "running"):
+            break
+        time.sleep(0.02)
+    assert det is not None and det.meta.run_status == "completed"
+
+    # Attempt stale non-terminal overwrite -> must be ignored
+    mgr._write_meta(mgr._run_dir(meta.run_id), det.meta.model_copy(update={"run_status": "running"}))
+    reloaded = RunManager(runs_root=runs_root).get_run_detail(meta.run_id)
+    assert reloaded is not None and reloaded.meta.run_status == "completed"
+
+    # Worker exception must record terminal 'failed' status instead of staying 'queued'/'running'
+    def boom(*args, **kwargs):
+        raise RuntimeError("simulated worker crash")
+
+    monkeypatch.setattr("api.run_manager.Orchestrator.run_task", boom)
+    crash_meta = mgr.create_and_start_run(
+        domain="revenue_v1",
+        user_goal="Crash test",
+        execution_mode="offline_demo",
+        scenario_id="normal_success",
+    )
+    deadline = time.monotonic() + 10.0
+    crash_det = None
+    while time.monotonic() < deadline:
+        crash_det = mgr.get_run_detail(crash_meta.run_id)
+        if crash_det and crash_det.meta.run_status not in ("queued", "running"):
+            break
+        time.sleep(0.02)
+    mgr.shutdown()
+    assert crash_det is not None
+    assert crash_det.meta.run_status == "failed"
+    assert "simulated worker crash" in (crash_det.meta.error or "")

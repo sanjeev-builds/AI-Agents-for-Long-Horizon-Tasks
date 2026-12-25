@@ -1,0 +1,21 @@
+{
+  "run_id": "run_20261224_100542_23d70505",
+  "task_id": "run_20261224_100542_23d70505",
+  "domain": "revenue_v1",
+  "execution_mode": "controlled_failure",
+  "scenario_id": "unrecoverable_failure",
+  "user_goal": "Audit Scenario_E_unrecoverable_failure",
+  "run_status": "blocked",
+  "overall_status": "blocked",
+  "model_name": "scripted:unrecoverable_failure",
+  "plan_version": 3,
+  "total_rounds": 7,
+  "total_tool_calls": 1,
+  "replan_count": 2,
+  "verified_requirements": 1,
+  "total_requirements": 2,
+  "created_at": "2026-12-24T04:35:42.314877Z",
+  "completed_at": "2026-12-24T04:35:42.519874Z",
+  "elapsed_seconds": 0.203,
+  "error": null
+}

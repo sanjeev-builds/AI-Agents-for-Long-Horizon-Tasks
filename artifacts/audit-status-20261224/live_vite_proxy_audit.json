@@ -1,0 +1,35 @@
+{
+  "timestamp": "2026-12-24T10:07:16",
+  "vite_html_status": 200,
+  "vite_html_has_root": true,
+  "proxy_health_status": 200,
+  "proxy_health": {
+    "status": "ok",
+    "service": "AAFLHT Agent World API",
+    "version": "0.1.0",
+    "active_runs": 0,
+    "total_runs": 1
+  },
+  "proxy_model_status_code": 200,
+  "proxy_model": {
+    "ollama_reachable": true,
+    "configured_model": "qwen2.5:7b",
+    "model_available": true,
+    "available_models": [
+      "qwen2.5:7b"
+    ],
+    "error": null
+  },
+  "proxy_benchmarks_status": 200,
+  "proxy_benchmarks_available": true,
+  "proxy_benchmarks_configs": 4,
+  "proxy_create_status": 201,
+  "proxy_run_id": "run_20261224_100719_18937670",
+  "proxy_run_final_status": "completed",
+  "proxy_run_spurious_404s": 0,
+  "proxy_run_plan_version": 2,
+  "proxy_run_replan_count": 1,
+  "proxy_run_event_count": 40,
+  "proxy_sse_status": 200,
+  "proxy_sse_has_task_completed": true
+}

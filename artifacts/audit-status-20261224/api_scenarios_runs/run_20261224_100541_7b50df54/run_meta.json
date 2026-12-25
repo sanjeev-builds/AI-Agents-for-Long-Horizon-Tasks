@@ -1,0 +1,21 @@
+{
+  "run_id": "run_20261224_100541_7b50df54",
+  "task_id": "run_20261224_100541_7b50df54",
+  "domain": "revenue_v1",
+  "execution_mode": "controlled_failure",
+  "scenario_id": "selective_replanning",
+  "user_goal": "Audit Scenario_D_selective_replanning",
+  "run_status": "completed",
+  "overall_status": "completed",
+  "model_name": "scripted:selective_replanning",
+  "plan_version": 2,
+  "total_rounds": 4,
+  "total_tool_calls": 4,
+  "replan_count": 1,
+  "verified_requirements": 2,
+  "total_requirements": 2,
+  "created_at": "2026-12-24T04:35:41.750840Z",
+  "completed_at": "2026-12-24T04:35:41.891320Z",
+  "elapsed_seconds": 0.14,
+  "error": null
+}

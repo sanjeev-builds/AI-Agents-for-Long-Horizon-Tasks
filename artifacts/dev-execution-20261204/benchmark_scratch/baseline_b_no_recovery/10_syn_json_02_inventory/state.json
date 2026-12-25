@@ -1,0 +1,374 @@
+{
+  "task_id": "syn_json_02_inventory",
+  "user_goal": "Process syn_json_02_inventory",
+  "acceptance_contract": {
+    "kind": "structured_json_v1",
+    "source_json": "records.json",
+    "output_json": "category_summary.json",
+    "group_by_field": "dept",
+    "value_field": "cost",
+    "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\dev-execution-20261204\\benchmark_scratch\\baseline_b_no_recovery\\10_syn_json_02_inventory\\ws",
+    "source_sha256": "d7b5fbfb8323d204d43856b65071ce1c2462b8522117c942878cbb7f965631dc"
+  },
+  "goal_verification": null,
+  "overall_status": "blocked",
+  "plan_version": 1,
+  "replan_count": 0,
+  "total_rounds": 2,
+  "total_tool_calls": 2,
+  "requirements": {
+    "subtask_1": {
+      "subtask_id": "subtask_1",
+      "requirement_id": "req_1fc0c1a0fa5d7409",
+      "depends_on": [],
+      "title": "Inspect JSON",
+      "description": "Verify records.json",
+      "status": "completed",
+      "acceptance_criteria": [
+        {
+          "check_type": "json_valid",
+          "target_path": "records.json",
+          "expected_value": null,
+          "description": ""
+        }
+      ],
+      "attempts": 1,
+      "last_execution_report": {
+        "budget_exceeded_reason": null,
+        "subtask_id": "subtask_1",
+        "claimed_success": true,
+        "tool_calls": [
+          {
+            "tool_name": "read_text_file",
+            "arguments": {
+              "path": "records.json"
+            },
+            "output": "{\"path\": \"records.json\", \"size_bytes\": 2123, \"content\": \"[\\n  {\\n    \\\"id\\\": \\\"r001\\\",\\n    \\\"dept\\\": \\\"ai_lab\\\",\\n    \\\"cost\\\": 309.22\\n  },\\n  {\\n    \\\"id\\\": \\\"r002\\\",\\n    \\\"dept\\\": \\\"hpc\\\",\\n    \\\"cost\\\": 13.7\\n  },\\n  {\\n    \\\"id\\\": \\\"r003\\\",\\n    \\\"dept\\\": \\\"edge\\\",\\n    \\\"cost\\\": 491.88\\n  },\\n  {\\n    \\\"id\\\": \\\"r004\\\",\\n    \\\"dept\\\": \\\"ops\\\",\\n    \\\"cost\\\": 354.51\\n  },\\n  {\\n    \\\"id\\\": \\\"r005\\\",\\n    \\\"dept\\\": \\\"ai_lab\\\",\\n    \\\"cost\\\": 35.13\\n  },\\n  {\\n    \\\"id\\\": \\\"r006\\\",\\n    \\\"dept\\\": \\\"hpc\\\",\\n    \\\"cost\\\": 230.35\\n  },\\n  {\\n    \\\"id\\\": \\\"r007\\\",\\n    \\\"dept\\\": \\\"edge\\\",\\n    \\\"cost\\\": 147.94\\n  },\\n  {\\n    \\\"id\\\": \\\"r008\\\",\\n    \\\"dept\\\": \\\"ops\\\",\\n    \\\"cost\\\": 427.07\\n  },\\n  {\\n    \\\"id\\\": \\\"r009\\\",\\n    \\\"dept\\\": \\\"ai_lab\\\",\\n    \\\"cost\\\": 45.96\\n  },\\n  {\\n    \\\"id\\\": \\\"r010\\\",\\n    \\\"dept\\\": \\\"hpc\\\",\\n    \\\"cost\\\": 428.13\\n  },\\n  {\\n    \\\"id\\\": \\\"r011\\\",\\n    \\\"dept\\\": \\\"edge\\\",\\n    \\\"cost\\\": 27.38\\n  },\\n  {\\n    \\\"id\\\": \\\"r012\\\",\\n    \\\"dept\\\": \\\"ops\\\",\\n    \\\"cost\\\": 495.29\\n  },\\n  {\\n    \\\"id\\\": \\\"r013\\\",\\n    \\\"dept\\\": \\\"ai_lab\\\",\\n    \\\"cost\\\": 21.33\\n  },\\n  {\\n    \\\"id\\\": \\\"r014\\\",\\n    \\\"dept\\\": \\\"hpc\\\",\\n    \\\"cost\\\": 163.05\\n  },\\n  {\\n    \\\"id\\\": \\\"r015\\\",\\n    \\\"dept\\\": \\\"edge\\\",\\n    \\\"cost\\\": 131.65\\n  },\\n  {\\n    \\\"id\\\": \\\"r016\\\",\\n    \\\"dept\\\": \\\"ops\\\",\\n    \\\"cost\\\": 14.35\\n  },\\n  {\\n    \\\"id\\\": \\\"r017\\\",\\n    \\\"dept\\\": \\\"ai_lab\\\",\\n    \\\"cost\\\": 408.19\\n  },\\n  {\\n    \\\"id\\\": \\\"r018\\\",\\n    \\\"dept\\\": \\\"hpc\\\",\\n    \\\"cost\\\": 100.86\\n  },\\n  {\\n    \\\"id\\\": \\\"r019\\\",\\n    \\\"dept\\\": \\\"edge\\\",\\n    \\\"cost\\\": 157.33\\n  },\\n  {\\n    \\\"id\\\": \\\"r020\\\",\\n    \\\"dept\\\": \\\"ops\\\",\\n    \\\"cost\\\": 83.72\\n  },\\n  {\\n    \\\"id\\\": \\\"r021\\\",\\n    \\\"dept\\\": \\\"ai_lab\\\",\\n    \\\"cost\\\": 311.35\\n  },\\n  {\\n    \\\"id\\\": \\\"r022\\\",\\n    \\\"dept\\\": \\\"hpc\\\",\\n    \\\"cost\\\": 439.73\\n  },\\n  {\\n    \\\"id\\\": \\\"r023\\\",\\n    \\\"dept\\\": \\\"edge\\\",\\n    \\\"cost\\\": 75.96\\n  },\\n  {\\n    \\\"id\\\": \\\"r024\\\",\\n    \\\"dept\\\": \\\"ops\\\",\\n    \\\"cost\\\": 370.6\\n  },\\n  {\\n    \\\"id\\\": \\\"r025\\\",\\n    \\\"dept\\\": \\\"ai_lab\\\",\\n    \\\"cost\\\": 143.84\\n  },\\n  {\\n    \\\"id\\\": \\\"r026\\\",\\n    \\\"dept\\\": \\\"hpc\\\",\\n    \\\"cost\\\": 305.76\\n  },\\n  {\\n    \\\"id\\\": \\\"r027\\\",\\n    \\\"dept\\\": \\\"edge\\\",\\n    \\\"cost\\\": 459.4\\n  },\\n  {\\n    \\\"id\\\": \\\"r028\\\",\\n    \\\"dept\\\": \\\"ops\\\",\\n    \\\"cost\\\": 168.93\\n  },\\n  {\\n    \\\"id\\\": \\\"r029\\\",\\n    \\\"dept\\\": \\\"ai_lab\\\",\\n    \\\"cost\\\": 242.75\\n  },\\n  {\\n    \\\"id\\\": \\\"r030\\\",\\n    \\\"dept\\\": \\\"hpc\\\",\\n    \\\"cost\\\": 110.96\\n  }\\n]\"}",
+            "succeeded": true,
+            "executed_at": "2026-12-04T05:36:17.045487Z"
+          }
+        ],
+        "output_summary": "read",
+        "blocker_reason": null,
+        "discovered_facts": {
+          "csv_headers": {},
+          "json_record_keys": {
+            "records.json": [
+              "cost",
+              "dept",
+              "id"
+            ]
+          },
+          "task_acceptance_contract": {
+            "kind": "structured_json_v1",
+            "source_json": "records.json",
+            "output_json": "category_summary.json",
+            "group_by_field": "dept",
+            "value_field": "cost",
+            "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\dev-execution-20261204\\benchmark_scratch\\baseline_b_no_recovery\\10_syn_json_02_inventory\\ws",
+            "source_sha256": "d7b5fbfb8323d204d43856b65071ce1c2462b8522117c942878cbb7f965631dc"
+          }
+        },
+        "produced_artifacts": [],
+        "completed_at": "2026-12-04T05:36:17.046055Z"
+      },
+      "attempt_history": [
+        {
+          "budget_exceeded_reason": null,
+          "subtask_id": "subtask_1",
+          "claimed_success": true,
+          "tool_calls": [
+            {
+              "tool_name": "read_text_file",
+              "arguments": {
+                "path": "records.json"
+              },
+              "output": "{\"path\": \"records.json\", \"size_bytes\": 2123, \"content\": \"[\\n  {\\n    \\\"id\\\": \\\"r001\\\",\\n    \\\"dept\\\": \\\"ai_lab\\\",\\n    \\\"cost\\\": 309.22\\n  },\\n  {\\n    \\\"id\\\": \\\"r002\\\",\\n    \\\"dept\\\": \\\"hpc\\\",\\n    \\\"cost\\\": 13.7\\n  },\\n  {\\n    \\\"id\\\": \\\"r003\\\",\\n    \\\"dept\\\": \\\"edge\\\",\\n    \\\"cost\\\": 491.88\\n  },\\n  {\\n    \\\"id\\\": \\\"r004\\\",\\n    \\\"dept\\\": \\\"ops\\\",\\n    \\\"cost\\\": 354.51\\n  },\\n  {\\n    \\\"id\\\": \\\"r005\\\",\\n    \\\"dept\\\": \\\"ai_lab\\\",\\n    \\\"cost\\\": 35.13\\n  },\\n  {\\n    \\\"id\\\": \\\"r006\\\",\\n    \\\"dept\\\": \\\"hpc\\\",\\n    \\\"cost\\\": 230.35\\n  },\\n  {\\n    \\\"id\\\": \\\"r007\\\",\\n    \\\"dept\\\": \\\"edge\\\",\\n    \\\"cost\\\": 147.94\\n  },\\n  {\\n    \\\"id\\\": \\\"r008\\\",\\n    \\\"dept\\\": \\\"ops\\\",\\n    \\\"cost\\\": 427.07\\n  },\\n  {\\n    \\\"id\\\": \\\"r009\\\",\\n    \\\"dept\\\": \\\"ai_lab\\\",\\n    \\\"cost\\\": 45.96\\n  },\\n  {\\n    \\\"id\\\": \\\"r010\\\",\\n    \\\"dept\\\": \\\"hpc\\\",\\n    \\\"cost\\\": 428.13\\n  },\\n  {\\n    \\\"id\\\": \\\"r011\\\",\\n    \\\"dept\\\": \\\"edge\\\",\\n    \\\"cost\\\": 27.38\\n  },\\n  {\\n    \\\"id\\\": \\\"r012\\\",\\n    \\\"dept\\\": \\\"ops\\\",\\n    \\\"cost\\\": 495.29\\n  },\\n  {\\n    \\\"id\\\": \\\"r013\\\",\\n    \\\"dept\\\": \\\"ai_lab\\\",\\n    \\\"cost\\\": 21.33\\n  },\\n  {\\n    \\\"id\\\": \\\"r014\\\",\\n    \\\"dept\\\": \\\"hpc\\\",\\n    \\\"cost\\\": 163.05\\n  },\\n  {\\n    \\\"id\\\": \\\"r015\\\",\\n    \\\"dept\\\": \\\"edge\\\",\\n    \\\"cost\\\": 131.65\\n  },\\n  {\\n    \\\"id\\\": \\\"r016\\\",\\n    \\\"dept\\\": \\\"ops\\\",\\n    \\\"cost\\\": 14.35\\n  },\\n  {\\n    \\\"id\\\": \\\"r017\\\",\\n    \\\"dept\\\": \\\"ai_lab\\\",\\n    \\\"cost\\\": 408.19\\n  },\\n  {\\n    \\\"id\\\": \\\"r018\\\",\\n    \\\"dept\\\": \\\"hpc\\\",\\n    \\\"cost\\\": 100.86\\n  },\\n  {\\n    \\\"id\\\": \\\"r019\\\",\\n    \\\"dept\\\": \\\"edge\\\",\\n    \\\"cost\\\": 157.33\\n  },\\n  {\\n    \\\"id\\\": \\\"r020\\\",\\n    \\\"dept\\\": \\\"ops\\\",\\n    \\\"cost\\\": 83.72\\n  },\\n  {\\n    \\\"id\\\": \\\"r021\\\",\\n    \\\"dept\\\": \\\"ai_lab\\\",\\n    \\\"cost\\\": 311.35\\n  },\\n  {\\n    \\\"id\\\": \\\"r022\\\",\\n    \\\"dept\\\": \\\"hpc\\\",\\n    \\\"cost\\\": 439.73\\n  },\\n  {\\n    \\\"id\\\": \\\"r023\\\",\\n    \\\"dept\\\": \\\"edge\\\",\\n    \\\"cost\\\": 75.96\\n  },\\n  {\\n    \\\"id\\\": \\\"r024\\\",\\n    \\\"dept\\\": \\\"ops\\\",\\n    \\\"cost\\\": 370.6\\n  },\\n  {\\n    \\\"id\\\": \\\"r025\\\",\\n    \\\"dept\\\": \\\"ai_lab\\\",\\n    \\\"cost\\\": 143.84\\n  },\\n  {\\n    \\\"id\\\": \\\"r026\\\",\\n    \\\"dept\\\": \\\"hpc\\\",\\n    \\\"cost\\\": 305.76\\n  },\\n  {\\n    \\\"id\\\": \\\"r027\\\",\\n    \\\"dept\\\": \\\"edge\\\",\\n    \\\"cost\\\": 459.4\\n  },\\n  {\\n    \\\"id\\\": \\\"r028\\\",\\n    \\\"dept\\\": \\\"ops\\\",\\n    \\\"cost\\\": 168.93\\n  },\\n  {\\n    \\\"id\\\": \\\"r029\\\",\\n    \\\"dept\\\": \\\"ai_lab\\\",\\n    \\\"cost\\\": 242.75\\n  },\\n  {\\n    \\\"id\\\": \\\"r030\\\",\\n    \\\"dept\\\": \\\"hpc\\\",\\n    \\\"cost\\\": 110.96\\n  }\\n]\"}",
+              "succeeded": true,
+              "executed_at": "2026-12-04T05:36:17.045487Z"
+            }
+          ],
+          "output_summary": "read",
+          "blocker_reason": null,
+          "discovered_facts": {
+            "csv_headers": {},
+            "json_record_keys": {
+              "records.json": [
+                "cost",
+                "dept",
+                "id"
+              ]
+            },
+            "task_acceptance_contract": {
+              "kind": "structured_json_v1",
+              "source_json": "records.json",
+              "output_json": "category_summary.json",
+              "group_by_field": "dept",
+              "value_field": "cost",
+              "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\dev-execution-20261204\\benchmark_scratch\\baseline_b_no_recovery\\10_syn_json_02_inventory\\ws",
+              "source_sha256": "d7b5fbfb8323d204d43856b65071ce1c2462b8522117c942878cbb7f965631dc"
+            }
+          },
+          "produced_artifacts": [],
+          "completed_at": "2026-12-04T05:36:17.046055Z"
+        }
+      ],
+      "verification_evidence": {
+        "subtask_id": "subtask_1",
+        "verified_at": "2026-12-04T05:36:17.049668Z",
+        "passed": true,
+        "check_results": [
+          {
+            "check_type": "json_valid",
+            "target_path": "records.json",
+            "passed": true,
+            "observed_value": {
+              "json_type": "list"
+            },
+            "details": "File 'records.json' is valid JSON (list)."
+          }
+        ],
+        "summary": "Subtask 'subtask_1' PASSED independent verification (1/1 deterministic checks succeeded)."
+      },
+      "verification_history": [
+        {
+          "subtask_id": "subtask_1",
+          "verified_at": "2026-12-04T05:36:17.049668Z",
+          "passed": true,
+          "check_results": [
+            {
+              "check_type": "json_valid",
+              "target_path": "records.json",
+              "passed": true,
+              "observed_value": {
+                "json_type": "list"
+              },
+              "details": "File 'records.json' is valid JSON (list)."
+            }
+          ],
+          "summary": "Subtask 'subtask_1' PASSED independent verification (1/1 deterministic checks succeeded)."
+        }
+      ],
+      "blocker_reason": null,
+      "updated_at": "2026-12-04T05:36:17.055904Z"
+    },
+    "subtask_2": {
+      "subtask_id": "subtask_2",
+      "requirement_id": "req_a30e89af25c8c701",
+      "depends_on": [],
+      "title": "Group JSON Records",
+      "description": "Transform records.json into category_summary.json",
+      "status": "blocked",
+      "acceptance_criteria": [
+        {
+          "check_type": "json_has_keys",
+          "target_path": "category_summary.json",
+          "expected_value": [
+            "source_json",
+            "record_count",
+            "total_value",
+            "summary_by_category"
+          ],
+          "description": ""
+        }
+      ],
+      "attempts": 1,
+      "last_execution_report": {
+        "budget_exceeded_reason": null,
+        "subtask_id": "subtask_2",
+        "claimed_success": true,
+        "tool_calls": [
+          {
+            "tool_name": "write_json_file",
+            "arguments": {
+              "path": "category_summary.json",
+              "data": {
+                "source_json": "records.json",
+                "record_count": 999,
+                "total_value": 99999.0,
+                "summary_by_category": {
+                  "wrong": 99999.0
+                }
+              }
+            },
+            "output": "{\"path\": \"category_summary.json\", \"bytes_written\": 144, \"top_level_keys\": [\"source_json\", \"record_count\", \"total_value\", \"summary_by_category\"]}",
+            "succeeded": true,
+            "executed_at": "2026-12-04T05:36:17.074545Z"
+          }
+        ],
+        "output_summary": "claimed 99999.0",
+        "blocker_reason": null,
+        "discovered_facts": {
+          "csv_headers": {},
+          "json_record_keys": {
+            "records.json": [
+              "cost",
+              "dept",
+              "id"
+            ]
+          },
+          "task_acceptance_contract": {
+            "kind": "structured_json_v1",
+            "source_json": "records.json",
+            "output_json": "category_summary.json",
+            "group_by_field": "dept",
+            "value_field": "cost",
+            "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\dev-execution-20261204\\benchmark_scratch\\baseline_b_no_recovery\\10_syn_json_02_inventory\\ws",
+            "source_sha256": "d7b5fbfb8323d204d43856b65071ce1c2462b8522117c942878cbb7f965631dc"
+          }
+        },
+        "produced_artifacts": [
+          "category_summary.json"
+        ],
+        "completed_at": "2026-12-04T05:36:17.075543Z"
+      },
+      "attempt_history": [
+        {
+          "budget_exceeded_reason": null,
+          "subtask_id": "subtask_2",
+          "claimed_success": true,
+          "tool_calls": [
+            {
+              "tool_name": "write_json_file",
+              "arguments": {
+                "path": "category_summary.json",
+                "data": {
+                  "source_json": "records.json",
+                  "record_count": 999,
+                  "total_value": 99999.0,
+                  "summary_by_category": {
+                    "wrong": 99999.0
+                  }
+                }
+              },
+              "output": "{\"path\": \"category_summary.json\", \"bytes_written\": 144, \"top_level_keys\": [\"source_json\", \"record_count\", \"total_value\", \"summary_by_category\"]}",
+              "succeeded": true,
+              "executed_at": "2026-12-04T05:36:17.074545Z"
+            }
+          ],
+          "output_summary": "claimed 99999.0",
+          "blocker_reason": null,
+          "discovered_facts": {
+            "csv_headers": {},
+            "json_record_keys": {
+              "records.json": [
+                "cost",
+                "dept",
+                "id"
+              ]
+            },
+            "task_acceptance_contract": {
+              "kind": "structured_json_v1",
+              "source_json": "records.json",
+              "output_json": "category_summary.json",
+              "group_by_field": "dept",
+              "value_field": "cost",
+              "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\dev-execution-20261204\\benchmark_scratch\\baseline_b_no_recovery\\10_syn_json_02_inventory\\ws",
+              "source_sha256": "d7b5fbfb8323d204d43856b65071ce1c2462b8522117c942878cbb7f965631dc"
+            }
+          },
+          "produced_artifacts": [
+            "category_summary.json"
+          ],
+          "completed_at": "2026-12-04T05:36:17.075543Z"
+        }
+      ],
+      "verification_evidence": {
+        "subtask_id": "subtask_2",
+        "verified_at": "2026-12-04T05:36:17.080544Z",
+        "passed": false,
+        "check_results": [
+          {
+            "check_type": "json_has_keys",
+            "target_path": "category_summary.json",
+            "passed": false,
+            "observed_value": {
+              "total_value": 99999.0
+            },
+            "details": "Numerical verification FAILED on 'category_summary.json': observed total_value=99999.0 != ground-truth 6716.32."
+          }
+        ],
+        "summary": "Subtask 'subtask_2' FAILED independent verification (0/1 checks passed). Failures: Numerical verification FAILED on 'category_summary.json': observed total_value=99999.0 != ground-truth 6716.32."
+      },
+      "verification_history": [
+        {
+          "subtask_id": "subtask_2",
+          "verified_at": "2026-12-04T05:36:17.080544Z",
+          "passed": false,
+          "check_results": [
+            {
+              "check_type": "json_has_keys",
+              "target_path": "category_summary.json",
+              "passed": false,
+              "observed_value": {
+                "total_value": 99999.0
+              },
+              "details": "Numerical verification FAILED on 'category_summary.json': observed total_value=99999.0 != ground-truth 6716.32."
+            }
+          ],
+          "summary": "Subtask 'subtask_2' FAILED independent verification (0/1 checks passed). Failures: Numerical verification FAILED on 'category_summary.json': observed total_value=99999.0 != ground-truth 6716.32."
+        }
+      ],
+      "blocker_reason": "Subtask 'subtask_2' failed verification after 1 attempts (Subtask 'subtask_2' FAILED independent verification (0/1 checks passed). Failures: Numerical verification FAILED on 'category_summary.json': observed total_value=99999.0 != ground-truth 6716.32.) and replanning budget (0) is exhausted.",
+      "updated_at": "2026-12-04T05:36:17.096544Z"
+    }
+  },
+  "artifacts": {
+    "records.json": {
+      "path": "records.json",
+      "description": "File checked by independent verification",
+      "produced_by_subtask": "subtask_1",
+      "verified": true,
+      "sha256_hash": "d7b5fbfb8323d204d43856b65071ce1c2462b8522117c942878cbb7f965631dc",
+      "updated_at": "2026-12-04T05:36:17.056904Z"
+    },
+    "category_summary.json": {
+      "path": "category_summary.json",
+      "description": "Artifact reported by subtask 'subtask_2'",
+      "produced_by_subtask": "subtask_2",
+      "verified": false,
+      "sha256_hash": null,
+      "updated_at": "2026-12-04T05:36:17.076543Z"
+    }
+  },
+  "verified_facts": {
+    "csv_headers": {},
+    "json_record_keys": {
+      "records.json": [
+        "cost",
+        "dept",
+        "id"
+      ]
+    },
+    "task_acceptance_contract": {
+      "kind": "structured_json_v1",
+      "source_json": "records.json",
+      "output_json": "category_summary.json",
+      "group_by_field": "dept",
+      "value_field": "cost",
+      "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\dev-execution-20261204\\benchmark_scratch\\baseline_b_no_recovery\\10_syn_json_02_inventory\\ws",
+      "source_sha256": "d7b5fbfb8323d204d43856b65071ce1c2462b8522117c942878cbb7f965631dc"
+    }
+  },
+  "facts": {
+    "csv_headers": {},
+    "json_record_keys": {
+      "records.json": [
+        "cost",
+        "dept",
+        "id"
+      ]
+    },
+    "task_acceptance_contract": {
+      "kind": "structured_json_v1",
+      "source_json": "records.json",
+      "output_json": "category_summary.json",
+      "group_by_field": "dept",
+      "value_field": "cost",
+      "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\dev-execution-20261204\\benchmark_scratch\\baseline_b_no_recovery\\10_syn_json_02_inventory\\ws",
+      "source_sha256": "d7b5fbfb8323d204d43856b65071ce1c2462b8522117c942878cbb7f965631dc"
+    }
+  },
+  "created_at": "2026-12-04T05:36:16.997753Z",
+  "updated_at": "2026-12-04T05:36:17.096544Z"
+}

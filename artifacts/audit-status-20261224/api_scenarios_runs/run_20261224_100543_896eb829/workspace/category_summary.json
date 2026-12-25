@@ -1,0 +1,10 @@
+{
+  "source_json": "records.json",
+  "record_count": 5,
+  "total_value": 3214.75,
+  "summary_by_category": {
+    "compute": 2000.0,
+    "network": 214.75,
+    "storage": 1000.0
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "source_csv": "sales.csv",
+  "row_count": 5,
+  "total_revenue": 14046.96,
+  "monthly_breakdown": {
+    "2026-01": 6084.03,
+    "2026-02": 5678.99,
+    "2026-03": 2283.94
+  }
+}

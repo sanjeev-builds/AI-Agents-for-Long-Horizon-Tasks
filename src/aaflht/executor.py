@@ -100,10 +100,12 @@ PERMITTED WORKSPACE TOOLS:
 CRITICAL EXECUTION RULES:
 1. You may ONLY call tools from the PERMITTED WORKSPACE TOOLS list above.
 2. Always use safe, workspace-relative paths (e.g. "sales.csv", "monthly_revenue.json"). Never use "../" or absolute paths.
-3. Prefer deterministic tools:
+3. Prefer deterministic tools and NEVER overwrite pinned read-only input files (`sales.csv`, `records.json`, or source documents):
+   - For a read-only verification/inspection subtask (checking an input CSV or JSON exists/is valid), call `inspect_csv_file` or `read_text_file` ONLY, then immediately return `action_type: "finish_subtask"`. NEVER call `write_json_file` or `write_text_file` on an input file.
    - To inspect a CSV file, call "inspect_csv_file" with {{"csv_path": "sales.csv"}}.
-   - To calculate monthly and total revenue from a CSV and write a JSON report, call "aggregate_csv_by_month" with {{"csv_path": "sales.csv", "date_column": "date", "amount_column": "revenue", "output_json_path": "monthly_revenue.json"}}.
-   - To write a custom JSON object, call "write_json_file" with {{"path": "<filename.json>", "data": {{...}}}}.
+   - To calculate monthly and total revenue from a CSV and write a JSON report, call "aggregate_csv_by_month" with {{"csv_path": "sales.csv", "date_column": "date", "amount_column": "revenue", "output_json_path": "monthly_revenue.json"}} (use exact column names from `task_acceptance_contract` in KNOWN FACTS).
+   - To group records in a JSON array by a category/group field summing a numeric value field, call "transform_json_records" with {{"source_json_path": "records.json", "group_by_field": "category", "value_field": "amount", "output_json_path": "category_summary.json"}} (use exact `group_by_field` and `value_field` from `task_acceptance_contract` in KNOWN FACTS).
+   - To write a custom JSON object to a NEW output file, call "write_json_file" with {{"path": "<output.json>", "data": {{...}}}} (note: the payload key is "data", NOT "content").
 4. At each step, return a JSON object matching `ExecutorStepDecision`:
    - Choose `action_type: "call_tool"` to run a tool.
    - Once the tool output in STEP HISTORY confirms the subtask's goal and acceptance criteria are satisfied, choose `action_type: "finish_subtask"` and provide a clear `output_summary`.

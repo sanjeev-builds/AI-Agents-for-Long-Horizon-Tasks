@@ -9,21 +9,29 @@ from typing import Any
 from fastapi import APIRouter, File, Form, Header, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 
+from aaflht.checkpoint import DuplicateResumeError
 from aaflht.llm_client import DEFAULT_OLLAMA_MODEL, LLMError, OllamaClient
+from aaflht.schemas import HumanDecision
+from aaflht.state_store import StateStoreError
 from api.models import (
     ArtifactItem,
+    CancelRequestPayload,
     DomainKind,
     DomainsResponse,
     ExecutionMode,
     HealthResponse,
+    HumanDecisionPayload,
     ModelStatusResponse,
+    ResumeRequestPayload,
     RunDetailResponse,
     RunSummary,
 )
-from api.run_manager import RunManager
+from api.run_manager import MetadataStorageError, RunManager
 from api.scenarios import BUILT_IN_SCENARIOS, SUPPORTED_DOMAINS
 
 BENCHMARK_SUMMARY_PATH = Path("benchmarks") / "results" / "latest_summary.json"
+PHASE2_ABLATION_PATH = Path("benchmarks") / "phase2" / "results" / "phase2_ablation_summary.json"
+PHASE2_LIVE_SLICE_PATH = Path("benchmarks") / "phase2" / "results" / "live_llm_slice.json"
 
 
 def build_router(manager: RunManager) -> APIRouter:
@@ -102,6 +110,8 @@ def build_router(manager: RunManager) -> APIRouter:
             )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except MetadataStorageError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
 
     @router.get("/runs", response_model=list[RunSummary])
     def list_runs() -> list[RunSummary]:
@@ -113,6 +123,8 @@ def build_router(manager: RunManager) -> APIRouter:
             detail = manager.get_run_detail(run_id)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except MetadataStorageError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
         if detail is None:
             raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found.")
         return detail
@@ -125,6 +137,8 @@ def build_router(manager: RunManager) -> APIRouter:
             events = manager.get_events(run_id, after_seq=after_seq)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except MetadataStorageError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
         return {"run_id": run_id, "count": len(events), "events": events}
 
     @router.get("/runs/{run_id}/stream")
@@ -142,6 +156,8 @@ def build_router(manager: RunManager) -> APIRouter:
                 raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found.")
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except MetadataStorageError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
 
         async def _generator():
             async for chunk in manager.stream_events(run_id, after_seq=effective_after):
@@ -167,6 +183,8 @@ def build_router(manager: RunManager) -> APIRouter:
             return manager.list_artifacts(run_id)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except MetadataStorageError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
 
     @router.get("/runs/{run_id}/artifacts/{artifact_id}")
     def download_artifact(run_id: str, artifact_id: str) -> FileResponse:
@@ -174,6 +192,8 @@ def build_router(manager: RunManager) -> APIRouter:
             resolved = manager.resolve_artifact_file(run_id, artifact_id)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except MetadataStorageError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
         if resolved is None:
             raise HTTPException(status_code=404, detail="Artifact not found.")
         fpath, item = resolved
@@ -189,6 +209,8 @@ def build_router(manager: RunManager) -> APIRouter:
             report = manager.get_verification_report(run_id)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except MetadataStorageError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
         if report is None:
             raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found.")
         return report
@@ -207,5 +229,124 @@ def build_router(manager: RunManager) -> APIRouter:
             return {"available": True, **data}
         except Exception as exc:
             raise HTTPException(status_code=500, detail=f"Failed to read benchmark results: {exc}") from exc
+
+    # --- Phase II-H Extended API Routes ---
+
+    @router.get("/system/capabilities")
+    def system_capabilities() -> dict[str, Any]:
+        return manager.get_system_capabilities()
+
+    @router.get("/runs/{run_id}/hierarchy")
+    def get_run_hierarchy(run_id: str) -> dict[str, Any]:
+        try:
+            data = manager.get_hierarchy(run_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except MetadataStorageError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        if data is None:
+            raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found.")
+        return data
+
+    @router.get("/runs/{run_id}/memory")
+    def get_run_memory(run_id: str) -> dict[str, Any]:
+        try:
+            data = manager.get_memory_snapshot(run_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except MetadataStorageError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        if data is None:
+            raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found.")
+        return data
+
+    @router.get("/runs/{run_id}/checkpoints")
+    def get_run_checkpoints(run_id: str) -> dict[str, Any]:
+        try:
+            data = manager.get_checkpoints_snapshot(run_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except MetadataStorageError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        if data is None:
+            raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found.")
+        return data
+
+    @router.get("/runs/{run_id}/recovery")
+    def get_run_recovery(run_id: str) -> dict[str, Any]:
+        try:
+            data = manager.get_recovery_and_routing(run_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except MetadataStorageError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        if data is None:
+            raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found.")
+        return data
+
+    @router.post("/runs/{run_id}/resume", response_model=RunDetailResponse)
+    def resume_run(run_id: str, body: ResumeRequestPayload | None = None) -> RunDetailResponse:
+        try:
+            res = manager.resume_run(
+                run_id,
+                confirm_unknown_action=(body.confirm_unknown_action if body else None),
+            )
+        except DuplicateResumeError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        except (ValueError, StateStoreError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except MetadataStorageError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        if res is None:
+            raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found.")
+        return res
+
+    @router.post("/runs/{run_id}/interventions", response_model=RunDetailResponse)
+    def submit_intervention(run_id: str, body: HumanDecisionPayload) -> RunDetailResponse:
+        try:
+            decision = HumanDecision(
+                intervention_id=body.intervention_id,
+                decision=body.decision,
+                response_text=body.response_text,
+                actor=body.actor,
+            )
+            res = manager.submit_intervention_decision(run_id, decision)
+        except (ValueError, StateStoreError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except MetadataStorageError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        if res is None:
+            raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found.")
+        return res
+
+    @router.post("/runs/{run_id}/cancel", response_model=RunSummary)
+    def cancel_run(run_id: str, body: CancelRequestPayload | None = None) -> RunSummary:
+        try:
+            res = manager.cancel_run(run_id, reason=(body.reason if body else "Cancelled via API"))
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except MetadataStorageError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        if res is None:
+            raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found.")
+        return res
+
+    @router.get("/benchmarks/phase2")
+    def get_phase2_benchmarks() -> dict[str, Any]:
+        ablation = (
+            json.loads(PHASE2_ABLATION_PATH.read_text(encoding="utf-8"))
+            if PHASE2_ABLATION_PATH.exists()
+            else None
+        )
+        live_slice = (
+            json.loads(PHASE2_LIVE_SLICE_PATH.read_text(encoding="utf-8"))
+            if PHASE2_LIVE_SLICE_PATH.exists()
+            else None
+        )
+        return {
+            "available": bool(ablation or live_slice),
+            "phase2_ablation": ablation,
+            "live_llm_slice": live_slice,
+        }
 
     return router

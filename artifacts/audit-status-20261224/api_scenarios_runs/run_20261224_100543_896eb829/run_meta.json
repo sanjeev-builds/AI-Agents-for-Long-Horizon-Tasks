@@ -1,0 +1,21 @@
+{
+  "run_id": "run_20261224_100543_896eb829",
+  "task_id": "run_20261224_100543_896eb829",
+  "domain": "structured_json_v1",
+  "execution_mode": "offline_demo",
+  "scenario_id": "structured_json_success",
+  "user_goal": "Audit Scenario_Extra_structured_json",
+  "run_status": "completed",
+  "overall_status": "completed",
+  "model_name": "scripted:structured_json_success",
+  "plan_version": 1,
+  "total_rounds": 2,
+  "total_tool_calls": 2,
+  "replan_count": 0,
+  "verified_requirements": 2,
+  "total_requirements": 2,
+  "created_at": "2026-12-24T04:35:43.973092Z",
+  "completed_at": "2026-12-24T04:35:44.075965Z",
+  "elapsed_seconds": 0.11,
+  "error": null
+}

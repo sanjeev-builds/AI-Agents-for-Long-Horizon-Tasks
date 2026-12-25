@@ -1,0 +1,92 @@
+[
+  {
+    "id": "r001",
+    "bucket": "alpha",
+    "value": 398.07
+  },
+  {
+    "id": "r002",
+    "bucket": "beta",
+    "value": 398.96
+  },
+  {
+    "id": "r003",
+    "bucket": "gamma",
+    "value": 491.16
+  },
+  {
+    "id": "r004",
+    "bucket": "alpha",
+    "value": 471.78
+  },
+  {
+    "id": "r005",
+    "bucket": "beta",
+    "value": 76.06
+  },
+  {
+    "id": "r006",
+    "bucket": "gamma",
+    "value": 108.32
+  },
+  {
+    "id": "r007",
+    "bucket": "alpha",
+    "value": 204.84
+  },
+  {
+    "id": "r008",
+    "bucket": "beta",
+    "value": 71.84
+  },
+  {
+    "id": "r009",
+    "bucket": "gamma",
+    "value": 380.24
+  },
+  {
+    "id": "r010",
+    "bucket": "alpha",
+    "value": 17.82
+  },
+  {
+    "id": "r011",
+    "bucket": "beta",
+    "value": 205.44
+  },
+  {
+    "id": "r012",
+    "bucket": "gamma",
+    "value": 378.35
+  },
+  {
+    "id": "r013",
+    "bucket": "alpha",
+    "value": 444.9
+  },
+  {
+    "id": "r014",
+    "bucket": "beta",
+    "value": 246.96
+  },
+  {
+    "id": "r015",
+    "bucket": "gamma",
+    "value": 260.95
+  },
+  {
+    "id": "r016",
+    "bucket": "alpha",
+    "value": 469.59
+  },
+  {
+    "id": "r017",
+    "bucket": "beta",
+    "value": 130.97
+  },
+  {
+    "id": "r018",
+    "bucket": "gamma",
+    "value": 50.8
+  }
+]

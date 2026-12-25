@@ -1,0 +1,242 @@
+{
+  "seed": 42,
+  "datasets": [
+    {
+      "dataset_id": "syn_rev_01_small",
+      "synthetic": true,
+      "seed": 42,
+      "domain": "revenue_v1",
+      "file": "syn_rev_01_small.csv",
+      "row_count": 5,
+      "date_column": "date",
+      "amount_column": "revenue",
+      "oracle": {
+        "total_revenue": "14046.96",
+        "monthly_breakdown": {
+          "2026-01": "6084.03",
+          "2026-02": "5678.99",
+          "2026-03": "2283.94"
+        }
+      }
+    },
+    {
+      "dataset_id": "syn_rev_02_medium",
+      "synthetic": true,
+      "seed": 42,
+      "domain": "revenue_v1",
+      "file": "syn_rev_02_medium.csv",
+      "row_count": 24,
+      "date_column": "date",
+      "amount_column": "revenue",
+      "oracle": {
+        "total_revenue": "65818.61",
+        "monthly_breakdown": {
+          "2026-01": "10098.49",
+          "2026-02": "11884.9",
+          "2026-03": "8882.25",
+          "2026-04": "9974.7",
+          "2026-05": "12179.2",
+          "2026-06": "12799.07"
+        }
+      }
+    },
+    {
+      "dataset_id": "syn_rev_03_custom_cols",
+      "synthetic": true,
+      "seed": 42,
+      "domain": "revenue_v1",
+      "file": "syn_rev_03_custom_cols.csv",
+      "row_count": 18,
+      "date_column": "tx_date",
+      "amount_column": "amount",
+      "oracle": {
+        "total_revenue": "20928.05",
+        "monthly_breakdown": {
+          "2026-01": "6499.98",
+          "2026-02": "5425.3",
+          "2026-03": "4343.22",
+          "2026-04": "4659.55"
+        }
+      }
+    },
+    {
+      "dataset_id": "syn_rev_04_subcent",
+      "synthetic": true,
+      "seed": 42,
+      "domain": "revenue_v1",
+      "file": "syn_rev_04_subcent.csv",
+      "row_count": 15,
+      "date_column": "date",
+      "amount_column": "revenue",
+      "oracle": {
+        "total_revenue": "71.895",
+        "monthly_breakdown": {
+          "2026-01": "24.005",
+          "2026-02": "23.396",
+          "2026-03": "24.494"
+        }
+      }
+    },
+    {
+      "dataset_id": "syn_rev_05_refunds",
+      "synthetic": true,
+      "seed": 42,
+      "domain": "revenue_v1",
+      "file": "syn_rev_05_refunds.csv",
+      "row_count": 20,
+      "date_column": "order_date",
+      "amount_column": "net_sales",
+      "oracle": {
+        "total_revenue": "18542.21",
+        "monthly_breakdown": {
+          "2026-01": "2643.33",
+          "2026-02": "2482.72",
+          "2026-03": "5378.53",
+          "2026-04": "8037.63"
+        }
+      }
+    },
+    {
+      "dataset_id": "syn_rev_06_large_vals",
+      "synthetic": true,
+      "seed": 42,
+      "domain": "revenue_v1",
+      "file": "syn_rev_06_large_vals.csv",
+      "row_count": 12,
+      "date_column": "date",
+      "amount_column": "revenue",
+      "oracle": {
+        "total_revenue": "6789862.56",
+        "monthly_breakdown": {
+          "2026-01": "2173693.85",
+          "2026-02": "2702600.35",
+          "2026-03": "1913568.36"
+        }
+      }
+    },
+    {
+      "dataset_id": "syn_rev_07_full_year",
+      "synthetic": true,
+      "seed": 42,
+      "domain": "revenue_v1",
+      "file": "syn_rev_07_full_year.csv",
+      "row_count": 60,
+      "date_column": "date",
+      "amount_column": "revenue",
+      "oracle": {
+        "total_revenue": "226253.3",
+        "monthly_breakdown": {
+          "2026-01": "11830.1",
+          "2026-02": "21233.64",
+          "2026-03": "14760.94",
+          "2026-04": "16332.86",
+          "2026-05": "13788.71",
+          "2026-06": "17633.96",
+          "2026-07": "21748.51",
+          "2026-08": "21892.41",
+          "2026-09": "20782.53",
+          "2026-10": "22796.59",
+          "2026-11": "17277.72",
+          "2026-12": "26175.33"
+        }
+      }
+    },
+    {
+      "dataset_id": "syn_rev_08_dense_120",
+      "synthetic": true,
+      "seed": 42,
+      "domain": "revenue_v1",
+      "file": "syn_rev_08_dense_120.csv",
+      "row_count": 120,
+      "date_column": "tx_date",
+      "amount_column": "amount",
+      "oracle": {
+        "total_revenue": "32101.19",
+        "monthly_breakdown": {
+          "2026-01": "5970.97",
+          "2026-02": "4696.83",
+          "2026-03": "4666.61",
+          "2026-04": "5938.74",
+          "2026-05": "5624.61",
+          "2026-06": "5203.43"
+        }
+      }
+    },
+    {
+      "dataset_id": "syn_rev_09_micro_drift",
+      "synthetic": true,
+      "seed": 42,
+      "domain": "revenue_v1",
+      "file": "syn_rev_09_micro_drift.csv",
+      "row_count": 30,
+      "date_column": "date",
+      "amount_column": "revenue",
+      "oracle": {
+        "total_revenue": "15.574",
+        "monthly_breakdown": {
+          "2026-01": "4.741",
+          "2026-02": "5.405",
+          "2026-03": "5.428"
+        }
+      }
+    },
+    {
+      "dataset_id": "syn_json_01_cloud",
+      "synthetic": true,
+      "seed": 42,
+      "domain": "structured_json_v1",
+      "file": "syn_json_01_cloud.json",
+      "row_count": 12,
+      "group_by_field": "category",
+      "value_field": "amount",
+      "oracle": {
+        "record_count": 12,
+        "total_value": "3016.38",
+        "summary_by_category": {
+          "compute": "957.46",
+          "network": "1347.36",
+          "storage": "711.56"
+        }
+      }
+    },
+    {
+      "dataset_id": "syn_json_02_inventory",
+      "synthetic": true,
+      "seed": 42,
+      "domain": "structured_json_v1",
+      "file": "syn_json_02_inventory.json",
+      "row_count": 30,
+      "group_by_field": "dept",
+      "value_field": "cost",
+      "oracle": {
+        "record_count": 30,
+        "total_value": "6716.32",
+        "summary_by_category": {
+          "ai_lab": "1517.77",
+          "edge": "1491.54",
+          "hpc": "1792.54",
+          "ops": "1914.47"
+        }
+      }
+    },
+    {
+      "dataset_id": "syn_json_03_precision",
+      "synthetic": true,
+      "seed": 42,
+      "domain": "structured_json_v1",
+      "file": "syn_json_03_precision.json",
+      "row_count": 18,
+      "group_by_field": "bucket",
+      "value_field": "value",
+      "oracle": {
+        "record_count": 18,
+        "total_value": "4807.05",
+        "summary_by_category": {
+          "alpha": "2007",
+          "beta": "1130.23",
+          "gamma": "1669.82"
+        }
+      }
+    }
+  ]
+}

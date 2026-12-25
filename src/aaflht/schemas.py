@@ -48,14 +48,28 @@ class RequirementStatus(str, Enum):
     BLOCKED = "blocked"
 
 
+class MilestoneStatus(str, Enum):
+    """Lifecycle states for a hierarchical milestone in Phase II-A."""
+
+    PENDING = "pending"
+    IN_PROGRESS = "in_progress"
+    COMPLETED = "completed"
+    BLOCKED = "blocked"
+
+
 class TaskOverallStatus(str, Enum):
     """High-level lifecycle status of the entire long-horizon task."""
 
     INITIALIZED = "initialized"
     IN_PROGRESS = "in_progress"
+    PAUSED = "paused"
+    CLARIFICATION_REQUIRED = "clarification_required"
+    APPROVAL_REQUIRED = "approval_required"
+    RESUMING = "resuming"
     COMPLETED = "completed"
     BLOCKED = "blocked"
     BUDGET_EXCEEDED = "budget_exceeded"
+    CANCELLED = "cancelled"
 
 
 class VerificationCheckType(str, Enum):
@@ -171,6 +185,58 @@ class ExecutionReport(BaseModel):
     completed_at: datetime = Field(default_factory=utc_now)
 
 
+class MilestoneSpec(BaseModel):
+    """High-level milestone node in a hierarchical task decomposition (Phase II-A)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    milestone_id: str = Field(..., min_length=1)
+    title: str = Field(..., min_length=1)
+    description: str = Field(..., min_length=1)
+    depends_on: list[str] = Field(
+        default_factory=list,
+        description="Upstream milestone_ids that must be COMPLETED before this milestone starts",
+    )
+    required: bool = Field(
+        default=True,
+        description="Whether this milestone is mandatory for task completion",
+    )
+    expected_deliverables: list[str] = Field(
+        default_factory=list,
+        description="Workspace-relative artifact paths produced by this milestone",
+    )
+    max_subtasks: int = Field(default=8, ge=1, le=30)
+
+
+class MilestonePlan(BaseModel):
+    """Milestone-level plan produced during progressive hierarchical planning."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    plan_version: int = Field(default=1, ge=1)
+    goal_summary: str = Field(..., min_length=1)
+    reasoning: str = Field(default="")
+    milestones: list[MilestoneSpec] = Field(..., min_length=1)
+
+
+class MilestoneRecord(BaseModel):
+    """Authoritative state of a hierarchical milestone in TaskState."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    milestone_id: str = Field(..., min_length=1)
+    title: str = Field(..., min_length=1)
+    description: str = Field(..., min_length=1)
+    depends_on: list[str] = Field(default_factory=list)
+    required: bool = Field(default=True)
+    expected_deliverables: list[str] = Field(default_factory=list)
+    status: MilestoneStatus = Field(default=MilestoneStatus.PENDING)
+    subtask_ids: list[str] = Field(default_factory=list)
+    refined: bool = Field(default=False)
+    plan_version: int = Field(default=1, ge=1)
+    updated_at: datetime = Field(default_factory=utc_now)
+
+
 class SubtaskSpec(BaseModel):
     """Specification of a planned subtask produced by the Planner."""
 
@@ -188,6 +254,34 @@ class SubtaskSpec(BaseModel):
         default_factory=list,
         description="Optional list of upstream subtask_ids that must be COMPLETED first",
     )
+    milestone_id: str | None = Field(
+        default=None,
+        description="Optional parent milestone_id in hierarchical plans",
+    )
+    required: bool = Field(
+        default=True,
+        description="Whether this subtask is required or optional",
+    )
+    artifact_dependencies: list[str] = Field(
+        default_factory=list,
+        description="Workspace-relative artifact paths that must be verified/pinned before execution",
+    )
+    max_attempts: int | None = Field(
+        default=None,
+        ge=1,
+        le=10,
+        description="Optional per-subtask execution attempt cap",
+    )
+
+
+class MilestoneRefinement(BaseModel):
+    """Bounded subtask expansion for a single milestone during progressive planning."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    milestone_id: str = Field(..., min_length=1)
+    reasoning: str = Field(default="")
+    subtasks: list[SubtaskSpec] = Field(..., min_length=1)
 
 
 def compute_stable_requirement_id(spec: SubtaskSpec) -> str:
@@ -214,13 +308,14 @@ def compute_stable_requirement_id(spec: SubtaskSpec) -> str:
 
 
 class TaskPlan(BaseModel):
-    """Structured plan decomposed from a natural-language user goal."""
+    """Structured plan decomposed from a natural-language user goal (flat or hierarchical)."""
 
     model_config = ConfigDict(extra="forbid")
 
     plan_version: int = Field(default=1, ge=1)
     goal_summary: str = Field(..., min_length=1)
     reasoning: str = Field(default="")
+    milestones: list[MilestoneSpec] = Field(default_factory=list)
     subtasks: list[SubtaskSpec] = Field(..., min_length=1)
 
 
@@ -238,7 +333,12 @@ class RequirementRecord(BaseModel):
 
     subtask_id: str = Field(..., min_length=1)
     requirement_id: str | None = None
+    milestone_id: str | None = None
     depends_on: list[str] = Field(default_factory=list)
+    artifact_dependencies: list[str] = Field(default_factory=list)
+    required: bool = Field(default=True)
+    max_attempts: int | None = Field(default=None, ge=1, le=10)
+    plan_version: int = Field(default=1, ge=1)
     title: str = Field(..., min_length=1)
     description: str = Field(..., min_length=1)
     status: RequirementStatus = Field(default=RequirementStatus.PENDING)
@@ -410,8 +510,170 @@ class StructuredJsonTaskContract(StructuredJsonTaskSpec):
         return hashlib.sha256(self.model_dump_json().encode("utf-8")).hexdigest()
 
 
-TaskSpecUnion = RevenueTaskSpec | StructuredJsonTaskSpec
-TaskContractUnion = RevenueTaskContract | StructuredJsonTaskContract
+class StructuredDocTaskSpec(BaseModel):
+    """Domain 3 (`structured_doc_v1`): Multi-document structured extraction & consolidation.
+
+    Extracts declared `KEY: VALUE` fields from multiple pinned text/markdown source
+    documents into a consolidated JSON report with verifiable source filename & verbatim
+    evidence traceability. Subjective prose quality is NOT claimed as deterministically verifiable.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    kind: Literal["structured_doc_v1"] = "structured_doc_v1"
+    source_docs: list[str] = Field(..., min_length=1)
+    output_json: str = "consolidated_report.json"
+    required_fields: list[str] = Field(..., min_length=1)
+
+    @field_validator("output_json")
+    @classmethod
+    def relative_output(cls, value: str) -> str:
+        return _validate_relative_contract_path(value)
+
+    @field_validator("source_docs")
+    @classmethod
+    def relative_sources(cls, values: list[str]) -> list[str]:
+        cleaned = [_validate_relative_contract_path(v) for v in values]
+        if len(set(cleaned)) != len(cleaned):
+            raise ValueError("source_docs must not contain duplicates")
+        return cleaned
+
+    @model_validator(mode="after")
+    def distinct_output(self):
+        if self.output_json in self.source_docs:
+            raise ValueError("output_json must be distinct from source_docs")
+        return self
+
+
+class StructuredDocTaskContract(StructuredDocTaskSpec):
+    """Immutable bound contract for `structured_doc_v1` pinning every source document's SHA-256."""
+
+    workspace_root: str
+    source_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    source_doc_hashes: dict[str, str] = Field(default_factory=dict)
+
+    @property
+    def source_path(self) -> str:
+        return self.source_docs[0]
+
+    def fingerprint(self) -> str:
+        return hashlib.sha256(self.model_dump_json().encode("utf-8")).hexdigest()
+
+
+class ControlledCodeTaskSpec(BaseModel):
+    """Domain 4 (`controlled_code_v1`): Isolated Python module repair verified by external trusted tests.
+
+    Security invariant (Priority 1):
+    - Untrusted model-generated code (`execution_trust='untrusted_generated'`, the default)
+      ALWAYS requires OS container isolation (`require_container=True`) and fails closed when
+      Docker is unavailable.
+    - Host-subprocess fallback is permitted ONLY when the caller explicitly declares
+      `execution_trust='trusted_fixture'` AND `require_container=False` for trusted local
+      demonstration/test fixtures — never for untrusted model-generated code.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    kind: Literal["controlled_code_v1"] = "controlled_code_v1"
+    target_module: str = "math_utils.py"
+    output_json: str = "code_verification_report.json"
+    trusted_test_path: str = Field(..., min_length=1)
+    require_container: bool = True
+    execution_trust: Literal["untrusted_generated", "trusted_fixture"] = "untrusted_generated"
+
+    @field_validator("target_module", "output_json")
+    @classmethod
+    def relative_ws_files(cls, value: str) -> str:
+        return _validate_relative_contract_path(value)
+
+    @model_validator(mode="after")
+    def enforce_container_for_untrusted_code(self):
+        if self.execution_trust == "untrusted_generated" and not self.require_container:
+            raise ValueError(
+                "Untrusted model-generated code (execution_trust='untrusted_generated') "
+                "must require OS container isolation (require_container=True). Host execution "
+                "is prohibited for untrusted code; use execution_trust='trusted_fixture' only "
+                "for vetted local test/demonstration fixtures."
+            )
+        return self
+
+    @model_validator(mode="after")
+    def distinct_files(self):
+        if self.target_module == self.output_json:
+            raise ValueError("target_module and output_json must be distinct")
+        return self
+
+
+class ControlledCodeTaskContract(ControlledCodeTaskSpec):
+    """Immutable bound contract for `controlled_code_v1` pinning external hidden test SHA-256."""
+
+    workspace_root: str
+    source_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    trusted_test_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+
+    @property
+    def source_path(self) -> str:
+        return self.target_module
+
+    def fingerprint(self) -> str:
+        return hashlib.sha256(self.model_dump_json().encode("utf-8")).hexdigest()
+
+
+TaskSpecUnion = (
+    RevenueTaskSpec
+    | StructuredJsonTaskSpec
+    | StructuredDocTaskSpec
+    | ControlledCodeTaskSpec
+)
+TaskContractUnion = (
+    RevenueTaskContract
+    | StructuredJsonTaskContract
+    | StructuredDocTaskContract
+    | ControlledCodeTaskContract
+)
+
+
+class InterventionKind(str, Enum):
+    """Category of human-in-the-loop oversight request (Phase II-F)."""
+
+    CLARIFICATION = "clarification"
+    APPROVAL = "approval"
+    CONTRACT_REVISION = "contract_revision"
+    BUDGET_EXTENSION = "budget_extension"
+    UNKNOWN_SIDE_EFFECT = "unknown_side_effect"
+
+
+class InterventionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    intervention_id: str = Field(..., min_length=1)
+    kind: InterventionKind
+    subtask_id: str | None = None
+    prompt: str = Field(..., min_length=1)
+    proposed_action: str = Field(default="")
+    status: Literal["pending", "approved", "rejected", "answered", "cancelled"] = "pending"
+    created_at: datetime = Field(default_factory=utc_now)
+
+
+class HumanDecision(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    intervention_id: str = Field(..., min_length=1)
+    decision: Literal["approve", "reject", "clarify", "cancel", "revise_contract"]
+    response_text: str = Field(default="")
+    actor: str = Field(default="user", min_length=1)
+    decided_at: datetime = Field(default_factory=utc_now)
+
+
+class ContractRevisionRecord(BaseModel):
+    """Explicit audited revision when a human authorizes a goal/contract update."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    version: int = Field(..., ge=2)
+    previous_contract_sha256: str
+    new_contract_sha256: str
+    reason: str = Field(..., min_length=1)
+    actor: str = Field(default="user", min_length=1)
+    revised_at: datetime = Field(default_factory=utc_now)
 
 
 class GoalVerification(BaseModel):
@@ -435,17 +697,28 @@ class TaskState(BaseModel):
 
     task_id: str = Field(..., min_length=1)
     user_goal: str = Field(..., min_length=1)
-    acceptance_contract: RevenueTaskContract | StructuredJsonTaskContract | None = None
+    acceptance_contract: (
+        RevenueTaskContract
+        | StructuredJsonTaskContract
+        | StructuredDocTaskContract
+        | ControlledCodeTaskContract
+        | None
+    ) = None
     goal_verification: GoalVerification | None = None
     overall_status: TaskOverallStatus = Field(default=TaskOverallStatus.INITIALIZED)
     plan_version: int = Field(default=0, ge=0)
     replan_count: int = Field(default=0, ge=0)
     total_rounds: int = Field(default=0, ge=0)
     total_tool_calls: int = Field(default=0, ge=0)
+    milestones: dict[str, MilestoneRecord] = Field(default_factory=dict)
     requirements: dict[str, RequirementRecord] = Field(default_factory=dict)
     artifacts: dict[str, ArtifactRecord] = Field(default_factory=dict)
     verified_facts: dict[str, Any] = Field(default_factory=dict)
     facts: dict[str, Any] = Field(default_factory=dict)
+    contract_version: int = Field(default=1, ge=1)
+    contract_revisions: list[ContractRevisionRecord] = Field(default_factory=list)
+    pending_intervention: InterventionRequest | None = None
+    human_decisions: list[HumanDecision] = Field(default_factory=list)
     created_at: datetime = Field(default_factory=utc_now)
     updated_at: datetime = Field(default_factory=utc_now)
 
@@ -467,15 +740,34 @@ class TaskState(BaseModel):
                 raise ValueError(
                     "TaskState.overall_status cannot be COMPLETED when there are no requirements."
                 )
+            required_reqs = [
+                (req_id, req)
+                for req_id, req in self.requirements.items()
+                if req.required
+            ]
+            if not required_reqs:
+                raise ValueError(
+                    "TaskState.overall_status cannot be COMPLETED when there are no required requirements."
+                )
             unverified = [
                 req_id
-                for req_id, req in self.requirements.items()
+                for req_id, req in required_reqs
                 if req.status != RequirementStatus.COMPLETED
             ]
             if unverified:
                 raise ValueError(
-                    f"TaskState.overall_status cannot be COMPLETED while requirements "
+                    f"TaskState.overall_status cannot be COMPLETED while required requirements "
                     f"remain unverified: {unverified}"
+                )
+            unverified_milestones = [
+                mid
+                for mid, m in self.milestones.items()
+                if m.required and m.status != MilestoneStatus.COMPLETED
+            ]
+            if unverified_milestones:
+                raise ValueError(
+                    f"TaskState.overall_status cannot be COMPLETED while required milestones "
+                    f"remain unverified: {unverified_milestones}"
                 )
         return self
 

@@ -24,10 +24,64 @@ our architecture:
 from __future__ import annotations
 
 from enum import Enum
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from aaflht.schemas import ExecutionReport, RequirementRecord, RequirementStatus, TaskState
+
+
+class FailureCategory(str, Enum):
+    """Structured 16-category failure taxonomy (Phase II-D)."""
+
+    INVALID_TOOL_ARGUMENTS = "invalid_tool_arguments"
+    TEMPORARY_SERVICE_FAILURE = "temporary_service_failure"
+    MODEL_TIMEOUT = "model_timeout"
+    MALFORMED_LLM_RESPONSE = "malformed_llm_response"
+    VERIFICATION_MISMATCH = "verification_mismatch"
+    MISSING_INPUT = "missing_input"
+    ARTIFACT_CORRUPTION = "artifact_corruption"
+    DEPENDENCY_INVALIDATION = "dependency_invalidation"
+    INVALID_PLAN = "invalid_plan"
+    CONTRACT_VIOLATION = "contract_violation"
+    UNSAFE_OPERATION = "unsafe_operation"
+    EXECUTION_TIMEOUT = "execution_timeout"
+    RESOURCE_EXHAUSTION = "resource_exhaustion"
+    AMBIGUOUS_REQUIREMENTS = "ambiguous_requirements"
+    PERMANENT_FAILURE = "permanent_failure"
+    UNKNOWN_SIDE_EFFECT_OUTCOME = "unknown_side_effect_outcome"
+
+
+PERMANENT_FAILURE_CATEGORIES: frozenset[FailureCategory] = frozenset(
+    {
+        FailureCategory.MISSING_INPUT,
+        FailureCategory.CONTRACT_VIOLATION,
+        FailureCategory.UNSAFE_OPERATION,
+        FailureCategory.PERMANENT_FAILURE,
+    }
+)
+
+TRANSIENT_FAILURE_CATEGORIES: frozenset[FailureCategory] = frozenset(
+    {
+        FailureCategory.TEMPORARY_SERVICE_FAILURE,
+        FailureCategory.MODEL_TIMEOUT,
+        FailureCategory.MALFORMED_LLM_RESPONSE,
+    }
+)
+
+
+class FailureRecord(BaseModel):
+    """Structured diagnostic emitted by `FailureClassifier`."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    category: FailureCategory
+    severity: Literal["low", "medium", "high", "critical"]
+    origin: str = Field(..., min_length=1)
+    affected_requirements: list[str] = Field(default_factory=list)
+    evidence_summary: str = Field(..., min_length=1)
+    recoverable: bool
+    suggested_backoff_seconds: float = Field(default=0.0, ge=0.0, le=30.0)
 
 
 class ExecutionBudget(BaseModel):
@@ -97,9 +151,18 @@ class PolicyAction(str, Enum):
     """Control-flow decision returned by `ReplanningPolicy` after a subtask attempt."""
 
     PROCEED_NEXT_SUBTASK = "proceed_next_subtask"
+    RETRY_SAME_ACTION = "retry_same_action"
     RETRY_SUBTASK = "retry_subtask"
+    REPAIR_TOOL_ARGUMENTS = "repair_tool_arguments"
+    RESTORE_CHECKPOINT = "restore_checkpoint"
     REPLAN = "replan"
+    SELECTIVE_REPLAN = "selective_replan"
+    INVALIDATE_DEPENDENTS = "invalidate_dependents"
+    SWITCH_APPROVED_MODEL = "switch_approved_model"
+    ASK_USER = "ask_user"
+    PAUSE = "pause"
     ABORT_BLOCKED = "abort_blocked"
+    BUDGET_EXCEEDED = "budget_exceeded"
 
 
 class PolicyDecision(BaseModel):
@@ -109,6 +172,120 @@ class PolicyDecision(BaseModel):
 
     action: PolicyAction
     reason: str = Field(..., min_length=1)
+    failure_record: FailureRecord | None = None
+    backoff_seconds: float = Field(default=0.0, ge=0.0, le=30.0)
+    repair_hint: str | None = None
+
+
+class FailureClassifier:
+    """Deterministic failure classifier mapping execution/verification evidence to `FailureCategory`."""
+
+    @staticmethod
+    def _downstream_dependents(state: TaskState, subtask_id: str) -> list[str]:
+        affected = [subtask_id]
+        changed = True
+        while changed:
+            changed = False
+            for rid, req in state.requirements.items():
+                if rid not in affected and any(d in affected for d in req.depends_on):
+                    affected.append(rid)
+                    changed = True
+        return affected
+
+    @classmethod
+    def classify(
+        cls,
+        *,
+        state: TaskState,
+        requirement: RequirementRecord,
+        last_report: ExecutionReport | None = None,
+        error_text: str | None = None,
+    ) -> FailureRecord:
+        affected = cls._downstream_dependents(state, requirement.subtask_id)
+        ver_summary = (
+            requirement.verification_evidence.summary
+            if requirement.verification_evidence
+            else ""
+        )
+        blocker = requirement.blocker_reason or (last_report.blocker_reason if last_report else "") or ""
+        budget_reason = (last_report.budget_exceeded_reason if last_report else "") or ""
+        tool_errors = " ".join(
+            tc.output for tc in (last_report.tool_calls if last_report else []) if not tc.succeeded
+        )
+        combined = f"{error_text or ''} {budget_reason} {blocker} {ver_summary} {tool_errors}".strip()
+        lower = combined.lower()
+
+        def _make(
+            cat: FailureCategory,
+            sev: Literal["low", "medium", "high", "critical"],
+            origin: str,
+            recoverable: bool,
+            backoff: float = 0.0,
+        ) -> FailureRecord:
+            return FailureRecord(
+                category=cat,
+                severity=sev,
+                origin=origin,
+                affected_requirements=affected,
+                evidence_summary=(combined[:360] or f"{cat.value} on {requirement.subtask_id}"),
+                recoverable=recoverable,
+                suggested_backoff_seconds=backoff,
+            )
+
+        if budget_reason or "budget" in lower or "limit exceeded" in lower:
+            return _make(FailureCategory.RESOURCE_EXHAUSTION, "high", "budget", False)
+        if "unknown_outcome" in lower or "unknown side effect" in lower or "irreversible" in lower:
+            return _make(FailureCategory.UNKNOWN_SIDE_EFFECT_OUTCOME, "critical", "checkpoint", False)
+        if "ambiguous" in lower or "clarification" in lower or "conflicting requirement" in lower:
+            return _make(FailureCategory.AMBIGUOUS_REQUIREMENTS, "medium", "requirements", False)
+        if (
+            "toolargumentvalidationerror" in lower
+            or "invalid arguments" in lower
+            or "missing required argument" in lower
+            or "extra inputs are not permitted" in lower
+            or "validation error for" in lower
+        ):
+            return _make(FailureCategory.INVALID_TOOL_ARGUMENTS, "low", "executor", True)
+        if (
+            "workspacesecurityerror" in lower
+            or "sandboxsecurityerror" in lower
+            or "path traversal" in lower
+            or "protected read-only" in lower
+            or ("tool" in lower and "not permitted" in lower)
+            or "disallowed tool" in lower
+            or "forbidden import" in lower
+            or "forbidden call" in lower
+            or "os container isolation required" in lower
+            or "write denied" in lower
+        ):
+            return _make(FailureCategory.UNSAFE_OPERATION, "critical", "sandbox", False)
+        if "acceptance contract" in lower or "contract" in lower and ("violat" in lower or "immutable" in lower):
+            return _make(FailureCategory.CONTRACT_VIOLATION, "critical", "verifier", False)
+        if "sha-256" in lower or "sha256" in lower or "digest mismatch" in lower or "corrupt" in lower or "tamper" in lower:
+            return _make(FailureCategory.ARTIFACT_CORRUPTION, "high", "verifier", True)
+        if "dependency" in lower and "invalidat" in lower:
+            return _make(FailureCategory.DEPENDENCY_INVALIDATION, "high", "state_store", True)
+        if "invalid plan" in lower or "circular dependency" in lower or "planvalidationerror" in lower:
+            return _make(FailureCategory.INVALID_PLAN, "high", "planner", True)
+        if "timeout" in lower or "timed out" in lower:
+            cat = FailureCategory.MODEL_TIMEOUT if ("ollama" in lower or "model" in lower or "llm" in lower) else FailureCategory.EXECUTION_TIMEOUT
+            backoff = min(2.0, 0.25 * (2 ** max(0, requirement.attempts - 1)))
+            return _make(cat, "medium", "runtime", True, backoff=backoff)
+        if "connection refused" in lower or "503" in lower or "temporarily unavailable" in lower or "service unavailable" in lower:
+            backoff = min(2.0, 0.25 * (2 ** max(0, requirement.attempts - 1)))
+            return _make(FailureCategory.TEMPORARY_SERVICE_FAILURE, "medium", "service", True, backoff=backoff)
+        if "malformed" in lower or "invalid json from model" in lower or "validation error" in lower and "llm" in lower:
+            return _make(FailureCategory.MALFORMED_LLM_RESPONSE, "medium", "llm", True, backoff=0.1)
+        if "permanent" in lower or "unsupported domain" in lower or "fatal" in lower:
+            return _make(FailureCategory.PERMANENT_FAILURE, "critical", "executor", False)
+        if ("does not exist" in lower or "missing input" in lower or "no such file" in lower) and (
+            state.acceptance_contract is not None
+            and state.acceptance_contract.source_path.lower() in lower
+        ):
+            return _make(FailureCategory.MISSING_INPUT, "critical", "workspace", False)
+        if requirement.verification_evidence is not None and not requirement.verification_evidence.passed:
+            return _make(FailureCategory.VERIFICATION_MISMATCH, "medium", "verifier", True)
+        return _make(FailureCategory.PERMANENT_FAILURE, "high", "executor", False)
 
 
 class ReplanningPolicy:
@@ -179,14 +356,19 @@ class ReplanningPolicy:
             else "Verification failed."
         )
 
-        # First ordinary failure -> retry locally up to max_retries_per_subtask
+        # First ordinary failure -> retry locally up to effective retry cap
         # Note: attempts == 1 after the first execution attempt.
-        if requirement.attempts <= self.budget.max_retries_per_subtask:
+        effective_max_attempts = (
+            min(requirement.max_attempts, self.budget.max_retries_per_subtask + 1)
+            if requirement.max_attempts is not None
+            else self.budget.max_retries_per_subtask + 1
+        )
+        if requirement.attempts < effective_max_attempts:
             return PolicyDecision(
                 action=PolicyAction.RETRY_SUBTASK,
                 reason=(
                     f"Subtask '{requirement.subtask_id}' failed verification on attempt "
-                    f"{requirement.attempts} ({failure_summary}). Retrying subtask once."
+                    f"{requirement.attempts} ({failure_summary}). Retrying subtask."
                 ),
             )
 
@@ -208,5 +390,173 @@ class ReplanningPolicy:
                 f"{requirement.attempts} attempts ({failure_summary}) and replanning "
                 f"budget ({self.budget.max_replans}) is exhausted."
             ),
+        )
+
+    def evaluate_adaptive(
+        self,
+        state: TaskState,
+        requirement: RequirementRecord,
+        last_report: ExecutionReport | None = None,
+        *,
+        error_text: str | None = None,
+        has_fallback_model: bool = False,
+        has_checkpoint: bool = False,
+        past_recovery_hints: list[str] | None = None,
+    ) -> PolicyDecision:
+        """
+        Phase II-D evidence-aware adaptive recovery decision model.
+        Deterministic safety rules remain authoritative: permanent failures never waste
+        retries, invalid tool arguments repair locally before replanning, transient faults
+        use bounded backoff/model switch, and ambiguous/unknown outcomes escalate to user.
+        """
+        can_replan = state.replan_count < self.budget.max_replans
+        effective_max_attempts = (
+            min(requirement.max_attempts, self.budget.max_retries_per_subtask + 1)
+            if requirement.max_attempts is not None
+            else self.budget.max_retries_per_subtask + 1
+        )
+        can_retry = requirement.attempts < effective_max_attempts
+
+        if requirement.status == RequirementStatus.COMPLETED:
+            if state.verified_facts.get("requires_replan") is True and can_replan:
+                return PolicyDecision(
+                    action=PolicyAction.SELECTIVE_REPLAN,
+                    reason="Verified facts explicitly requested selective replanning.",
+                )
+            return PolicyDecision(
+                action=PolicyAction.PROCEED_NEXT_SUBTASK,
+                reason=f"Subtask '{requirement.subtask_id}' verified and completed.",
+            )
+
+        failure = FailureClassifier.classify(
+            state=state,
+            requirement=requirement,
+            last_report=last_report,
+            error_text=error_text,
+        )
+        hint_note = f" Past recovery hint: {past_recovery_hints[0]}" if past_recovery_hints else ""
+
+        if failure.category == FailureCategory.RESOURCE_EXHAUSTION:
+            return PolicyDecision(
+                action=PolicyAction.BUDGET_EXCEEDED,
+                reason=f"Resource budget exhausted: {failure.evidence_summary}",
+                failure_record=failure,
+            )
+
+        if failure.category == FailureCategory.UNKNOWN_SIDE_EFFECT_OUTCOME:
+            return PolicyDecision(
+                action=PolicyAction.PAUSE,
+                reason=f"Unknown/irreversible side effect requires human verification: {failure.evidence_summary}",
+                failure_record=failure,
+            )
+
+        if failure.category == FailureCategory.AMBIGUOUS_REQUIREMENTS:
+            return PolicyDecision(
+                action=PolicyAction.ASK_USER,
+                reason=f"Ambiguous requirements cannot be resolved autonomously: {failure.evidence_summary}",
+                failure_record=failure,
+            )
+
+        if failure.category in PERMANENT_FAILURE_CATEGORIES:
+            return PolicyDecision(
+                action=PolicyAction.ABORT_BLOCKED,
+                reason=(
+                    f"Permanent/non-recoverable failure ({failure.category.value}) on "
+                    f"'{requirement.subtask_id}': skipping futile retries. {failure.evidence_summary}"
+                ),
+                failure_record=failure,
+            )
+
+        if failure.category == FailureCategory.ARTIFACT_CORRUPTION:
+            if has_checkpoint:
+                return PolicyDecision(
+                    action=PolicyAction.RESTORE_CHECKPOINT,
+                    reason=f"Artifact corruption detected ({failure.evidence_summary}); restoring durable checkpoint.",
+                    failure_record=failure,
+                )
+            if len(failure.affected_requirements) > 1:
+                return PolicyDecision(
+                    action=PolicyAction.INVALIDATE_DEPENDENTS,
+                    reason=(
+                        f"Artifact corruption affects downstream requirements {failure.affected_requirements}; "
+                        "invalidating affected dependents before recovery."
+                    ),
+                    failure_record=failure,
+                )
+
+        if failure.category == FailureCategory.DEPENDENCY_INVALIDATION:
+            return PolicyDecision(
+                action=PolicyAction.INVALIDATE_DEPENDENTS,
+                reason=f"Upstream dependency invalidated; cascading to {failure.affected_requirements}.",
+                failure_record=failure,
+            )
+
+        if failure.category == FailureCategory.INVALID_TOOL_ARGUMENTS and can_retry:
+            return PolicyDecision(
+                action=PolicyAction.REPAIR_TOOL_ARGUMENTS,
+                reason=(
+                    f"Invalid tool arguments on '{requirement.subtask_id}' (attempt {requirement.attempts}); "
+                    f"repairing locally without unnecessary replan.{hint_note}"
+                ),
+                failure_record=failure,
+                repair_hint=f"Fix tool arguments according to error: {failure.evidence_summary}",
+            )
+
+        if failure.category in TRANSIENT_FAILURE_CATEGORIES:
+            if can_retry:
+                return PolicyDecision(
+                    action=PolicyAction.RETRY_SAME_ACTION,
+                    reason=(
+                        f"Transient {failure.category.value} on '{requirement.subtask_id}'; "
+                        f"retrying with {failure.suggested_backoff_seconds:.2f}s backoff."
+                    ),
+                    failure_record=failure,
+                    backoff_seconds=failure.suggested_backoff_seconds,
+                )
+            if has_fallback_model:
+                return PolicyDecision(
+                    action=PolicyAction.SWITCH_APPROVED_MODEL,
+                    reason=(
+                        f"Transient {failure.category.value} persisted after {requirement.attempts} attempts; "
+                        "switching to approved fallback model."
+                    ),
+                    failure_record=failure,
+                )
+
+        if failure.category == FailureCategory.INVALID_PLAN and can_replan:
+            return PolicyDecision(
+                action=PolicyAction.SELECTIVE_REPLAN,
+                reason=f"Invalid plan structure ({failure.evidence_summary}); requesting selective replan.",
+                failure_record=failure,
+            )
+
+        if can_retry:
+            return PolicyDecision(
+                action=PolicyAction.RETRY_SUBTASK,
+                reason=(
+                    f"Recoverable {failure.category.value} on '{requirement.subtask_id}' "
+                    f"(attempt {requirement.attempts}). Retrying locally.{hint_note}"
+                ),
+                failure_record=failure,
+                repair_hint=failure.evidence_summary,
+            )
+
+        if can_replan:
+            return PolicyDecision(
+                action=PolicyAction.SELECTIVE_REPLAN,
+                reason=(
+                    f"Retries exhausted on '{requirement.subtask_id}' ({failure.category.value}); "
+                    f"triggering selective replan preserving completed work.{hint_note}"
+                ),
+                failure_record=failure,
+            )
+
+        return PolicyDecision(
+            action=PolicyAction.ABORT_BLOCKED,
+            reason=(
+                f"Recovery budgets exhausted for '{requirement.subtask_id}' "
+                f"({failure.category.value}: {failure.evidence_summary})."
+            ),
+            failure_record=failure,
         )
 

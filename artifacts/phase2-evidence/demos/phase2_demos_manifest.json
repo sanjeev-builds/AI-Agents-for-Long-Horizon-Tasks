@@ -1,0 +1,92 @@
+{
+  "generated_at": "2026-12-24T06:20:12.658220+00:00",
+  "demos": {
+    "demo_1": {
+      "demo_id": "demo_1_hierarchical_long_horizon",
+      "mode": "controlled_scripted_real_engine",
+      "overall_status": "completed",
+      "milestones_completed": 4,
+      "total_milestones": 4,
+      "subtasks_completed": 12,
+      "total_tool_calls": 23,
+      "checkpoints_saved": 14,
+      "verified_memories": 13,
+      "passed": true
+    },
+    "demo_2": {
+      "demo_id": "demo_2_memory_and_context_management",
+      "mode": "controlled_deterministic",
+      "run_isolation_enforced": true,
+      "untrusted_excluded": true,
+      "verified_included": true,
+      "invalidated_on_artifact_change": 1,
+      "passed": true
+    },
+    "demo_3": {
+      "mode": "controlled_fault_injection",
+      "overall_status": "completed",
+      "subtask2_attempts": 2,
+      "attempt1_rejected": true,
+      "attempt2_passed": true,
+      "passed": true
+    },
+    "demo_4": {
+      "mode": "controlled_fault_injection",
+      "overall_status": "completed",
+      "plan_version": 2,
+      "replan_count": 1,
+      "subtask1_attempts_preserved": 1,
+      "passed": true
+    },
+    "demo_5": {
+      "demo_id": "demo_5_durable_checkpoint_crash_recovery",
+      "mode": "controlled_crash_injection",
+      "overall_status": "completed",
+      "calls_seen": [
+        "sub_1",
+        "sub_2",
+        "resumed:sub_2"
+      ],
+      "corrupted_state_json_recovered": true,
+      "sub1_not_repeated_after_resume": true,
+      "duplicate_resume_lease_blocked": true,
+      "checkpoints_recorded": 4,
+      "passed": true
+    },
+    "demo_6": {
+      "registered_domains": [
+        "revenue_v1",
+        "structured_json_v1",
+        "structured_doc_v1",
+        "controlled_code_v1"
+      ],
+      "domain3_structured_doc_v1_passed": true,
+      "domain4_controlled_code_v1_trusted_fixture_passed": true,
+      "domain4_untrusted_code_fails_closed_without_docker": true,
+      "sandbox_isolation_mode": "disabled_fail_closed_for_untrusted_code",
+      "sandbox_docker_note": "Docker CLI found but daemon unavailable: error during connect: Get \"http://%2F%2F.%2Fpipe%2FdockerDesktopLinuxEngine/v1.51/info\": open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.",
+      "passed": true
+    },
+    "demo_7": {
+      "demo_id": "demo_7_human_oversight_and_contract_revision",
+      "mode": "controlled_deterministic",
+      "paused_status": "approval_required",
+      "contract_version_after_revision": 2,
+      "decisions_recorded": 1,
+      "passed": true
+    },
+    "demo_8": {
+      "demo_id": "demo_8_research_evaluation",
+      "ablation_mode": "controlled_scripted_phase2_ablation",
+      "ablation_total_trials": 128,
+      "phase2_aaflht_verified": "10/16",
+      "phase2_aaflht_false_acceptances": 0,
+      "phase2_aaflht_wasted_permanent_retries": 0,
+      "live_llm_model": "qwen2.5:7b",
+      "live_llm_verified": "2/3",
+      "live_llm_false_acceptances": 0,
+      "passed": true
+    }
+  },
+  "all_8_demos_passed": true
+}

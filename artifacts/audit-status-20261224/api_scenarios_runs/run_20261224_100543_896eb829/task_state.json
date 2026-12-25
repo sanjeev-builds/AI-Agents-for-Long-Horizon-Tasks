@@ -1,0 +1,502 @@
+{
+  "task_id": "run_20261224_100543_896eb829",
+  "user_goal": "Audit Scenario_Extra_structured_json",
+  "acceptance_contract": {
+    "kind": "structured_json_v1",
+    "source_json": "records.json",
+    "output_json": "category_summary.json",
+    "group_by_field": "category",
+    "value_field": "amount",
+    "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\audit-status-20261224\\api_scenarios_runs\\run_20261224_100543_896eb829\\workspace",
+    "source_sha256": "34c74c8cc56e3e0497e9b2dd36e63403b6273b613315da65cda7724231b39fdf"
+  },
+  "goal_verification": {
+    "contract_sha256": "df957c77b867c5d442d03722a13ae8baf778aac0d6344104106fa32427a80185",
+    "source_sha256": "34c74c8cc56e3e0497e9b2dd36e63403b6273b613315da65cda7724231b39fdf",
+    "output_sha256": "521bd8b77fd20743303648bcb41a0db83965d62ceb0167db4cd630a349e629c0",
+    "verification": {
+      "subtask_id": "__goal_contract__",
+      "verified_at": "2026-12-24T04:35:44.063878Z",
+      "passed": true,
+      "check_results": [
+        {
+          "check_type": "json_has_keys",
+          "target_path": "category_summary.json",
+          "passed": true,
+          "observed_value": null,
+          "details": "Original structured_json_v1 contract passed: source, structure, exact totals and artifact digest"
+        }
+      ],
+      "summary": "Original structured_json_v1 contract passed: source, structure, exact totals and artifact digest"
+    }
+  },
+  "overall_status": "completed",
+  "plan_version": 1,
+  "replan_count": 0,
+  "total_rounds": 2,
+  "total_tool_calls": 2,
+  "requirements": {
+    "subtask_1": {
+      "subtask_id": "subtask_1",
+      "requirement_id": "req_a1f717c203e43b3a",
+      "depends_on": [],
+      "title": "Verify source JSON dataset",
+      "description": "Confirm records.json exists and is valid JSON.",
+      "status": "completed",
+      "acceptance_criteria": [
+        {
+          "check_type": "file_exists",
+          "target_path": "records.json",
+          "expected_value": null,
+          "description": ""
+        },
+        {
+          "check_type": "json_valid",
+          "target_path": "records.json",
+          "expected_value": null,
+          "description": ""
+        }
+      ],
+      "attempts": 1,
+      "last_execution_report": {
+        "budget_exceeded_reason": null,
+        "subtask_id": "subtask_1",
+        "claimed_success": true,
+        "tool_calls": [
+          {
+            "tool_name": "read_text_file",
+            "arguments": {
+              "path": "records.json"
+            },
+            "output": "{\"path\": \"records.json\", \"size_bytes\": 512, \"content\": \"[\\n  {\\n    \\\"id\\\": \\\"rec-01\\\",\\n    \\\"category\\\": \\\"compute\\\",\\n    \\\"amount\\\": 1240.5,\\n    \\\"region\\\": \\\"us-east\\\"\\n  },\\n  {\\n    \\\"id\\\": \\\"rec-02\\\",\\n    \\\"category\\\": \\\"storage\\\",\\n    \\\"amount\\\": 385.25,\\n    \\\"region\\\": \\\"us-east\\\"\\n  },\\n  {\\n    \\\"id\\\": \\\"rec-03\\\",\\n    \\\"category\\\": \\\"compute\\\",\\n    \\\"amount\\\": 759.5,\\n    \\\"region\\\": \\\"eu-west\\\"\\n  },\\n  {\\n    \\\"id\\\": \\\"rec-04\\\",\\n    \\\"category\\\": \\\"network\\\",\\n    \\\"amount\\\": 214.75,\\n    \\\"region\\\": \\\"ap-south\\\"\\n  },\\n  {\\n    \\\"id\\\": \\\"rec-05\\\",\\n    \\\"category\\\": \\\"storage\\\",\\n    \\\"amount\\\": 614.75,\\n    \\\"region\\\": \\\"eu-west\\\"\\n  }\\n]\"}",
+            "succeeded": true,
+            "executed_at": "2026-12-24T04:35:44.013883Z"
+          }
+        ],
+        "output_summary": "Verified records.json.",
+        "blocker_reason": null,
+        "discovered_facts": {
+          "csv_headers": {},
+          "json_record_keys": {
+            "records.json": [
+              "amount",
+              "category",
+              "id",
+              "region"
+            ]
+          },
+          "task_acceptance_contract": {
+            "kind": "structured_json_v1",
+            "source_json": "records.json",
+            "output_json": "category_summary.json",
+            "group_by_field": "category",
+            "value_field": "amount",
+            "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\audit-status-20261224\\api_scenarios_runs\\run_20261224_100543_896eb829\\workspace",
+            "source_sha256": "34c74c8cc56e3e0497e9b2dd36e63403b6273b613315da65cda7724231b39fdf"
+          }
+        },
+        "produced_artifacts": [],
+        "completed_at": "2026-12-24T04:35:44.014882Z"
+      },
+      "attempt_history": [
+        {
+          "budget_exceeded_reason": null,
+          "subtask_id": "subtask_1",
+          "claimed_success": true,
+          "tool_calls": [
+            {
+              "tool_name": "read_text_file",
+              "arguments": {
+                "path": "records.json"
+              },
+              "output": "{\"path\": \"records.json\", \"size_bytes\": 512, \"content\": \"[\\n  {\\n    \\\"id\\\": \\\"rec-01\\\",\\n    \\\"category\\\": \\\"compute\\\",\\n    \\\"amount\\\": 1240.5,\\n    \\\"region\\\": \\\"us-east\\\"\\n  },\\n  {\\n    \\\"id\\\": \\\"rec-02\\\",\\n    \\\"category\\\": \\\"storage\\\",\\n    \\\"amount\\\": 385.25,\\n    \\\"region\\\": \\\"us-east\\\"\\n  },\\n  {\\n    \\\"id\\\": \\\"rec-03\\\",\\n    \\\"category\\\": \\\"compute\\\",\\n    \\\"amount\\\": 759.5,\\n    \\\"region\\\": \\\"eu-west\\\"\\n  },\\n  {\\n    \\\"id\\\": \\\"rec-04\\\",\\n    \\\"category\\\": \\\"network\\\",\\n    \\\"amount\\\": 214.75,\\n    \\\"region\\\": \\\"ap-south\\\"\\n  },\\n  {\\n    \\\"id\\\": \\\"rec-05\\\",\\n    \\\"category\\\": \\\"storage\\\",\\n    \\\"amount\\\": 614.75,\\n    \\\"region\\\": \\\"eu-west\\\"\\n  }\\n]\"}",
+              "succeeded": true,
+              "executed_at": "2026-12-24T04:35:44.013883Z"
+            }
+          ],
+          "output_summary": "Verified records.json.",
+          "blocker_reason": null,
+          "discovered_facts": {
+            "csv_headers": {},
+            "json_record_keys": {
+              "records.json": [
+                "amount",
+                "category",
+                "id",
+                "region"
+              ]
+            },
+            "task_acceptance_contract": {
+              "kind": "structured_json_v1",
+              "source_json": "records.json",
+              "output_json": "category_summary.json",
+              "group_by_field": "category",
+              "value_field": "amount",
+              "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\audit-status-20261224\\api_scenarios_runs\\run_20261224_100543_896eb829\\workspace",
+              "source_sha256": "34c74c8cc56e3e0497e9b2dd36e63403b6273b613315da65cda7724231b39fdf"
+            }
+          },
+          "produced_artifacts": [],
+          "completed_at": "2026-12-24T04:35:44.014882Z"
+        }
+      ],
+      "verification_evidence": {
+        "subtask_id": "subtask_1",
+        "verified_at": "2026-12-24T04:35:44.018162Z",
+        "passed": true,
+        "check_results": [
+          {
+            "check_type": "file_exists",
+            "target_path": "records.json",
+            "passed": true,
+            "observed_value": {
+              "exists": true,
+              "size_bytes": 512
+            },
+            "details": "File 'records.json' exists in workspace (512 bytes)."
+          },
+          {
+            "check_type": "json_valid",
+            "target_path": "records.json",
+            "passed": true,
+            "observed_value": {
+              "json_type": "list"
+            },
+            "details": "File 'records.json' is valid JSON (list)."
+          }
+        ],
+        "summary": "Subtask 'subtask_1' PASSED independent verification (2/2 deterministic checks succeeded)."
+      },
+      "verification_history": [
+        {
+          "subtask_id": "subtask_1",
+          "verified_at": "2026-12-24T04:35:44.018162Z",
+          "passed": true,
+          "check_results": [
+            {
+              "check_type": "file_exists",
+              "target_path": "records.json",
+              "passed": true,
+              "observed_value": {
+                "exists": true,
+                "size_bytes": 512
+              },
+              "details": "File 'records.json' exists in workspace (512 bytes)."
+            },
+            {
+              "check_type": "json_valid",
+              "target_path": "records.json",
+              "passed": true,
+              "observed_value": {
+                "json_type": "list"
+              },
+              "details": "File 'records.json' is valid JSON (list)."
+            }
+          ],
+          "summary": "Subtask 'subtask_1' PASSED independent verification (2/2 deterministic checks succeeded)."
+        }
+      ],
+      "blocker_reason": null,
+      "updated_at": "2026-12-24T04:35:44.024162Z"
+    },
+    "subtask_2": {
+      "subtask_id": "subtask_2",
+      "requirement_id": "req_5314ead421083e81",
+      "depends_on": [
+        "subtask_1"
+      ],
+      "title": "Aggregate records by category",
+      "description": "Group records.json by category summing amount into category_summary.json.",
+      "status": "completed",
+      "acceptance_criteria": [
+        {
+          "check_type": "file_exists",
+          "target_path": "category_summary.json",
+          "expected_value": null,
+          "description": ""
+        },
+        {
+          "check_type": "json_valid",
+          "target_path": "category_summary.json",
+          "expected_value": null,
+          "description": ""
+        },
+        {
+          "check_type": "json_has_keys",
+          "target_path": "category_summary.json",
+          "expected_value": [
+            "source_json",
+            "record_count",
+            "total_value",
+            "summary_by_category"
+          ],
+          "description": ""
+        }
+      ],
+      "attempts": 1,
+      "last_execution_report": {
+        "budget_exceeded_reason": null,
+        "subtask_id": "subtask_2",
+        "claimed_success": true,
+        "tool_calls": [
+          {
+            "tool_name": "transform_json_records",
+            "arguments": {
+              "source_json_path": "records.json",
+              "group_by_field": "category",
+              "value_field": "amount",
+              "output_json_path": "category_summary.json"
+            },
+            "output": "{\"source_json\": \"records.json\", \"record_count\": 5, \"total_value\": 3214.75, \"summary_by_category\": {\"compute\": 2000.0, \"network\": 214.75, \"storage\": 1000.0}, \"output_json_path\": \"category_summary.json\"}",
+            "succeeded": true,
+            "executed_at": "2026-12-24T04:35:44.035162Z"
+          }
+        ],
+        "output_summary": "Created category_summary.json.",
+        "blocker_reason": null,
+        "discovered_facts": {
+          "csv_headers": {},
+          "json_record_keys": {
+            "records.json": [
+              "amount",
+              "category",
+              "id",
+              "region"
+            ]
+          },
+          "task_acceptance_contract": {
+            "kind": "structured_json_v1",
+            "source_json": "records.json",
+            "output_json": "category_summary.json",
+            "group_by_field": "category",
+            "value_field": "amount",
+            "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\audit-status-20261224\\api_scenarios_runs\\run_20261224_100543_896eb829\\workspace",
+            "source_sha256": "34c74c8cc56e3e0497e9b2dd36e63403b6273b613315da65cda7724231b39fdf"
+          },
+          "record_count": 5,
+          "total_value": 3214.75,
+          "summary_by_category": {
+            "compute": 2000.0,
+            "network": 214.75,
+            "storage": 1000.0
+          }
+        },
+        "produced_artifacts": [
+          "category_summary.json"
+        ],
+        "completed_at": "2026-12-24T04:35:44.035866Z"
+      },
+      "attempt_history": [
+        {
+          "budget_exceeded_reason": null,
+          "subtask_id": "subtask_2",
+          "claimed_success": true,
+          "tool_calls": [
+            {
+              "tool_name": "transform_json_records",
+              "arguments": {
+                "source_json_path": "records.json",
+                "group_by_field": "category",
+                "value_field": "amount",
+                "output_json_path": "category_summary.json"
+              },
+              "output": "{\"source_json\": \"records.json\", \"record_count\": 5, \"total_value\": 3214.75, \"summary_by_category\": {\"compute\": 2000.0, \"network\": 214.75, \"storage\": 1000.0}, \"output_json_path\": \"category_summary.json\"}",
+              "succeeded": true,
+              "executed_at": "2026-12-24T04:35:44.035162Z"
+            }
+          ],
+          "output_summary": "Created category_summary.json.",
+          "blocker_reason": null,
+          "discovered_facts": {
+            "csv_headers": {},
+            "json_record_keys": {
+              "records.json": [
+                "amount",
+                "category",
+                "id",
+                "region"
+              ]
+            },
+            "task_acceptance_contract": {
+              "kind": "structured_json_v1",
+              "source_json": "records.json",
+              "output_json": "category_summary.json",
+              "group_by_field": "category",
+              "value_field": "amount",
+              "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\audit-status-20261224\\api_scenarios_runs\\run_20261224_100543_896eb829\\workspace",
+              "source_sha256": "34c74c8cc56e3e0497e9b2dd36e63403b6273b613315da65cda7724231b39fdf"
+            },
+            "record_count": 5,
+            "total_value": 3214.75,
+            "summary_by_category": {
+              "compute": 2000.0,
+              "network": 214.75,
+              "storage": 1000.0
+            }
+          },
+          "produced_artifacts": [
+            "category_summary.json"
+          ],
+          "completed_at": "2026-12-24T04:35:44.035866Z"
+        }
+      ],
+      "verification_evidence": {
+        "subtask_id": "subtask_2",
+        "verified_at": "2026-12-24T04:35:44.043375Z",
+        "passed": true,
+        "check_results": [
+          {
+            "check_type": "file_exists",
+            "target_path": "category_summary.json",
+            "passed": true,
+            "observed_value": {
+              "exists": true,
+              "size_bytes": 191
+            },
+            "details": "File 'category_summary.json' exists in workspace (191 bytes)."
+          },
+          {
+            "check_type": "json_valid",
+            "target_path": "category_summary.json",
+            "passed": true,
+            "observed_value": {
+              "json_type": "dict"
+            },
+            "details": "File 'category_summary.json' is valid JSON (dict)."
+          },
+          {
+            "check_type": "json_has_keys",
+            "target_path": "category_summary.json",
+            "passed": true,
+            "observed_value": {
+              "present_keys": [
+                "source_json",
+                "record_count",
+                "total_value",
+                "summary_by_category"
+              ],
+              "verified_against_json": "records.json",
+              "total_value": 3214.75
+            },
+            "details": "All required keys ['source_json', 'record_count', 'total_value', 'summary_by_category'] present in 'category_summary.json' and numerical values deterministically verified against 'records.json'."
+          }
+        ],
+        "summary": "Subtask 'subtask_2' PASSED independent verification (3/3 deterministic checks succeeded)."
+      },
+      "verification_history": [
+        {
+          "subtask_id": "subtask_2",
+          "verified_at": "2026-12-24T04:35:44.043375Z",
+          "passed": true,
+          "check_results": [
+            {
+              "check_type": "file_exists",
+              "target_path": "category_summary.json",
+              "passed": true,
+              "observed_value": {
+                "exists": true,
+                "size_bytes": 191
+              },
+              "details": "File 'category_summary.json' exists in workspace (191 bytes)."
+            },
+            {
+              "check_type": "json_valid",
+              "target_path": "category_summary.json",
+              "passed": true,
+              "observed_value": {
+                "json_type": "dict"
+              },
+              "details": "File 'category_summary.json' is valid JSON (dict)."
+            },
+            {
+              "check_type": "json_has_keys",
+              "target_path": "category_summary.json",
+              "passed": true,
+              "observed_value": {
+                "present_keys": [
+                  "source_json",
+                  "record_count",
+                  "total_value",
+                  "summary_by_category"
+                ],
+                "verified_against_json": "records.json",
+                "total_value": 3214.75
+              },
+              "details": "All required keys ['source_json', 'record_count', 'total_value', 'summary_by_category'] present in 'category_summary.json' and numerical values deterministically verified against 'records.json'."
+            }
+          ],
+          "summary": "Subtask 'subtask_2' PASSED independent verification (3/3 deterministic checks succeeded)."
+        }
+      ],
+      "blocker_reason": null,
+      "updated_at": "2026-12-24T04:35:44.050376Z"
+    }
+  },
+  "artifacts": {
+    "records.json": {
+      "path": "records.json",
+      "description": "File checked by independent verification",
+      "produced_by_subtask": "subtask_1",
+      "verified": true,
+      "sha256_hash": "34c74c8cc56e3e0497e9b2dd36e63403b6273b613315da65cda7724231b39fdf",
+      "updated_at": "2026-12-24T04:35:44.024162Z"
+    },
+    "category_summary.json": {
+      "path": "category_summary.json",
+      "description": "Output verified against original task contract",
+      "produced_by_subtask": "subtask_2",
+      "verified": true,
+      "sha256_hash": "521bd8b77fd20743303648bcb41a0db83965d62ceb0167db4cd630a349e629c0",
+      "updated_at": "2026-12-24T04:35:44.066878Z"
+    }
+  },
+  "verified_facts": {
+    "csv_headers": {},
+    "json_record_keys": {
+      "records.json": [
+        "amount",
+        "category",
+        "id",
+        "region"
+      ]
+    },
+    "task_acceptance_contract": {
+      "kind": "structured_json_v1",
+      "source_json": "records.json",
+      "output_json": "category_summary.json",
+      "group_by_field": "category",
+      "value_field": "amount",
+      "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\audit-status-20261224\\api_scenarios_runs\\run_20261224_100543_896eb829\\workspace",
+      "source_sha256": "34c74c8cc56e3e0497e9b2dd36e63403b6273b613315da65cda7724231b39fdf"
+    }
+  },
+  "facts": {
+    "csv_headers": {},
+    "json_record_keys": {
+      "records.json": [
+        "amount",
+        "category",
+        "id",
+        "region"
+      ]
+    },
+    "task_acceptance_contract": {
+      "kind": "structured_json_v1",
+      "source_json": "records.json",
+      "output_json": "category_summary.json",
+      "group_by_field": "category",
+      "value_field": "amount",
+      "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\audit-status-20261224\\api_scenarios_runs\\run_20261224_100543_896eb829\\workspace",
+      "source_sha256": "34c74c8cc56e3e0497e9b2dd36e63403b6273b613315da65cda7724231b39fdf"
+    },
+    "record_count": 5,
+    "total_value": 3214.75,
+    "summary_by_category": {
+      "compute": 2000.0,
+      "network": 214.75,
+      "storage": 1000.0
+    }
+  },
+  "created_at": "2026-12-24T04:35:43.978087Z",
+  "updated_at": "2026-12-24T04:35:44.066878Z"
+}

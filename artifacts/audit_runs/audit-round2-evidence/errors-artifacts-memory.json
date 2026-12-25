@@ -1,0 +1,59 @@
+[
+  {
+    "error": "LLMOutputValidationError:invalid JSON",
+    "escaped": null,
+    "state": "blocked",
+    "last_event": "task_failed"
+  },
+  {
+    "error": "LLMConnectionError:refused",
+    "escaped": null,
+    "state": "blocked",
+    "last_event": "task_failed"
+  },
+  {
+    "error": "LLMConnectionError:timeout",
+    "escaped": null,
+    "state": "blocked",
+    "last_event": "task_failed"
+  },
+  {
+    "error": "PlanValidationError:bad plan",
+    "escaped": null,
+    "state": "blocked",
+    "last_event": "task_failed"
+  },
+  {
+    "error": "ValueError:malformed transport body",
+    "escaped": "ValueError",
+    "state": "initialized",
+    "last_event": "task_initialized"
+  },
+  {
+    "error": "RuntimeError:unexpected",
+    "escaped": "RuntimeError",
+    "state": "initialized",
+    "last_event": "task_initialized"
+  },
+  {
+    "error": "KeyboardInterrupt:interruption",
+    "escaped": "KeyboardInterrupt",
+    "state": "initialized",
+    "last_event": "task_initialized"
+  },
+  {
+    "artifact_mutation": {
+      "before": true,
+      "after": true,
+      "status": "completed",
+      "unchecked": false
+    }
+  },
+  {
+    "memory": {
+      "unverified_fact_in_prompt": false,
+      "untrusted_blocker_in_prompt": true,
+      "verified_facts": {}
+    }
+  }
+]

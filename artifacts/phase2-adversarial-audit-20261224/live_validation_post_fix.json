@@ -1,0 +1,123 @@
+{
+  "generated_at": "2026-12-24T06:15:09.714155+00:00",
+  "mode": "genuine_live_local_llm_post_fix_validation",
+  "model": "qwen2.5:7b",
+  "ollama_health": {
+    "ollama_reachable": true,
+    "configured_model": "qwen2.5:7b",
+    "model_available": true,
+    "available_models": [
+      "qwen2.5:7b"
+    ]
+  },
+  "trials": 4,
+  "verified_completions": 4,
+  "false_acceptances": 0,
+  "results": [
+    {
+      "task_id": "live_json_01_post_fix",
+      "domain": "structured_json_v1",
+      "overall_status": "completed",
+      "verified_complete": true,
+      "goal_contract_passed": true,
+      "plan_version": 1,
+      "replan_count": 0,
+      "total_rounds": 2,
+      "total_tool_calls": 2,
+      "llm_requests": 5,
+      "total_tokens": 7939,
+      "checkpoints_saved": 4,
+      "memories_stored": 3,
+      "experiences_stored": 1,
+      "output_preview": {
+        "source_json": "records.json",
+        "record_count": 3,
+        "total_value": 1250.75,
+        "summary_by_category": {
+          "compute": 1000.0,
+          "storage": 250.75
+        }
+      },
+      "duration_seconds": 30.14
+    },
+    {
+      "task_id": "live_json_02_custom_fields",
+      "domain": "structured_json_v1",
+      "overall_status": "completed",
+      "verified_complete": true,
+      "goal_contract_passed": true,
+      "plan_version": 1,
+      "replan_count": 0,
+      "total_rounds": 2,
+      "total_tool_calls": 2,
+      "llm_requests": 5,
+      "total_tokens": 8074,
+      "checkpoints_saved": 4,
+      "memories_stored": 3,
+      "experiences_stored": 1,
+      "output_preview": {
+        "source_json": "expenses.json",
+        "record_count": 4,
+        "total_value": 2750.25,
+        "summary_by_category": {
+          "Infra": 450.25,
+          "R&D": 2000.0,
+          "Security": 300.0
+        }
+      },
+      "duration_seconds": 27.97
+    },
+    {
+      "task_id": "live_rev_01_post_fix",
+      "domain": "revenue_v1",
+      "overall_status": "completed",
+      "verified_complete": true,
+      "goal_contract_passed": true,
+      "plan_version": 1,
+      "replan_count": 0,
+      "total_rounds": 2,
+      "total_tool_calls": 2,
+      "llm_requests": 5,
+      "total_tokens": 8045,
+      "checkpoints_saved": 4,
+      "memories_stored": 3,
+      "experiences_stored": 1,
+      "output_preview": {
+        "source_csv": "sales.csv",
+        "row_count": 3,
+        "total_revenue": 9500.75,
+        "monthly_breakdown": {
+          "2026-01": 5000.5,
+          "2026-02": 4500.25
+        }
+      },
+      "duration_seconds": 26.12
+    },
+    {
+      "task_id": "live_rev_02_custom_cols_post_fix",
+      "domain": "revenue_v1",
+      "overall_status": "completed",
+      "verified_complete": true,
+      "goal_contract_passed": true,
+      "plan_version": 1,
+      "replan_count": 0,
+      "total_rounds": 2,
+      "total_tool_calls": 2,
+      "llm_requests": 5,
+      "total_tokens": 8100,
+      "checkpoints_saved": 4,
+      "memories_stored": 3,
+      "experiences_stored": 1,
+      "output_preview": {
+        "source_csv": "ledger.csv",
+        "row_count": 3,
+        "total_revenue": 4250.5,
+        "monthly_breakdown": {
+          "2026-06": 2000.0,
+          "2026-07": 2250.5
+        }
+      },
+      "duration_seconds": 27.12
+    }
+  ]
+}

@@ -21,15 +21,26 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, AsyncIterator
+from typing import Any, AsyncIterator, Callable
 
+from aaflht.checkpoint import CheckpointManager, DuplicateResumeError
+from aaflht.domains import DomainRegistry
 from aaflht.executor import Executor
 from aaflht.llm_client import DEFAULT_OLLAMA_MODEL, OllamaClient
 from aaflht.logger import EventLogger, LogEntry
+from aaflht.memory import MemoryStore
 from aaflht.orchestrator import Orchestrator
 from aaflht.planner import Planner
 from aaflht.policy import ExecutionBudget
-from aaflht.schemas import RevenueTaskSpec, StructuredJsonTaskSpec, TaskOverallStatus, TaskState
+from aaflht.router import ModelRouter
+from aaflht.sandbox import probe_docker_availability
+from aaflht.schemas import (
+    HumanDecision,
+    RevenueTaskSpec,
+    StructuredJsonTaskSpec,
+    TaskOverallStatus,
+    TaskState,
+)
 from aaflht.state_store import TaskStateStore
 from aaflht.tools import WorkspaceToolRegistry, compute_sha256, resolve_workspace_path
 from aaflht.verifier import IndependentVerifier
@@ -37,8 +48,38 @@ from api.models import ArtifactItem, DomainKind, ExecutionMode, RunDetailRespons
 from api.scenarios import DEFAULT_SALES_CSV, DEFAULT_STRUCTURED_JSON, build_scenario_llm
 
 MAX_UPLOAD_BYTES = 2 * 1024 * 1024  # 2 MB upload safety cap
-TERMINAL_EVENT_TYPES = frozenset({"task_completed", "task_blocked", "budget_exceeded", "task_failed"})
-INTERNAL_FILES = frozenset({"task_state.json", "events.jsonl", "run_meta.json"})
+TERMINAL_EVENT_TYPES = frozenset(
+    {"task_completed", "task_blocked", "budget_exceeded", "task_failed", "task_cancelled"}
+)
+TERMINAL_RUN_STATUSES = frozenset(
+    {"completed", "blocked", "budget_exceeded", "failed", "cancelled"}
+)
+INTERNAL_FILES = frozenset(
+    {
+        "task_state.json",
+        "events.jsonl",
+        "run_meta.json",
+        "memory.sqlite",
+        "memory.sqlite-wal",
+        "memory.sqlite-shm",
+        "checkpoints.sqlite",
+        "checkpoints.sqlite-wal",
+        "checkpoints.sqlite-shm",
+    }
+)
+META_LOCK_RETRY_ATTEMPTS = 12
+META_LOCK_BASE_DELAY_SECONDS = 0.005
+
+
+class MetadataStorageError(RuntimeError):
+    """Raised when persistent run metadata cannot be read or written due to a transient storage lock/IO error."""
+
+
+def _is_transient_windows_lock_error(exc: OSError) -> bool:
+    if isinstance(exc, PermissionError):
+        return True
+    winerr = getattr(exc, "winerror", None)
+    return winerr in (5, 32, 33)
 
 
 def _utc_now() -> datetime:
@@ -96,6 +137,8 @@ class RunManager:
         self.runs_root.mkdir(parents=True, exist_ok=True)
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="aaflht-worker")
         self._lock = threading.Lock()
+        self._meta_lock = threading.RLock()
+        self._meta_cache: dict[str, RunSummary] = {}
         self._channels: dict[str, _RunChannel] = {}
         self._active_runs: set[str] = set()
 
@@ -115,19 +158,97 @@ class RunManager:
         return target
 
     def _write_meta(self, run_dir: Path, meta: RunSummary) -> None:
+        """Atomically persist `run_meta.json` under `_meta_lock` with bounded Windows lock retries."""
         meta_path = run_dir / "run_meta.json"
-        tmp = run_dir / f"run_meta.{uuid.uuid4().hex}.tmp"
-        tmp.write_text(meta.model_dump_json(indent=2), encoding="utf-8")
-        tmp.replace(meta_path)
+        payload = meta.model_dump_json(indent=2)
+        with self._meta_lock:
+            existing = self._meta_cache.get(meta.run_id)
+            if (
+                existing is not None
+                and existing.run_status in TERMINAL_RUN_STATUSES
+                and meta.run_status not in TERMINAL_RUN_STATUSES
+            ):
+                # Prevent stale non-terminal updates from overwriting a recorded terminal state.
+                return
+
+            tmp = run_dir / f"run_meta.{uuid.uuid4().hex}.tmp"
+            last_exc: OSError | None = None
+            try:
+                tmp.write_text(payload, encoding="utf-8")
+                for attempt in range(META_LOCK_RETRY_ATTEMPTS):
+                    try:
+                        tmp.replace(meta_path)
+                        self._meta_cache[meta.run_id] = meta
+                        return
+                    except OSError as exc:
+                        if not _is_transient_windows_lock_error(exc):
+                            raise
+                        last_exc = exc
+                        time.sleep(min(0.1, META_LOCK_BASE_DELAY_SECONDS * (attempt + 1)))
+            finally:
+                if tmp.exists():
+                    try:
+                        tmp.unlink()
+                    except OSError:
+                        pass
+            raise MetadataStorageError(
+                f"Transient storage error persisting metadata for '{meta.run_id}': {last_exc}"
+            ) from last_exc
+
+    def _update_meta(
+        self,
+        run_id: str,
+        run_dir: Path,
+        updater: Callable[[RunSummary], RunSummary],
+        *,
+        fallback_base: RunSummary,
+    ) -> RunSummary:
+        """Synchronized read-modify-write of `run_meta.json` preserving monotonic terminal states."""
+        with self._meta_lock:
+            current = self._meta_cache.get(run_id)
+            if current is None:
+                try:
+                    current = self._read_meta(run_dir) or fallback_base
+                except MetadataStorageError:
+                    current = fallback_base
+            updated = updater(current)
+            self._write_meta(run_dir, updated)
+            return updated
 
     def _read_meta(self, run_dir: Path) -> RunSummary | None:
+        """Read `run_meta.json` under `_meta_lock`; never mask transient lock errors as 404."""
         meta_path = run_dir / "run_meta.json"
-        if not meta_path.exists():
-            return None
-        try:
-            return RunSummary.model_validate_json(meta_path.read_text(encoding="utf-8"))
-        except Exception:
-            return None
+        with self._meta_lock:
+            cached = self._meta_cache.get(run_dir.name)
+            if not meta_path.exists():
+                if cached is not None and run_dir.exists():
+                    return cached
+                return None
+
+            last_exc: OSError | None = None
+            for attempt in range(META_LOCK_RETRY_ATTEMPTS):
+                try:
+                    raw = meta_path.read_text(encoding="utf-8")
+                    parsed = RunSummary.model_validate_json(raw)
+                    self._meta_cache[parsed.run_id] = parsed
+                    return parsed
+                except OSError as exc:
+                    if not _is_transient_windows_lock_error(exc):
+                        raise MetadataStorageError(
+                            f"Storage error reading metadata for '{run_dir.name}': {exc}"
+                        ) from exc
+                    last_exc = exc
+                    time.sleep(min(0.1, META_LOCK_BASE_DELAY_SECONDS * (attempt + 1)))
+                except Exception as exc:
+                    raise MetadataStorageError(
+                        f"Corrupted or unreadable metadata for '{run_dir.name}': {exc}"
+                    ) from exc
+
+            if cached is not None:
+                return cached
+            raise MetadataStorageError(
+                f"Transient file-lock error reading metadata for '{run_dir.name}': {last_exc}"
+            ) from last_exc
 
     def _load_state_dict(self, run_dir: Path) -> tuple[TaskState | None, dict[str, Any] | None]:
         state_path = run_dir / "task_state.json"
@@ -272,11 +393,22 @@ class RunManager:
 
         def _worker() -> None:
             started = time.monotonic()
-            running_meta = meta.model_copy(update={"run_status": "running"})
-            self._write_meta(run_dir, running_meta)
+            running_meta = meta
             try:
+                running_meta = self._update_meta(
+                    run_id,
+                    run_dir,
+                    lambda cur: cur.model_copy(update={"run_status": "running"}),
+                    fallback_base=meta,
+                )
                 registry = WorkspaceToolRegistry(ws_dir)
                 store = TaskStateStore(run_dir / "task_state.json")
+                mem_store = MemoryStore(run_dir / "memory.sqlite")
+                cp_mgr = CheckpointManager(run_dir / "checkpoints.sqlite")
+                router = ModelRouter(
+                    clients={effective_model: llm_client},
+                    default_model=effective_model,
+                )
                 logger = EventLogger(
                     run_dir / "events.jsonl",
                     task_id=run_id,
@@ -285,48 +417,88 @@ class RunManager:
                 )
                 verifier = IndependentVerifier(ws_dir)
                 orch = Orchestrator(
-                    planner=Planner(llm_client),
-                    executor=Executor(llm_client, registry, max_steps_per_subtask=5),
+                    planner=Planner(router),
+                    executor=Executor(router, registry, max_steps_per_subtask=5),
                     verifier=verifier,
                     state_store=store,
                     tool_registry=registry,
                     logger=logger,
                     budget=budget,
                     acceptance=acceptance,
+                    memory_store=mem_store,
+                    checkpoint_manager=cp_mgr,
                 )
                 final_state = orch.run_task(run_id, effective_goal)
+                # Persist router telemetry summary cleanly into run_dir
+                (run_dir / "routing_telemetry.json").write_text(
+                    json.dumps(
+                        {
+                            "stats": router.get_stats(),
+                            "history": [r.model_dump(mode="json") for r in router.get_history()],
+                        },
+                        indent=2,
+                    ),
+                    encoding="utf-8",
+                )
                 elapsed = round(time.monotonic() - started, 3)
                 status_map = {
                     TaskOverallStatus.COMPLETED: "completed",
                     TaskOverallStatus.BLOCKED: "blocked",
                     TaskOverallStatus.BUDGET_EXCEEDED: "budget_exceeded",
+                    TaskOverallStatus.PAUSED: "paused",
+                    TaskOverallStatus.CLARIFICATION_REQUIRED: "clarification_required",
+                    TaskOverallStatus.APPROVAL_REQUIRED: "approval_required",
+                    TaskOverallStatus.CANCELLED: "cancelled",
                 }
                 final_status = status_map.get(final_state.overall_status, "blocked")
-                done_meta = self._refresh_summary_from_state(
-                    run_dir,
-                    running_meta.model_copy(
-                        update={
-                            "run_status": final_status,
-                            "completed_at": _utc_now(),
-                            "elapsed_seconds": elapsed,
-                            "error": final_state.facts.get("failure_reason")
-                            or final_state.facts.get("goal_contract_failure")
-                            or final_state.facts.get("budget_exceeded_reason"),
-                        }
-                    ),
+                terminal_error = (
+                    final_state.facts.get("failure_reason")
+                    or final_state.facts.get("goal_contract_failure")
+                    or final_state.facts.get("budget_exceeded_reason")
                 )
-                self._write_meta(run_dir, done_meta)
+                self._update_meta(
+                    run_id,
+                    run_dir,
+                    lambda cur: self._refresh_summary_from_state(
+                        run_dir,
+                        cur.model_copy(
+                            update={
+                                "run_status": final_status,
+                                "completed_at": _utc_now(),
+                                "elapsed_seconds": elapsed,
+                                "error": terminal_error,
+                            }
+                        ),
+                    ),
+                    fallback_base=running_meta,
+                )
             except Exception as exc:
                 elapsed = round(time.monotonic() - started, 3)
-                err_meta = running_meta.model_copy(
-                    update={
-                        "run_status": "failed",
-                        "completed_at": _utc_now(),
-                        "elapsed_seconds": elapsed,
-                        "error": f"{type(exc).__name__}: {exc}",
-                    }
-                )
-                self._write_meta(run_dir, err_meta)
+                err_text = f"{type(exc).__name__}: {exc}"
+                try:
+                    self._update_meta(
+                        run_id,
+                        run_dir,
+                        lambda cur: cur.model_copy(
+                            update={
+                                "run_status": "failed",
+                                "completed_at": _utc_now(),
+                                "elapsed_seconds": elapsed,
+                                "error": err_text,
+                            }
+                        ),
+                        fallback_base=running_meta,
+                    )
+                except MetadataStorageError:
+                    with self._meta_lock:
+                        self._meta_cache[run_id] = running_meta.model_copy(
+                            update={
+                                "run_status": "failed",
+                                "completed_at": _utc_now(),
+                                "elapsed_seconds": elapsed,
+                                "error": err_text,
+                            }
+                        )
             finally:
                 channel.close()
                 with self._lock:
@@ -342,7 +514,10 @@ class RunManager:
         for child in sorted(self.runs_root.iterdir(), reverse=True):
             if not child.is_dir():
                 continue
-            meta = self._read_meta(child)
+            try:
+                meta = self._read_meta(child)
+            except MetadataStorageError:
+                continue
             if meta is not None:
                 items.append(self._refresh_summary_from_state(child, meta))
         return items
@@ -458,6 +633,265 @@ class RunManager:
             "goal_verification": state.get("goal_verification"),
             "requirements": requirements_view,
             "artifacts": [a.model_dump(mode="json") for a in detail.artifacts],
+        }
+
+    # --- Phase II-H Read & Control Endpoints ---
+
+    def get_hierarchy(self, run_id: str) -> dict[str, Any] | None:
+        detail = self.get_run_detail(run_id)
+        if detail is None:
+            return None
+        state = detail.state or {}
+        milestones = list((state.get("milestones") or {}).values())
+        reqs = list((state.get("requirements") or {}).values())
+        edges = []
+        for r in reqs:
+            for dep in r.get("depends_on", []):
+                edges.append({"from": dep, "to": r["subtask_id"], "kind": "subtask_dependency"})
+            for adep in r.get("artifact_dependencies", []):
+                edges.append({"from": adep, "to": r["subtask_id"], "kind": "artifact_dependency"})
+        return {
+            "run_id": run_id,
+            "plan_version": state.get("plan_version", 0),
+            "contract_version": state.get("contract_version", 1),
+            "milestones": milestones,
+            "requirements": [
+                {
+                    "subtask_id": r["subtask_id"],
+                    "requirement_id": r.get("requirement_id"),
+                    "milestone_id": r.get("milestone_id"),
+                    "title": r.get("title"),
+                    "status": r.get("status"),
+                    "required": r.get("required", True),
+                    "depends_on": r.get("depends_on", []),
+                    "artifact_dependencies": r.get("artifact_dependencies", []),
+                    "attempts": r.get("attempts", 0),
+                }
+                for r in reqs
+            ],
+            "edges": edges,
+        }
+
+    def get_memory_snapshot(self, run_id: str) -> dict[str, Any] | None:
+        run_dir = self._run_dir(run_id)
+        if self._read_meta(run_dir) is None:
+            return None
+        db_path = run_dir / "memory.sqlite"
+        if not db_path.exists():
+            return {"run_id": run_id, "count": 0, "records": []}
+        recs = MemoryStore(db_path).list_for_run(run_id, include_invalidated=True)
+        return {
+            "run_id": run_id,
+            "count": len(recs),
+            "records": [r.model_dump(mode="json") for r in recs],
+        }
+
+    def get_checkpoints_snapshot(self, run_id: str) -> dict[str, Any] | None:
+        run_dir = self._run_dir(run_id)
+        if self._read_meta(run_dir) is None:
+            return None
+        db_path = run_dir / "checkpoints.sqlite"
+        if not db_path.exists():
+            return {"run_id": run_id, "checkpoints": [], "journal": []}
+        mgr = CheckpointManager(db_path)
+        cps = mgr.list_checkpoints(run_id)
+        journal = mgr.list_journal(run_id)
+        return {
+            "run_id": run_id,
+            "checkpoints": [
+                {
+                    "checkpoint_id": c.checkpoint_id,
+                    "seq": c.seq,
+                    "plan_version": c.plan_version,
+                    "active_subtask_id": c.active_subtask_id,
+                    "state_sha256": c.state_sha256,
+                    "artifact_hashes": c.artifact_hashes,
+                    "budget_snapshot": c.budget_snapshot,
+                    "created_at": c.created_at.isoformat(),
+                }
+                for c in cps
+            ],
+            "journal": [j.model_dump(mode="json") for j in journal],
+        }
+
+    def get_recovery_and_routing(self, run_id: str) -> dict[str, Any] | None:
+        detail = self.get_run_detail(run_id)
+        if detail is None:
+            return None
+        run_dir = self._run_dir(run_id)
+        events = self.get_events(run_id)
+        decisions = [
+            {
+                "seq": ev["seq"],
+                "subtask_id": ev.get("subtask_id"),
+                "action": ev["payload"].get("action"),
+                "reason": ev["payload"].get("reason"),
+                "failure_record": ev["payload"].get("failure_record"),
+                "backoff_seconds": ev["payload"].get("backoff_seconds", 0.0),
+                "timestamp": ev["timestamp"],
+            }
+            for ev in events
+            if ev["event_type"] == "policy_decision"
+        ]
+        routing_path = run_dir / "routing_telemetry.json"
+        routing = (
+            json.loads(routing_path.read_text(encoding="utf-8"))
+            if routing_path.exists()
+            else {"stats": None, "history": []}
+        )
+        state = detail.state or {}
+        return {
+            "run_id": run_id,
+            "pending_intervention": state.get("pending_intervention"),
+            "human_decisions": state.get("human_decisions", []),
+            "contract_version": state.get("contract_version", 1),
+            "contract_revisions": state.get("contract_revisions", []),
+            "recovery_decisions": decisions,
+            "model_routing": routing,
+        }
+
+    def cancel_run(self, run_id: str, reason: str = "Cancelled via API") -> RunSummary | None:
+        run_dir = self._run_dir(run_id)
+        meta = self._read_meta(run_dir)
+        if meta is None:
+            return None
+        state_path = run_dir / "task_state.json"
+        if state_path.exists():
+            store = TaskStateStore(state_path)
+            st = store.load()
+            if st.overall_status not in (TaskOverallStatus.COMPLETED, TaskOverallStatus.CANCELLED):
+                store.set_overall_status(
+                    TaskOverallStatus.CANCELLED,
+                    reason=reason,
+                    fact_key="cancelled_reason",
+                    caller_role="orchestrator",
+                )
+                EventLogger(run_dir / "events.jsonl", task_id=run_id, run_id=run_id).log_event(
+                    "task_cancelled", {"reason": reason}, component="orchestrator"
+                )
+        updated = self._update_meta(
+            run_id,
+            run_dir,
+            lambda cur: cur.model_copy(
+                update={"run_status": "cancelled", "completed_at": _utc_now(), "error": reason}
+            ),
+            fallback_base=meta,
+        )
+        return updated
+
+    def submit_intervention_decision(
+        self, run_id: str, decision: HumanDecision
+    ) -> RunDetailResponse | None:
+        run_dir = self._run_dir(run_id)
+        meta = self._read_meta(run_dir)
+        if meta is None:
+            return None
+        store = TaskStateStore(run_dir / "task_state.json")
+        state = store.apply_human_decision(decision, caller_role="orchestrator")
+        EventLogger(run_dir / "events.jsonl", task_id=run_id, run_id=run_id).log_event(
+            "human_decision_recorded",
+            {
+                **decision.model_dump(mode="json"),
+                "resulting_status": state.overall_status.value,
+            },
+            component="orchestrator",
+            plan_version=state.plan_version,
+        )
+        status_val = state.overall_status.value
+        mapped = status_val if status_val in ("completed", "blocked", "budget_exceeded", "cancelled", "paused") else "running"
+        self._update_meta(
+            run_id,
+            run_dir,
+            lambda cur: self._refresh_summary_from_state(
+                run_dir, cur.model_copy(update={"run_status": mapped})
+            ),
+            fallback_base=meta,
+        )
+        return self.get_run_detail(run_id)
+
+    def resume_run(
+        self, run_id: str, *, confirm_unknown_action: str | None = None
+    ) -> RunDetailResponse | None:
+        run_dir = self._run_dir(run_id)
+        meta = self._read_meta(run_dir)
+        if meta is None:
+            return None
+        ws_dir = run_dir / "workspace"
+        cp_path = run_dir / "checkpoints.sqlite"
+        if not cp_path.exists():
+            raise ValueError(f"Run '{run_id}' has no durable checkpoints database to resume from.")
+        cp_mgr = CheckpointManager(cp_path)
+        mem_store = MemoryStore(run_dir / "memory.sqlite")
+        registry = WorkspaceToolRegistry(ws_dir)
+        store = TaskStateStore(run_dir / "task_state.json")
+        logger = EventLogger(run_dir / "events.jsonl", task_id=run_id, run_id=run_id)
+        verifier = IndependentVerifier(ws_dir)
+
+        if meta.execution_mode == "live":
+            llm_client: Any = OllamaClient(model=meta.model_name or DEFAULT_OLLAMA_MODEL)
+        else:
+            llm_client = build_scenario_llm(
+                meta.scenario_id or ("structured_json_success" if meta.domain == "structured_json_v1" else "normal_success"),
+                source_file="records.json" if meta.domain == "structured_json_v1" else "sales.csv",
+                output_file="category_summary.json" if meta.domain == "structured_json_v1" else "monthly_revenue.json",
+            )
+        orch = Orchestrator(
+            planner=Planner(llm_client),
+            executor=Executor(llm_client, registry, max_steps_per_subtask=5),
+            verifier=verifier,
+            state_store=store,
+            tool_registry=registry,
+            logger=logger,
+            memory_store=mem_store,
+            checkpoint_manager=cp_mgr,
+            use_adaptive_recovery=True,
+        )
+        final_state = orch.resume_task(run_id, confirm_unknown_action=confirm_unknown_action)
+        status_map = {
+            TaskOverallStatus.COMPLETED: "completed",
+            TaskOverallStatus.BLOCKED: "blocked",
+            TaskOverallStatus.BUDGET_EXCEEDED: "budget_exceeded",
+            TaskOverallStatus.APPROVAL_REQUIRED: "approval_required",
+            TaskOverallStatus.CLARIFICATION_REQUIRED: "clarification_required",
+            TaskOverallStatus.PAUSED: "paused",
+            TaskOverallStatus.CANCELLED: "cancelled",
+        }
+        self._update_meta(
+            run_id,
+            run_dir,
+            lambda cur: self._refresh_summary_from_state(
+                run_dir,
+                cur.model_copy(
+                    update={"run_status": status_map.get(final_state.overall_status, "blocked")}
+                ),
+            ),
+            fallback_base=meta,
+        )
+        return self.get_run_detail(run_id)
+
+    @staticmethod
+    def get_system_capabilities() -> dict[str, Any]:
+        docker_ok, docker_msg = probe_docker_availability()
+        return {
+            "phase": "Phase II",
+            "ownership": "Individual Major Project (Sanjeev Kumar, R23EA106, REVA University)",
+            "domains": [d.model_dump() for d in DomainRegistry().list_domains()],
+            "sandbox": {
+                "docker_available": docker_ok,
+                "untrusted_code_execution_enabled": docker_ok,
+                "isolation_mode": "os_container" if docker_ok else "disabled_fail_closed_for_untrusted_code",
+                "details": docker_msg,
+            },
+            "capabilities": {
+                "hierarchical_planning": True,
+                "persistent_sqlite_memory": True,
+                "durable_checkpoints_and_resume": True,
+                "adaptive_failure_classification": True,
+                "dependency_aware_parallel_execution": True,
+                "model_routing": True,
+                "human_in_the_loop_oversight": True,
+                "verified_experience_adaptation": True,
+            },
         }
 
     async def stream_events(self, run_id: str, *, after_seq: int = 0) -> AsyncIterator[str]:

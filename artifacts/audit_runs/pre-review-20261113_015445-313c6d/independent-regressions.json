@@ -1,0 +1,38 @@
+[
+  {
+    "case": "U01",
+    "status": "blocked",
+    "contract_unchanged": true,
+    "goal_passed": false,
+    "replans": 0,
+    "verified_progress_preserved": true,
+    "state_writes": 7
+  },
+  {
+    "case": "U02",
+    "status": "blocked",
+    "contract_unchanged": true,
+    "goal_passed": false,
+    "replans": 1,
+    "verified_progress_preserved": true,
+    "state_writes": 15
+  },
+  {
+    "case": "corrupt-output",
+    "status": "blocked",
+    "contract_unchanged": true,
+    "goal_passed": false,
+    "replans": 0,
+    "verified_progress_preserved": true,
+    "state_writes": 7
+  },
+  {
+    "case": "valid-output",
+    "status": "completed",
+    "contract_unchanged": true,
+    "goal_passed": true,
+    "replans": 0,
+    "verified_progress_preserved": true,
+    "state_writes": 9
+  }
+]

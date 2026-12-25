@@ -1,0 +1,62 @@
+{
+  "generated_at": "2026-12-24T05:35:05.319117+00:00",
+  "mode": "genuine_live_local_llm",
+  "model": "qwen2.5:7b",
+  "ollama_health": {
+    "ollama_reachable": true,
+    "configured_model": "qwen2.5:7b",
+    "model_available": true,
+    "available_models": [
+      "qwen2.5:7b"
+    ]
+  },
+  "trials": 3,
+  "verified_completions": 2,
+  "results": [
+    {
+      "task_id": "live_rev_01",
+      "domain": "revenue_v1",
+      "overall_status": "completed",
+      "verified_complete": true,
+      "plan_version": 1,
+      "replan_count": 0,
+      "total_rounds": 2,
+      "total_tool_calls": 2,
+      "llm_requests": 5,
+      "total_tokens": 7254,
+      "checkpoints_saved": 4,
+      "verified_memories_stored": 2,
+      "duration_seconds": 28.38
+    },
+    {
+      "task_id": "live_rev_02_custom_cols",
+      "domain": "revenue_v1",
+      "overall_status": "completed",
+      "verified_complete": true,
+      "plan_version": 1,
+      "replan_count": 0,
+      "total_rounds": 2,
+      "total_tool_calls": 2,
+      "llm_requests": 5,
+      "total_tokens": 7103,
+      "checkpoints_saved": 4,
+      "verified_memories_stored": 2,
+      "duration_seconds": 27.61
+    },
+    {
+      "task_id": "live_json_01",
+      "domain": "structured_json_v1",
+      "overall_status": "blocked",
+      "verified_complete": false,
+      "plan_version": 2,
+      "replan_count": 1,
+      "total_rounds": 3,
+      "total_tool_calls": 7,
+      "llm_requests": 12,
+      "total_tokens": 17719,
+      "checkpoints_saved": 4,
+      "verified_memories_stored": 3,
+      "duration_seconds": 65.66
+    }
+  ]
+}

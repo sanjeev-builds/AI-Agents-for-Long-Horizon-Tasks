@@ -18,8 +18,25 @@ venv/
 
 # Disposable runtime workspaces & temp files
 artifacts/pytest_tmp/
-workspace/demo_runs/
-workspace/api_runs/
+# Only the top-level workspace is disposable. Nested trial snapshots are evidence.
+/workspace/*
+!/workspace/.gitkeep
+# Generated link to a local directory in a historical isolation probe.
+/artifacts/audit_runs/deep-audit-*/extra/*/workspace/link
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal
+*.tsbuildinfo
+artifacts/phase3/before.zip
 *.tmp
 .audit-run-20261112/
 

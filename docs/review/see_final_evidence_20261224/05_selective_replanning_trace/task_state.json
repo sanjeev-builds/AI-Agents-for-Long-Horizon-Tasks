@@ -1,0 +1,521 @@
+{
+  "task_id": "run_20261224_102221_9575d472",
+  "user_goal": "Subtask 1 verifies & locks; Subtask 2 fails twice -> triggers REPLAN (plan v2) while preserving Subtask 1 (attempts=1).",
+  "acceptance_contract": {
+    "kind": "revenue_v1",
+    "source_csv": "sales.csv",
+    "output_json": "monthly_revenue.json",
+    "date_column": "date",
+    "amount_column": "revenue",
+    "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\workspace\\api_runs\\run_20261224_102221_9575d472\\workspace",
+    "source_sha256": "5fa80b03bfb16c7803b5f6ae4c072e8a4606ee74167fbc5e4fe7d96779a69c63"
+  },
+  "goal_verification": {
+    "contract_sha256": "a7d7ff3708c84f4c60ffec453edd8f8f7973be735299c4bda99afa0b6aaf1ebd",
+    "source_sha256": "5fa80b03bfb16c7803b5f6ae4c072e8a4606ee74167fbc5e4fe7d96779a69c63",
+    "output_sha256": "dcddb1431cbbf91ba7c042790f1e9743223178a52c9202994b4e4d8cdd6a1e97",
+    "verification": {
+      "subtask_id": "__goal_contract__",
+      "verified_at": "2026-12-24T04:52:21.433954Z",
+      "passed": true,
+      "check_results": [
+        {
+          "check_type": "json_has_keys",
+          "target_path": "monthly_revenue.json",
+          "passed": true,
+          "observed_value": null,
+          "details": "Original revenue contract passed: source, structure, exact totals and artifact digest"
+        }
+      ],
+      "summary": "Original revenue contract passed: source, structure, exact totals and artifact digest"
+    }
+  },
+  "overall_status": "completed",
+  "plan_version": 2,
+  "replan_count": 1,
+  "total_rounds": 4,
+  "total_tool_calls": 4,
+  "requirements": {
+    "subtask_1": {
+      "subtask_id": "subtask_1",
+      "requirement_id": "req_19314e9b066d81b9",
+      "depends_on": [],
+      "title": "Inspect sales.csv schema",
+      "description": "Inspect headers and row count of sales.csv.",
+      "status": "completed",
+      "acceptance_criteria": [
+        {
+          "check_type": "file_exists",
+          "target_path": "sales.csv",
+          "expected_value": null,
+          "description": ""
+        },
+        {
+          "check_type": "file_contains",
+          "target_path": "sales.csv",
+          "expected_value": "date",
+          "description": ""
+        }
+      ],
+      "attempts": 1,
+      "last_execution_report": {
+        "budget_exceeded_reason": null,
+        "subtask_id": "subtask_1",
+        "claimed_success": true,
+        "tool_calls": [
+          {
+            "tool_name": "inspect_csv_file",
+            "arguments": {
+              "csv_path": "sales.csv",
+              "sample_size": 5
+            },
+            "output": "{\"csv_path\": \"sales.csv\", \"columns\": [\"date\", \"region\", \"revenue\"], \"row_count\": 5, \"sample_rows\": [{\"date\": \"2026-01-10\", \"region\": \"North\", \"revenue\": \"3000.00\"}, {\"date\": \"2026-01-22\", \"region\": \"South\", \"revenue\": \"2000.50\"}, {\"date\": \"2026-02-05\", \"region\": \"East\", \"revenue\": \"4500.25\"}, {\"date\": \"2026-02-19\", \"region\": \"West\", \"revenue\": \"2999.25\"}, {\"date\": \"2026-03-12\", \"region\": \"North\", \"revenue\": \"5750.75\"}]}",
+            "succeeded": true,
+            "executed_at": "2026-12-24T04:52:21.204658Z"
+          }
+        ],
+        "output_summary": "Verified sales.csv.",
+        "blocker_reason": null,
+        "discovered_facts": {
+          "csv_headers": {
+            "sales.csv": [
+              "date",
+              "region",
+              "revenue"
+            ]
+          },
+          "task_acceptance_contract": {
+            "kind": "revenue_v1",
+            "source_csv": "sales.csv",
+            "output_json": "monthly_revenue.json",
+            "date_column": "date",
+            "amount_column": "revenue",
+            "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\workspace\\api_runs\\run_20261224_102221_9575d472\\workspace",
+            "source_sha256": "5fa80b03bfb16c7803b5f6ae4c072e8a4606ee74167fbc5e4fe7d96779a69c63"
+          },
+          "csv_columns": [
+            "date",
+            "region",
+            "revenue"
+          ],
+          "csv_row_count": 5
+        },
+        "produced_artifacts": [],
+        "completed_at": "2026-12-24T04:52:21.205655Z"
+      },
+      "attempt_history": [
+        {
+          "budget_exceeded_reason": null,
+          "subtask_id": "subtask_1",
+          "claimed_success": true,
+          "tool_calls": [
+            {
+              "tool_name": "inspect_csv_file",
+              "arguments": {
+                "csv_path": "sales.csv",
+                "sample_size": 5
+              },
+              "output": "{\"csv_path\": \"sales.csv\", \"columns\": [\"date\", \"region\", \"revenue\"], \"row_count\": 5, \"sample_rows\": [{\"date\": \"2026-01-10\", \"region\": \"North\", \"revenue\": \"3000.00\"}, {\"date\": \"2026-01-22\", \"region\": \"South\", \"revenue\": \"2000.50\"}, {\"date\": \"2026-02-05\", \"region\": \"East\", \"revenue\": \"4500.25\"}, {\"date\": \"2026-02-19\", \"region\": \"West\", \"revenue\": \"2999.25\"}, {\"date\": \"2026-03-12\", \"region\": \"North\", \"revenue\": \"5750.75\"}]}",
+              "succeeded": true,
+              "executed_at": "2026-12-24T04:52:21.204658Z"
+            }
+          ],
+          "output_summary": "Verified sales.csv.",
+          "blocker_reason": null,
+          "discovered_facts": {
+            "csv_headers": {
+              "sales.csv": [
+                "date",
+                "region",
+                "revenue"
+              ]
+            },
+            "task_acceptance_contract": {
+              "kind": "revenue_v1",
+              "source_csv": "sales.csv",
+              "output_json": "monthly_revenue.json",
+              "date_column": "date",
+              "amount_column": "revenue",
+              "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\workspace\\api_runs\\run_20261224_102221_9575d472\\workspace",
+              "source_sha256": "5fa80b03bfb16c7803b5f6ae4c072e8a4606ee74167fbc5e4fe7d96779a69c63"
+            },
+            "csv_columns": [
+              "date",
+              "region",
+              "revenue"
+            ],
+            "csv_row_count": 5
+          },
+          "produced_artifacts": [],
+          "completed_at": "2026-12-24T04:52:21.205655Z"
+        }
+      ],
+      "verification_evidence": {
+        "subtask_id": "subtask_1",
+        "verified_at": "2026-12-24T04:52:21.221656Z",
+        "passed": true,
+        "check_results": [
+          {
+            "check_type": "file_exists",
+            "target_path": "sales.csv",
+            "passed": true,
+            "observed_value": {
+              "exists": true,
+              "size_bytes": 143
+            },
+            "details": "File 'sales.csv' exists in workspace (143 bytes)."
+          },
+          {
+            "check_type": "file_contains",
+            "target_path": "sales.csv",
+            "passed": true,
+            "observed_value": {
+              "contains_expected": true,
+              "file_length": 143
+            },
+            "details": "File 'sales.csv' contains expected substring 'date'."
+          }
+        ],
+        "summary": "Subtask 'subtask_1' PASSED independent verification (2/2 deterministic checks succeeded)."
+      },
+      "verification_history": [
+        {
+          "subtask_id": "subtask_1",
+          "verified_at": "2026-12-24T04:52:21.221656Z",
+          "passed": true,
+          "check_results": [
+            {
+              "check_type": "file_exists",
+              "target_path": "sales.csv",
+              "passed": true,
+              "observed_value": {
+                "exists": true,
+                "size_bytes": 143
+              },
+              "details": "File 'sales.csv' exists in workspace (143 bytes)."
+            },
+            {
+              "check_type": "file_contains",
+              "target_path": "sales.csv",
+              "passed": true,
+              "observed_value": {
+                "contains_expected": true,
+                "file_length": 143
+              },
+              "details": "File 'sales.csv' contains expected substring 'date'."
+            }
+          ],
+          "summary": "Subtask 'subtask_1' PASSED independent verification (2/2 deterministic checks succeeded)."
+        }
+      ],
+      "blocker_reason": null,
+      "updated_at": "2026-12-24T04:52:21.225654Z"
+    },
+    "subtask_2_revised": {
+      "subtask_id": "subtask_2_revised",
+      "requirement_id": "req_f7063c48b8cb20b4",
+      "depends_on": [
+        "subtask_1"
+      ],
+      "title": "Revised deterministic revenue aggregation",
+      "description": "Aggregate sales.csv (date, revenue) into monthly_revenue.json.",
+      "status": "completed",
+      "acceptance_criteria": [
+        {
+          "check_type": "file_exists",
+          "target_path": "monthly_revenue.json",
+          "expected_value": null,
+          "description": ""
+        },
+        {
+          "check_type": "json_valid",
+          "target_path": "monthly_revenue.json",
+          "expected_value": null,
+          "description": ""
+        },
+        {
+          "check_type": "json_has_keys",
+          "target_path": "monthly_revenue.json",
+          "expected_value": [
+            "total_revenue",
+            "monthly_breakdown"
+          ],
+          "description": ""
+        }
+      ],
+      "attempts": 1,
+      "last_execution_report": {
+        "budget_exceeded_reason": null,
+        "subtask_id": "subtask_2_revised",
+        "claimed_success": true,
+        "tool_calls": [
+          {
+            "tool_name": "aggregate_csv_by_month",
+            "arguments": {
+              "csv_path": "sales.csv",
+              "date_column": "date",
+              "amount_column": "revenue",
+              "output_json_path": "monthly_revenue.json"
+            },
+            "output": "{\"source_csv\": \"sales.csv\", \"row_count\": 5, \"total_revenue\": 18250.75, \"monthly_breakdown\": {\"2026-01\": 5000.5, \"2026-02\": 7499.5, \"2026-03\": 5750.75}, \"output_json_path\": \"monthly_revenue.json\"}",
+            "succeeded": true,
+            "executed_at": "2026-12-24T04:52:21.392944Z"
+          }
+        ],
+        "output_summary": "Verified monthly_revenue.json after selective replan.",
+        "blocker_reason": null,
+        "discovered_facts": {
+          "csv_headers": {
+            "sales.csv": [
+              "date",
+              "region",
+              "revenue"
+            ]
+          },
+          "task_acceptance_contract": {
+            "kind": "revenue_v1",
+            "source_csv": "sales.csv",
+            "output_json": "monthly_revenue.json",
+            "date_column": "date",
+            "amount_column": "revenue",
+            "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\workspace\\api_runs\\run_20261224_102221_9575d472\\workspace",
+            "source_sha256": "5fa80b03bfb16c7803b5f6ae4c072e8a4606ee74167fbc5e4fe7d96779a69c63"
+          },
+          "total_revenue": 18250.75,
+          "monthly_breakdown": {
+            "2026-01": 5000.5,
+            "2026-02": 7499.5,
+            "2026-03": 5750.75
+          },
+          "row_count": 5
+        },
+        "produced_artifacts": [
+          "monthly_revenue.json"
+        ],
+        "completed_at": "2026-12-24T04:52:21.392944Z"
+      },
+      "attempt_history": [
+        {
+          "budget_exceeded_reason": null,
+          "subtask_id": "subtask_2_revised",
+          "claimed_success": true,
+          "tool_calls": [
+            {
+              "tool_name": "aggregate_csv_by_month",
+              "arguments": {
+                "csv_path": "sales.csv",
+                "date_column": "date",
+                "amount_column": "revenue",
+                "output_json_path": "monthly_revenue.json"
+              },
+              "output": "{\"source_csv\": \"sales.csv\", \"row_count\": 5, \"total_revenue\": 18250.75, \"monthly_breakdown\": {\"2026-01\": 5000.5, \"2026-02\": 7499.5, \"2026-03\": 5750.75}, \"output_json_path\": \"monthly_revenue.json\"}",
+              "succeeded": true,
+              "executed_at": "2026-12-24T04:52:21.392944Z"
+            }
+          ],
+          "output_summary": "Verified monthly_revenue.json after selective replan.",
+          "blocker_reason": null,
+          "discovered_facts": {
+            "csv_headers": {
+              "sales.csv": [
+                "date",
+                "region",
+                "revenue"
+              ]
+            },
+            "task_acceptance_contract": {
+              "kind": "revenue_v1",
+              "source_csv": "sales.csv",
+              "output_json": "monthly_revenue.json",
+              "date_column": "date",
+              "amount_column": "revenue",
+              "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\workspace\\api_runs\\run_20261224_102221_9575d472\\workspace",
+              "source_sha256": "5fa80b03bfb16c7803b5f6ae4c072e8a4606ee74167fbc5e4fe7d96779a69c63"
+            },
+            "total_revenue": 18250.75,
+            "monthly_breakdown": {
+              "2026-01": 5000.5,
+              "2026-02": 7499.5,
+              "2026-03": 5750.75
+            },
+            "row_count": 5
+          },
+          "produced_artifacts": [
+            "monthly_revenue.json"
+          ],
+          "completed_at": "2026-12-24T04:52:21.392944Z"
+        }
+      ],
+      "verification_evidence": {
+        "subtask_id": "subtask_2_revised",
+        "verified_at": "2026-12-24T04:52:21.402945Z",
+        "passed": true,
+        "check_results": [
+          {
+            "check_type": "file_exists",
+            "target_path": "monthly_revenue.json",
+            "passed": true,
+            "observed_value": {
+              "exists": true,
+              "size_bytes": 186
+            },
+            "details": "File 'monthly_revenue.json' exists in workspace (186 bytes)."
+          },
+          {
+            "check_type": "json_valid",
+            "target_path": "monthly_revenue.json",
+            "passed": true,
+            "observed_value": {
+              "json_type": "dict"
+            },
+            "details": "File 'monthly_revenue.json' is valid JSON (dict)."
+          },
+          {
+            "check_type": "json_has_keys",
+            "target_path": "monthly_revenue.json",
+            "passed": true,
+            "observed_value": {
+              "present_keys": [
+                "source_csv",
+                "row_count",
+                "total_revenue",
+                "monthly_breakdown"
+              ],
+              "verified_against_csv": "sales.csv",
+              "total_revenue": 18250.75,
+              "monthly_breakdown": {
+                "2026-01": 5000.5,
+                "2026-02": 7499.5,
+                "2026-03": 5750.75
+              }
+            },
+            "details": "All required keys ['total_revenue', 'monthly_breakdown'] present in 'monthly_revenue.json' and numerical values deterministically verified against 'sales.csv'."
+          }
+        ],
+        "summary": "Subtask 'subtask_2_revised' PASSED independent verification (3/3 deterministic checks succeeded)."
+      },
+      "verification_history": [
+        {
+          "subtask_id": "subtask_2_revised",
+          "verified_at": "2026-12-24T04:52:21.402945Z",
+          "passed": true,
+          "check_results": [
+            {
+              "check_type": "file_exists",
+              "target_path": "monthly_revenue.json",
+              "passed": true,
+              "observed_value": {
+                "exists": true,
+                "size_bytes": 186
+              },
+              "details": "File 'monthly_revenue.json' exists in workspace (186 bytes)."
+            },
+            {
+              "check_type": "json_valid",
+              "target_path": "monthly_revenue.json",
+              "passed": true,
+              "observed_value": {
+                "json_type": "dict"
+              },
+              "details": "File 'monthly_revenue.json' is valid JSON (dict)."
+            },
+            {
+              "check_type": "json_has_keys",
+              "target_path": "monthly_revenue.json",
+              "passed": true,
+              "observed_value": {
+                "present_keys": [
+                  "source_csv",
+                  "row_count",
+                  "total_revenue",
+                  "monthly_breakdown"
+                ],
+                "verified_against_csv": "sales.csv",
+                "total_revenue": 18250.75,
+                "monthly_breakdown": {
+                  "2026-01": 5000.5,
+                  "2026-02": 7499.5,
+                  "2026-03": 5750.75
+                }
+              },
+              "details": "All required keys ['total_revenue', 'monthly_breakdown'] present in 'monthly_revenue.json' and numerical values deterministically verified against 'sales.csv'."
+            }
+          ],
+          "summary": "Subtask 'subtask_2_revised' PASSED independent verification (3/3 deterministic checks succeeded)."
+        }
+      ],
+      "blocker_reason": null,
+      "updated_at": "2026-12-24T04:52:21.413948Z"
+    }
+  },
+  "artifacts": {
+    "sales.csv": {
+      "path": "sales.csv",
+      "description": "File checked by independent verification",
+      "produced_by_subtask": "subtask_1",
+      "verified": true,
+      "sha256_hash": "5fa80b03bfb16c7803b5f6ae4c072e8a4606ee74167fbc5e4fe7d96779a69c63",
+      "updated_at": "2026-12-24T04:52:21.229656Z"
+    },
+    "monthly_revenue.json": {
+      "path": "monthly_revenue.json",
+      "description": "Output verified against original task contract",
+      "produced_by_subtask": "subtask_2_revised",
+      "verified": true,
+      "sha256_hash": "dcddb1431cbbf91ba7c042790f1e9743223178a52c9202994b4e4d8cdd6a1e97",
+      "updated_at": "2026-12-24T04:52:21.436955Z"
+    }
+  },
+  "verified_facts": {
+    "csv_headers": {
+      "sales.csv": [
+        "date",
+        "region",
+        "revenue"
+      ]
+    },
+    "task_acceptance_contract": {
+      "kind": "revenue_v1",
+      "source_csv": "sales.csv",
+      "output_json": "monthly_revenue.json",
+      "date_column": "date",
+      "amount_column": "revenue",
+      "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\workspace\\api_runs\\run_20261224_102221_9575d472\\workspace",
+      "source_sha256": "5fa80b03bfb16c7803b5f6ae4c072e8a4606ee74167fbc5e4fe7d96779a69c63"
+    }
+  },
+  "facts": {
+    "csv_headers": {
+      "sales.csv": [
+        "date",
+        "region",
+        "revenue"
+      ]
+    },
+    "task_acceptance_contract": {
+      "kind": "revenue_v1",
+      "source_csv": "sales.csv",
+      "output_json": "monthly_revenue.json",
+      "date_column": "date",
+      "amount_column": "revenue",
+      "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\workspace\\api_runs\\run_20261224_102221_9575d472\\workspace",
+      "source_sha256": "5fa80b03bfb16c7803b5f6ae4c072e8a4606ee74167fbc5e4fe7d96779a69c63"
+    },
+    "csv_columns": [
+      "date",
+      "region",
+      "revenue"
+    ],
+    "csv_row_count": 5,
+    "previous_attempt_verification_failure": "Subtask 'subtask_2' FAILED independent verification (2/3 checks passed). Failures: Numerical verification FAILED on 'monthly_revenue.json': observed total_revenue=11111.0 does not match source CSV 'sales.csv' ground-truth total_revenue=18250.75.",
+    "total_revenue": 18250.75,
+    "monthly_breakdown": {
+      "2026-01": 5000.5,
+      "2026-02": 7499.5,
+      "2026-03": 5750.75
+    },
+    "row_count": 5
+  },
+  "created_at": "2026-12-24T04:52:21.137797Z",
+  "updated_at": "2026-12-24T04:52:21.436955Z"
+}

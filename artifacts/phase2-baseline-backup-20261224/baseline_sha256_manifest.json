@@ -1,0 +1,190 @@
+{
+  "captured_at": "2026-12-24T10:43:30",
+  "file_count": 46,
+  "files": {
+    "src/aaflht/__init__.py": {
+      "size": 184,
+      "sha256": "3e0017bca569cb7d5af7117b55bf7261b226ecc88eb778b20e814f4fe8a25024"
+    },
+    "src/aaflht/executor.py": {
+      "size": 15898,
+      "sha256": "56c9c8accac2e2d28ae19ab30d212325a3e235b43a3fd1a165249b26a0c26582"
+    },
+    "src/aaflht/llm_client.py": {
+      "size": 10449,
+      "sha256": "8960dd1eaf13c65ae48513c57167dc6ae9b26dfb6643927bfca968ea0b09250b"
+    },
+    "src/aaflht/logger.py": {
+      "size": 4256,
+      "sha256": "eae3eb67d385b60be47ebc1c1b3238cb613cf4ca17866a4230c1ae24d25cbc45"
+    },
+    "src/aaflht/orchestrator.py": {
+      "size": 25414,
+      "sha256": "827f4aad8cbd060d7927b2130c8dee2300d58b1533ea6c8bbf372777168776d0"
+    },
+    "src/aaflht/planner.py": {
+      "size": 16839,
+      "sha256": "4d91c6bd2760f878f108b9368e2372a506ccdc89af3aa59700fde43641d5ae53"
+    },
+    "src/aaflht/policy.py": {
+      "size": 8982,
+      "sha256": "0297289dde78c0aec1cf4088928a581116c8a125bb98a6cb7d276d6b5cc43799"
+    },
+    "src/aaflht/schemas.py": {
+      "size": 19218,
+      "sha256": "0bee2e414cac7c82859373b2140d4c3f6e915a7464b0421b6bcdb85098a699b8"
+    },
+    "src/aaflht/state_store.py": {
+      "size": 28842,
+      "sha256": "14e4de2ac15b7705cb36235878ca497b3a4fbbd7f65d40db8bccd5f7db4483db"
+    },
+    "src/aaflht/tools.py": {
+      "size": 24857,
+      "sha256": "daab867cf166585b6e779139bae74dcec086a40e2a432e01dc49c10e5ed92242"
+    },
+    "src/aaflht/verifier.py": {
+      "size": 52621,
+      "sha256": "8f5e1a29f93bc9884d78591df82151483792d2173fe6c412299dfead50c19042"
+    },
+    "api/__init__.py": {
+      "size": 40,
+      "sha256": "3715c8bb86439709d3fed63b767b6660681a548550ded060c7a690e467d201b3"
+    },
+    "api/main.py": {
+      "size": 1419,
+      "sha256": "23f5244778c92d320cc0415aadf88f443e30f4a6cc633790e0af4e331c74521e"
+    },
+    "api/models.py": {
+      "size": 2774,
+      "sha256": "30c91d20897a4bfc113ed03fa4f66a6d287cac77ea2f107ced9daf90d72e1339"
+    },
+    "api/routes.py": {
+      "size": 9372,
+      "sha256": "f1e9dbcff46616c55527511555dd48791aa218256d211ed39274d1b21dc85a03"
+    },
+    "api/run_manager.py": {
+      "size": 27022,
+      "sha256": "0d3db28fdb88e115f6f99be13d9cd9a0a5753550983ccc59ee87526f1c0267e9"
+    },
+    "api/scenarios.py": {
+      "size": 26176,
+      "sha256": "bf0637dd0f60e55b15311a679fc9c7a0dadaf8b365428b08ee211fff6d9d29bc"
+    },
+    "frontend/src/api.ts": {
+      "size": 2163,
+      "sha256": "1333ef656ac53a2c109c1f8278240f67b4398251f457b59fee0390975e6ea793"
+    },
+    "frontend/src/App.tsx": {
+      "size": 28157,
+      "sha256": "b9ad2ccc0ba0880740f92ee583181d87645c26664dba497307850e4adc8de24a"
+    },
+    "frontend/src/components/AgentWorldCanvas.tsx": {
+      "size": 7184,
+      "sha256": "ee3da04f4ad4b026dc90c5df7fdaef282a16e7c44e073d5d5074ee93e7abe65e"
+    },
+    "frontend/src/components/EngineeringInspector.tsx": {
+      "size": 22180,
+      "sha256": "a69679a70d91f16c5b2ef294a97185b2b1a213ebcad4e9af1dc87298eeb67adf"
+    },
+    "frontend/src/components/NewRunPanel.tsx": {
+      "size": 13222,
+      "sha256": "9b1e9b0254836556898dac7a8f6c254e46030bcafd801d99358420043621a539"
+    },
+    "frontend/src/components/ResearchAnalyticsView.tsx": {
+      "size": 7110,
+      "sha256": "799bd7df96048f391c9052c70916a3357b177c2a16667c8c069d136e52594410"
+    },
+    "frontend/src/game/AgentWorldScene.ts": {
+      "size": 20973,
+      "sha256": "abf3c1d7bb5b5ecd436fc4b4b73a4d0f1aff7ea6dd5fb18bd92b86c278872c05"
+    },
+    "frontend/src/game/pixelArtFactory.ts": {
+      "size": 6269,
+      "sha256": "fb858174b2cdb7970091389a268c23730806aa0d62e318ccbc942aabab27e3de"
+    },
+    "frontend/src/index.css": {
+      "size": 608,
+      "sha256": "6989765f1822454527ff0c6efbdcef7dbc5b491bffe5722fe408cff86329efc7"
+    },
+    "frontend/src/main.tsx": {
+      "size": 1115,
+      "sha256": "fdf50abfbbd8a4d9ecf812cbbd56519e2de28b0579d762e2f02bf17568e46967"
+    },
+    "frontend/src/state/activeRunStorage.test.ts": {
+      "size": 3186,
+      "sha256": "47b1bcda5dd593bcfeb45bc6d3b616ac06e0881de3e21b5e56c55f7cf9b5c523"
+    },
+    "frontend/src/state/activeRunStorage.ts": {
+      "size": 2149,
+      "sha256": "dd3db9e67b667784d0235384f490eda9a60810c2327ca084046ccbc4880a4917"
+    },
+    "frontend/src/state/eventReducer.test.ts": {
+      "size": 3602,
+      "sha256": "7936df6cb7d67e0fd455a0f02019158a818f57ce95eb825ba42c4befccebf5cc"
+    },
+    "frontend/src/state/eventReducer.ts": {
+      "size": 16862,
+      "sha256": "547e4b93db7bb22a6ca5b0e4badfa621cc6ec2c6a3ff8a5d75060efe5877962f"
+    },
+    "frontend/src/types.ts": {
+      "size": 4937,
+      "sha256": "3cd367932cde4fcce362e9318e9227f8b5cd8e7bf05405d31ff0b17d032b7dbd"
+    },
+    "tests/__init__.py": {
+      "size": 30,
+      "sha256": "cfaccdedffa26ac3a069df969a74734436b713e29262ab5114ed26f01aa9c404"
+    },
+    "tests/test_api.py": {
+      "size": 12614,
+      "sha256": "45ffa8336c5a9661bfd5e2ef72ba8b60345a221ab0108bf455ae6d6672efc86d"
+    },
+    "tests/test_audit_regressions.py": {
+      "size": 19822,
+      "sha256": "9a24f65659d895b30212b85fe43eb65ccc59b48abca98adb4f8008b653f2aa6b"
+    },
+    "tests/test_deep_audit.py": {
+      "size": 5741,
+      "sha256": "42ef36f9dd4e0925bc4e0b2de65eaf5c51ad387b5e7c65481d67716785f9eeb3"
+    },
+    "tests/test_execution_and_verification.py": {
+      "size": 18181,
+      "sha256": "79b5069c30ea1b0d83eecb4fb264cccf8c9a50826dbb4fd8ed04dfec07fa5739"
+    },
+    "tests/test_final_audit.py": {
+      "size": 4304,
+      "sha256": "7133a63eadf130e66c8ee2d5887494de530c7ac9d8792a39d78f1c44e60bcf42"
+    },
+    "tests/test_goal_contract.py": {
+      "size": 9291,
+      "sha256": "9ae1d34007904aeffa1f9d6a786dbe50ca9ca7c1a81423766f0b23035329eb16"
+    },
+    "tests/test_orchestrator.py": {
+      "size": 20404,
+      "sha256": "e28935e6425864ec319c1ba9c1a5c8bde3bb176ed4f9196b5fe710d159e951f7"
+    },
+    "tests/test_phase2_remediation_and_enhancements.py": {
+      "size": 27044,
+      "sha256": "8d9956dfb967f8e582b11920c51eb5a82fe79792c1d22e3b67c09e837002dc70"
+    },
+    "tests/test_planner.py": {
+      "size": 14252,
+      "sha256": "4ebf7a5163f8b3c808e3a9e189176da86de615a0c28ac1093623e2181cd49884"
+    },
+    "tests/test_state_store.py": {
+      "size": 14337,
+      "sha256": "ba15e5008169268b1e4a1de37249b371c5cc73794eb097400fe41cadbb7fbc9d"
+    },
+    "pyproject.toml": {
+      "size": 833,
+      "sha256": "57fd0b60221a2753ee0f3b9730de285a0c88a5268a7e4c1fb1de201b394b18a4"
+    },
+    "start_aaflht.ps1": {
+      "size": 4221,
+      "sha256": "9717ea70ea1ba7d4644e4264ec826d54f9bc67cd4684661e039f0813f30e1986"
+    },
+    "demo_run.py": {
+      "size": 17039,
+      "sha256": "de3421159c2ee55aa3ea192297baa6c7b7922f018d9d869986d908b4e0bdd60b"
+    }
+  }
+}

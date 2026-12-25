@@ -1,0 +1,169 @@
+{
+  "task_id": "demo1_offline_sales",
+  "user_goal": "Read the provided sales.csv file in the workspace, calculate total and monthly revenue using aggregate_csv_by_month, and write the JSON report to monthly_revenue.json containing the keys 'total_revenue' and 'monthly_breakdown'.",
+  "overall_status": "completed",
+  "plan_version": 1,
+  "replan_count": 0,
+  "total_rounds": 1,
+  "total_tool_calls": 1,
+  "requirements": {
+    "subtask_1": {
+      "subtask_id": "subtask_1",
+      "title": "Write monthly revenue report",
+      "description": "Compute monthly and total revenue from sales.csv into monthly_revenue.json.",
+      "status": "completed",
+      "acceptance_criteria": [
+        {
+          "check_type": "file_exists",
+          "target_path": "monthly_revenue.json",
+          "expected_value": null,
+          "description": "monthly_revenue.json must exist"
+        },
+        {
+          "check_type": "json_valid",
+          "target_path": "monthly_revenue.json",
+          "expected_value": null,
+          "description": "monthly_revenue.json must be valid JSON"
+        },
+        {
+          "check_type": "json_has_keys",
+          "target_path": "monthly_revenue.json",
+          "expected_value": [
+            "total_revenue",
+            "monthly_breakdown"
+          ],
+          "description": "Report must contain accurate total_revenue and monthly_breakdown"
+        }
+      ],
+      "attempts": 1,
+      "last_execution_report": {
+        "budget_exceeded_reason": null,
+        "subtask_id": "subtask_1",
+        "claimed_success": true,
+        "tool_calls": [
+          {
+            "tool_name": "aggregate_csv_by_month",
+            "arguments": {
+              "csv_path": "sales.csv",
+              "date_column": "date",
+              "amount_column": "revenue",
+              "output_json_path": "monthly_revenue.json"
+            },
+            "output": "{\"source_csv\": \"sales.csv\", \"row_count\": 5, \"total_revenue\": 18250.75, \"monthly_breakdown\": {\"2026-01\": 5000.5, \"2026-02\": 7499.5, \"2026-03\": 5750.75}, \"output_json_path\": \"monthly_revenue.json\"}",
+            "succeeded": true,
+            "executed_at": "2026-11-12T19:56:11.991904Z"
+          }
+        ],
+        "output_summary": "Re-computed exact revenue totals from sales.csv into monthly_revenue.json.",
+        "blocker_reason": null,
+        "discovered_facts": {
+          "csv_headers": {
+            "sales.csv": [
+              "date",
+              "region",
+              "revenue"
+            ]
+          },
+          "total_revenue": 18250.75,
+          "monthly_breakdown": {
+            "2026-01": 5000.5,
+            "2026-02": 7499.5,
+            "2026-03": 5750.75
+          },
+          "row_count": 5
+        },
+        "produced_artifacts": [
+          "monthly_revenue.json"
+        ],
+        "completed_at": "2026-11-12T19:56:11.992904Z"
+      },
+      "verification_evidence": {
+        "subtask_id": "subtask_1",
+        "verified_at": "2026-11-12T19:56:11.997904Z",
+        "passed": true,
+        "check_results": [
+          {
+            "check_type": "file_exists",
+            "target_path": "monthly_revenue.json",
+            "passed": true,
+            "observed_value": {
+              "exists": true,
+              "size_bytes": 186
+            },
+            "details": "File 'monthly_revenue.json' exists in workspace (186 bytes)."
+          },
+          {
+            "check_type": "json_valid",
+            "target_path": "monthly_revenue.json",
+            "passed": true,
+            "observed_value": {
+              "json_type": "dict"
+            },
+            "details": "File 'monthly_revenue.json' is valid JSON (dict)."
+          },
+          {
+            "check_type": "json_has_keys",
+            "target_path": "monthly_revenue.json",
+            "passed": true,
+            "observed_value": {
+              "present_keys": [
+                "source_csv",
+                "row_count",
+                "total_revenue",
+                "monthly_breakdown"
+              ],
+              "verified_against_csv": "sales.csv",
+              "total_revenue": 18250.75,
+              "monthly_breakdown": {
+                "2026-01": 5000.5,
+                "2026-02": 7499.5,
+                "2026-03": 5750.75
+              }
+            },
+            "details": "All required keys ['total_revenue', 'monthly_breakdown'] present in 'monthly_revenue.json' and numerical values deterministically verified against 'sales.csv'."
+          }
+        ],
+        "summary": "Subtask 'subtask_1' PASSED independent verification (3/3 deterministic checks succeeded)."
+      },
+      "blocker_reason": null,
+      "updated_at": "2026-11-12T19:56:12.002905Z"
+    }
+  },
+  "artifacts": {
+    "monthly_revenue.json": {
+      "path": "monthly_revenue.json",
+      "description": "Artifact reported by subtask 'subtask_1'",
+      "produced_by_subtask": "subtask_1",
+      "verified": true,
+      "sha256_hash": "dcddb1431cbbf91ba7c042790f1e9743223178a52c9202994b4e4d8cdd6a1e97",
+      "updated_at": "2026-11-12T19:56:12.002905Z"
+    }
+  },
+  "verified_facts": {
+    "csv_headers": {
+      "sales.csv": [
+        "date",
+        "region",
+        "revenue"
+      ]
+    }
+  },
+  "facts": {
+    "csv_headers": {
+      "sales.csv": [
+        "date",
+        "region",
+        "revenue"
+      ]
+    },
+    "total_revenue": 18250.75,
+    "monthly_breakdown": {
+      "2026-01": 5000.5,
+      "2026-02": 7499.5,
+      "2026-03": 5750.75
+    },
+    "row_count": 5
+  },
+  "created_at": "2026-11-12T19:56:11.972905Z",
+  "updated_at": "2026-11-12T19:56:12.002905Z"
+}

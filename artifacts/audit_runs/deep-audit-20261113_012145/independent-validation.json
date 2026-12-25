@@ -1,0 +1,71 @@
+{
+  "demos": [
+    {
+      "path": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\workspace\\demo_runs\\run_20261113_012512_580283\\demo1_live_success\\task_state.json",
+      "total": "18250.75",
+      "months": {
+        "2026-01": "5000.50",
+        "2026-02": "7499.50",
+        "2026-03": "5750.75"
+      },
+      "hash_matches": true,
+      "logs_match": true
+    },
+    {
+      "path": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\workspace\\demo_runs\\run_20261113_012512_580283\\demo2_controlled_recovery\\task_state.json",
+      "total": "18250.75",
+      "months": {
+        "2026-01": "5000.50",
+        "2026-02": "7499.50",
+        "2026-03": "5750.75"
+      },
+      "hash_matches": true,
+      "logs_match": true
+    },
+    {
+      "path": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\workspace\\demo_runs\\run_20261113_012522_760960\\demo1_offline_success\\task_state.json",
+      "total": "18250.75",
+      "months": {
+        "2026-01": "5000.50",
+        "2026-02": "7499.50",
+        "2026-03": "5750.75"
+      },
+      "hash_matches": true,
+      "logs_match": true
+    },
+    {
+      "path": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\workspace\\demo_runs\\run_20261113_012522_760960\\demo2_controlled_recovery\\task_state.json",
+      "total": "18250.75",
+      "months": {
+        "2026-01": "5000.50",
+        "2026-02": "7499.50",
+        "2026-03": "5750.75"
+      },
+      "hash_matches": true,
+      "logs_match": true
+    }
+  ],
+  "offline_http_prohibited": "passed",
+  "cross_process_initialization_trials": [
+    [
+      "winner",
+      "StateStoreError"
+    ],
+    [
+      "StateStoreError",
+      "winner"
+    ],
+    [
+      "StateStoreError",
+      "winner"
+    ],
+    [
+      "winner",
+      "StateStoreError"
+    ],
+    [
+      "winner",
+      "StateStoreError"
+    ]
+  ]
+}

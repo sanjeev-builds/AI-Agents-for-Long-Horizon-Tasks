@@ -1,0 +1,10 @@
+{
+  "source_json": "records.json",
+  "record_count": 18,
+  "total_value": 4807.05,
+  "summary_by_category": {
+    "alpha": 2007.0,
+    "beta": 1130.23,
+    "gamma": 1669.82
+  }
+}

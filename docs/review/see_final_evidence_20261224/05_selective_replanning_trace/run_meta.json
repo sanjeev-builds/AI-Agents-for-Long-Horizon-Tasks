@@ -1,0 +1,21 @@
+{
+  "run_id": "run_20261224_102221_9575d472",
+  "task_id": "run_20261224_102221_9575d472",
+  "domain": "revenue_v1",
+  "execution_mode": "controlled_failure",
+  "scenario_id": "selective_replanning",
+  "user_goal": "Subtask 1 verifies & locks; Subtask 2 fails twice -> triggers REPLAN (plan v2) while preserving Subtask 1 (attempts=1).",
+  "run_status": "completed",
+  "overall_status": "completed",
+  "model_name": "scripted:selective_replanning",
+  "plan_version": 2,
+  "total_rounds": 4,
+  "total_tool_calls": 4,
+  "replan_count": 1,
+  "verified_requirements": 2,
+  "total_requirements": 2,
+  "created_at": "2026-12-24T04:52:21.130789Z",
+  "completed_at": "2026-12-24T04:52:21.451605Z",
+  "elapsed_seconds": 0.328,
+  "error": null
+}

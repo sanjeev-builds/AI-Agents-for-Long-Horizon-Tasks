@@ -1,0 +1,32 @@
+[
+  {
+    "id": "rec-01",
+    "category": "compute",
+    "amount": 1240.5,
+    "region": "us-east"
+  },
+  {
+    "id": "rec-02",
+    "category": "storage",
+    "amount": 385.25,
+    "region": "us-east"
+  },
+  {
+    "id": "rec-03",
+    "category": "compute",
+    "amount": 759.5,
+    "region": "eu-west"
+  },
+  {
+    "id": "rec-04",
+    "category": "network",
+    "amount": 214.75,
+    "region": "ap-south"
+  },
+  {
+    "id": "rec-05",
+    "category": "storage",
+    "amount": 614.75,
+    "region": "eu-west"
+  }
+]

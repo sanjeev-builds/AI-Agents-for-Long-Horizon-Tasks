@@ -1,0 +1,21 @@
+{
+  "baseline_files": 2294,
+  "protected_source_test_config_docs_files": 46,
+  "changed": [],
+  "missing": [],
+  "required_files_present": [
+    "README.md",
+    "PRESENTATION_GUIDE.md",
+    "RELEASE_READINESS.md",
+    "GOAL_CONTRACT_REMEDIATION.md",
+    "DEEP_AUDIT_FINAL.md",
+    "PHASE_II_ROADMAP.md",
+    "demo_run.py",
+    "pyproject.toml"
+  ],
+  "unreadable_baseline_directories": [
+    "[WinError 5] Access is denied: 'C:\\\\Users\\\\Sanjeev\\\\Desktop\\\\STACK\\\\AAFLHT\\\\.audit-run-20261112'",
+    "[WinError 5] Access is denied: 'C:\\\\Users\\\\Sanjeev\\\\Desktop\\\\STACK\\\\AAFLHT\\\\.pytest_cache'",
+    "[WinError 5] Access is denied: 'C:\\\\Users\\\\Sanjeev\\\\Desktop\\\\STACK\\\\AAFLHT\\\\workspace\\\\pytest-resume-20261113'"
+  ]
+}

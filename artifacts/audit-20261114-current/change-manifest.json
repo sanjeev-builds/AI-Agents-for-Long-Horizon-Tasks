@@ -1,0 +1,37 @@
+[
+  {
+    "path": "src/aaflht/llm_client.py",
+    "before": "053fd11e67a91987917ab871a7fb0748dceaf5734a2bae85644e1eb721e68e89",
+    "after": "f21f7c5df6aeeb1fa5c42a946020304c11109b6b7620cab1a0a59d73d81fab4a"
+  },
+  {
+    "path": "scripts/README.md",
+    "before": "c318f115e154cf65a8e54a394324a8c85daad8b4375d272955e2a0c7dd6f00b6",
+    "after": "d19cd41c855156f563599a6318f3d2e0042c151db82654179a0e7deb4a867396"
+  },
+  {
+    "path": "scripts/validate_demos.py",
+    "before": "9f220040328fcacb6d569e5663ae11bfd864fd0a48139174aeca3b19c2bbeb0e",
+    "after": "642435fba0aca95b88f8fc4ce1f81161bb2c193a796b0cf7c8c90b9182d8e7c0"
+  },
+  {
+    "path": "scripts/validate_outputs.py",
+    "before": "51583e14910186cbdeedcf0dfb6dca46bd7bf9f2c50b432731ac7a22b0c137a3",
+    "after": "08b8ca3903c2973b6d17c04d4225620b72dca08b709837c3129abf999c6ae51a"
+  },
+  {
+    "path": "README.md",
+    "before": "e2947fcd6f5260760f336536492d57d7a2278c67504518762d783176dac063e5",
+    "after": "059f3685783972e63273ff79bdfe624c1ce87bcd9eba1c9802bd8db979b23cb3"
+  },
+  {
+    "path": "pyproject.toml",
+    "before": "9ee5a261f8dc857e6c298f426d0dab22822bea9df5eff7ece6507fd6c4982e55",
+    "after": "4da6c512c0ede75f0d1059a219e30a56cc3798673ae413bedacec10781909b1c"
+  },
+  {
+    "path": "tests/test_final_audit.py",
+    "before": null,
+    "after": "7133a63eadf130e66c8ee2d5887494de530c7ac9d8792a39d78f1c44e60bcf42"
+  }
+]

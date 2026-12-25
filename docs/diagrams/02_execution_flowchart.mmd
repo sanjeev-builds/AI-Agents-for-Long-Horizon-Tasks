@@ -1,33 +1,24 @@
-%% AAFLHT / Execution and recovery
-%% Validated against local implementation; see README.md for scope and evidence.
-flowchart TB
-    subgraph SETUP["1 / Bind and plan"]
-        A["run_task<br/>task_id + user_goal"] --> B["Bind revenue_v1 contract<br/>initialize_task"]
-        B --> C{"Acceptance and<br/>pinned source?"}
-        C -->|yes| D["create_plan + validate_plan<br/>apply_plan"]
-    end
-    subgraph LOOP["2 / Execute and verify"]
-        E{"Budget within limits?"} -->|yes| F["Select next PENDING<br/>execute_subtask"]
-        F --> G["Record execution report<br/>UNTRUSTED or BLOCKED"]
-        G --> H["If not BLOCKED:<br/>verify_subtask + record evidence"]
-        H --> I{"All requirements<br/>COMPLETED?"}
-    end
-    subgraph RECOVERY["3 / Recover or finish"]
-        J["evaluate_post_subtask<br/>PROCEED / RETRY / REPLAN / ABORT"]
-        K["_finalize_goal<br/>Verify original contract<br/>Record goal; recheck file hashes"]
-        L(["COMPLETED<br/>Only on passing final gate"])
-        M(["BLOCKED<br/>Failure reason recorded"])
-        N(["BUDGET_EXCEEDED"])
-    end
-    D --> E
-    C -->|no: mark_failed| M
-    E -->|no| N
-    G -->|tool/runtime limit| N
-    I -->|yes| K
-    I -->|no| J
-    J -->|PROCEED| E
-    J -->|RETRY: queue_for_retry| E
-    J -->|REPLAN: replan + apply_plan| E
-    J -->|ABORT| M
-    K -->|pass| L
-    K -->|fail| M
+flowchart TD
+    START(["Start: Caller supplies user_goal + RevenueTaskSpec | StructuredJsonTaskSpec"]) --> BIND["Orchestrator binds frozen contract via IndependentVerifier.bind_contract()"]
+    BIND --> PIN{"Source file exists & SHA-256 pinned?"}
+    PIN -- No --> BLK0(["BLOCKED: UNSATISFIED_GOAL_CONTRACT"])
+    PIN -- Yes --> LOCK["Lock pinned source read-only (B11) & initialize TaskStateStore (os.link)"]
+    LOCK --> PLAN["Planner.create_plan() -> validate_plan() (Paths + Criteria + DAG Cycle Check)"]
+    PLAN --> BUDGET{"BudgetController.check_before_round() & check_runtime() OK?"}
+    BUDGET -- Exceeded --> BEX(["BUDGET_EXCEEDED"])
+    BUDGET -- OK --> PICK{"Select next dependency-ready PENDING/UNTRUSTED subtask"}
+    PICK -- "None left" --> GOAL["Orchestrator._finalize_goal(): IndependentVerifier.verify_goal_contract()"]
+    GOAL --> GPASS{"Contract, SHA-256 & Exact Decimal Match?"}
+    GPASS -- Yes --> DONE(["COMPLETED (task_completed emitted)"])
+    GPASS -- No --> BLKG(["BLOCKED: Goal Contract Failed (U01/U02 Prevented)"])
+
+    PICK -- Subtask Selected --> EXEC["Executor.execute_subtask() in Fresh Context (<=5 steps, 8 Allowlisted Tools)"]
+    EXEC --> UNTRUST["TaskStateStore.record_execution_report() -> ALWAYS UNTRUSTED + attempt_history"]
+    UNTRUST --> VER["IndependentVerifier.verify_subtask() (Read-Only 7 Checks + Exact Decimal Oracle)"]
+    VER --> VPASS{"Verification Passed?"}
+    VPASS -- Yes --> MARKC["Record COMPLETED + Artifact SHA-256 + verification_history"] --> BUDGET
+    VPASS -- No --> POL["ReplanningPolicy.evaluate_post_subtask()"]
+    POL --> ACT{"Deterministic Action"}
+    ACT -- "RETRY_SUBTASK (attempts <= max_retries)" --> QRET["Queue same subtask with verifier feedback (same plan_version)"] --> BUDGET
+    ACT -- "REPLAN (replan_count < max_replans)" --> REPLAN["Planner.replan() -> apply_plan(is_replan=True): Preserve COMPLETED by subtask_id & stable requirement_id"] --> BUDGET
+    ACT -- "ABORT_BLOCKED (limits exhausted)" --> BLKA(["BLOCKED: Recovery Limits Exhausted"])

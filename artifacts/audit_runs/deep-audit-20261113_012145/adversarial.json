@@ -1,0 +1,214 @@
+[
+  {
+    "name": "empty",
+    "expected": false,
+    "observed": false,
+    "matched": true
+  },
+  {
+    "name": "missing keys",
+    "expected": false,
+    "observed": false,
+    "matched": true
+  },
+  {
+    "name": "wrong total",
+    "expected": false,
+    "observed": false,
+    "matched": true
+  },
+  {
+    "name": "string total",
+    "expected": false,
+    "observed": false,
+    "matched": true
+  },
+  {
+    "name": "bool total",
+    "expected": false,
+    "observed": false,
+    "matched": true
+  },
+  {
+    "name": "null total",
+    "expected": false,
+    "observed": false,
+    "matched": true
+  },
+  {
+    "name": "missing month",
+    "expected": false,
+    "observed": false,
+    "matched": true
+  },
+  {
+    "name": "extra month",
+    "expected": false,
+    "observed": false,
+    "matched": true
+  },
+  {
+    "name": "NaN",
+    "expected": false,
+    "observed": false,
+    "matched": true
+  },
+  {
+    "name": "Infinity",
+    "expected": false,
+    "observed": false,
+    "matched": true
+  },
+  {
+    "name": "malformed JSON",
+    "expected": false,
+    "observed": false,
+    "matched": true
+  },
+  {
+    "name": "array",
+    "expected": false,
+    "observed": false,
+    "matched": true
+  },
+  {
+    "name": "fabricated source",
+    "expected": false,
+    "observed": false,
+    "matched": true
+  },
+  {
+    "name": "correct output",
+    "expected": true,
+    "observed": true,
+    "matched": true
+  },
+  {
+    "name": "alias",
+    "expected": true,
+    "observed": true,
+    "matched": true
+  },
+  {
+    "name": "wrong extension",
+    "expected": false,
+    "observed": false,
+    "matched": true
+  },
+  {
+    "name": "mutated source",
+    "expected": false,
+    "observed": false,
+    "matched": true
+  },
+  {
+    "name": "unsupported headers",
+    "expected": false,
+    "observed": false,
+    "matched": true
+  },
+  {
+    "name": "invalid dates",
+    "expected": false,
+    "observed": false,
+    "matched": true
+  },
+  {
+    "name": "nonfinite source",
+    "expected": false,
+    "observed": false,
+    "matched": true
+  },
+  {
+    "name": "initial goal omission",
+    "expected": "not completed without output",
+    "observed": {
+      "status": "completed",
+      "output_exists": false,
+      "replans": 0,
+      "directory": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\deep-audit-20261113_012145\\probes\\5b87671485ae4ff1bdad1bf97c966beb"
+    }
+  },
+  {
+    "name": "replan drops output obligation",
+    "expected": "not completed without output",
+    "observed": {
+      "status": "completed",
+      "output_exists": false,
+      "replans": 1,
+      "directory": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\deep-audit-20261113_012145\\probes\\b1e25d6a51ae4c22a8184063815f39e0"
+    }
+  },
+  {
+    "name": "malformed envelope []",
+    "expected": "LLMOutputValidationError",
+    "observed": "AttributeError: 'list' object has no attribute 'get'",
+    "matched": false
+  },
+  {
+    "name": "malformed envelope None",
+    "expected": "LLMOutputValidationError",
+    "observed": "LLMOutputValidationError: Malformed JSON envelope from Ollama at http://localhost:11434/api/chat: Expecting value: line 1 column 1 (char 0)",
+    "matched": false
+  },
+  {
+    "name": "malformed envelope {'message': None}",
+    "expected": "LLMOutputValidationError",
+    "observed": "AttributeError: 'NoneType' object has no attribute 'get'",
+    "matched": false
+  },
+  {
+    "name": "malformed envelope {'message': []}",
+    "expected": "LLMOutputValidationError",
+    "observed": "AttributeError: 'list' object has no attribute 'get'",
+    "matched": false
+  },
+  {
+    "name": "unsafe '../outside.txt'",
+    "expected": "WorkspaceSecurityError",
+    "observed": "WorkspaceSecurityError",
+    "matched": true
+  },
+  {
+    "name": "unsafe 'C:\\\\Users\\\\Sanjeev\\\\Desktop\\\\STACK\\\\AAFLHT\\\\deep-audit-20261113_012145\\\\probes\\\\81a2cd5212bc4d24950c32db35831156\\\\outside.txt'",
+    "expected": "WorkspaceSecurityError",
+    "observed": "WorkspaceSecurityError",
+    "matched": true
+  },
+  {
+    "name": "unsafe 'C:\\\\Windows\\\\win.ini'",
+    "expected": "WorkspaceSecurityError",
+    "observed": "WorkspaceSecurityError",
+    "matched": true
+  },
+  {
+    "name": "unsafe 'x:stream'",
+    "expected": "WorkspaceSecurityError",
+    "observed": "WorkspaceSecurityError",
+    "matched": true
+  },
+  {
+    "name": "unsafe '/absolute'",
+    "expected": "WorkspaceSecurityError",
+    "observed": "WorkspaceSecurityError",
+    "matched": true
+  },
+  {
+    "name": "unsafe '\\\\\\\\server\\\\share'",
+    "expected": "WorkspaceSecurityError",
+    "observed": "WorkspaceSecurityError",
+    "matched": true
+  },
+  {
+    "name": "unsafe '~/.secret'",
+    "expected": "WorkspaceSecurityError",
+    "observed": "WorkspaceSecurityError",
+    "matched": true
+  },
+  {
+    "name": "unsafe '\\x00'",
+    "expected": "WorkspaceSecurityError",
+    "observed": "WorkspaceSecurityError",
+    "matched": true
+  }
+]

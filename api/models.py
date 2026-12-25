@@ -85,7 +85,18 @@ class RunSummary(BaseModel):
     execution_mode: ExecutionMode
     scenario_id: str | None = None
     user_goal: str
-    run_status: Literal["queued", "running", "completed", "blocked", "budget_exceeded", "failed"]
+    run_status: Literal[
+        "queued",
+        "running",
+        "paused",
+        "clarification_required",
+        "approval_required",
+        "completed",
+        "blocked",
+        "budget_exceeded",
+        "cancelled",
+        "failed",
+    ]
     overall_status: str | None = None
     model_name: str | None = None
     plan_version: int = 0
@@ -108,3 +119,24 @@ class RunDetailResponse(BaseModel):
     artifacts: list[ArtifactItem] = Field(default_factory=list)
     event_count: int = 0
     is_historical_replay: bool = False
+
+
+class HumanDecisionPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    intervention_id: str = Field(..., min_length=1)
+    decision: Literal["approve", "reject", "clarify", "cancel"]
+    response_text: str = Field(default="")
+    actor: str = Field(default="user", min_length=1)
+
+
+class ResumeRequestPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    confirm_unknown_action: Literal["retry", "abort"] | None = None
+
+
+class CancelRequestPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    reason: str = Field(default="Cancelled via API")

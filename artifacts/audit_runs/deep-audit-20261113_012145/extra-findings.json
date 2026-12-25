@@ -1,0 +1,53 @@
+[
+  {
+    "name": "symlink escape",
+    "observed": "WorkspaceSecurityError"
+  },
+  {
+    "name": "producer invalid date",
+    "observed": {
+      "source_csv": "sales.csv",
+      "row_count": 1,
+      "total_revenue": 10.0,
+      "monthly_breakdown": {
+        "2026-99": 10.0
+      }
+    }
+  },
+  {
+    "name": "producer NaN amount",
+    "observed": {
+      "source_csv": "sales.csv",
+      "row_count": 1,
+      "total_revenue": NaN,
+      "monthly_breakdown": {
+        "2026-01": NaN
+      }
+    }
+  },
+  {
+    "name": "producer duplicate headers",
+    "observed": {
+      "source_csv": "sales.csv",
+      "row_count": 1,
+      "total_revenue": 99.0,
+      "monthly_breakdown": {
+        "2026-01": 99.0
+      }
+    }
+  },
+  {
+    "name": "unreported checked artifact mutation",
+    "observed": {
+      "status": "completed",
+      "artifacts": {}
+    }
+  },
+  {
+    "name": "corrupted state",
+    "observed": {
+      "exception": "ValidationError",
+      "detail": "1 validation error for TaskState\n  Invalid JSON: key must be a string at line 1 column 2 [type=json_invalid, input_value='{broken', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.13/v/json_invalid"
+    }
+  }
+]

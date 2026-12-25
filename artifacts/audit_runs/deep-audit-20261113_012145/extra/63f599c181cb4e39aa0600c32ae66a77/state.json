@@ -1,0 +1,61 @@
+{
+  "task_id": "t",
+  "user_goal": "write status",
+  "overall_status": "completed",
+  "plan_version": 1,
+  "replan_count": 0,
+  "total_rounds": 1,
+  "total_tool_calls": 0,
+  "requirements": {
+    "s": {
+      "subtask_id": "s",
+      "title": "Write status",
+      "description": "Write status",
+      "status": "completed",
+      "acceptance_criteria": [
+        {
+          "check_type": "json_valid",
+          "target_path": "report.json",
+          "expected_value": null,
+          "description": ""
+        }
+      ],
+      "attempts": 1,
+      "last_execution_report": {
+        "budget_exceeded_reason": null,
+        "subtask_id": "s",
+        "claimed_success": true,
+        "tool_calls": [],
+        "output_summary": "done",
+        "blocker_reason": null,
+        "discovered_facts": {},
+        "produced_artifacts": [],
+        "completed_at": "2026-11-12T19:56:38.566997Z"
+      },
+      "verification_evidence": {
+        "subtask_id": "s",
+        "verified_at": "2026-11-12T19:56:38.572995Z",
+        "passed": true,
+        "check_results": [
+          {
+            "check_type": "json_valid",
+            "target_path": "report.json",
+            "passed": true,
+            "observed_value": {
+              "json_type": "dict"
+            },
+            "details": "File 'report.json' is valid JSON (dict)."
+          }
+        ],
+        "summary": "Subtask 's' PASSED independent verification (1/1 deterministic checks succeeded)."
+      },
+      "blocker_reason": null,
+      "updated_at": "2026-11-12T19:56:38.576208Z"
+    }
+  },
+  "artifacts": {},
+  "verified_facts": {},
+  "facts": {},
+  "created_at": "2026-11-12T19:56:38.554996Z",
+  "updated_at": "2026-11-12T19:56:38.577208Z"
+}

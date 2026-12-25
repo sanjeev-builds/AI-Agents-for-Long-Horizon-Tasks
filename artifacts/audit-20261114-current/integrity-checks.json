@@ -1,0 +1,14 @@
+{
+  "syntax_files": 24,
+  "imports": "all core modules passed",
+  "missing_current_doc_links": [],
+  "canonical_rows": 5,
+  "canonical_months": {
+    "2026-01": "5000.50",
+    "2026-02": "7499.50",
+    "2026-03": "5750.75"
+  },
+  "canonical_total": "18250.75",
+  "checkpoint_sha256": "deb3a653899e6ee66590bf3ea72d1afbce575c1c77ef31dbc3c42f18c5d8ee0d",
+  "changes": 7
+}

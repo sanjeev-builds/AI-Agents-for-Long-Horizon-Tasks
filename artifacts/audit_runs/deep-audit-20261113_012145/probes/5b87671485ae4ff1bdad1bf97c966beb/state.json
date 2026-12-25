@@ -1,0 +1,83 @@
+{
+  "task_id": "t",
+  "user_goal": "Calculate monthly revenue from sales.csv and write monthly_revenue.json",
+  "overall_status": "completed",
+  "plan_version": 1,
+  "replan_count": 0,
+  "total_rounds": 1,
+  "total_tool_calls": 0,
+  "requirements": {
+    "s": {
+      "subtask_id": "s",
+      "title": "Inspect input",
+      "description": "Inspect input",
+      "status": "completed",
+      "acceptance_criteria": [
+        {
+          "check_type": "file_contains",
+          "target_path": "sales.csv",
+          "expected_value": "date,revenue",
+          "description": ""
+        }
+      ],
+      "attempts": 1,
+      "last_execution_report": {
+        "budget_exceeded_reason": null,
+        "subtask_id": "s",
+        "claimed_success": true,
+        "tool_calls": [],
+        "output_summary": "Everything is done",
+        "blocker_reason": null,
+        "discovered_facts": {
+          "csv_headers": {
+            "sales.csv": [
+              "date",
+              "revenue"
+            ]
+          }
+        },
+        "produced_artifacts": [],
+        "completed_at": "2026-11-12T19:54:54.642120Z"
+      },
+      "verification_evidence": {
+        "subtask_id": "s",
+        "verified_at": "2026-11-12T19:54:54.645122Z",
+        "passed": true,
+        "check_results": [
+          {
+            "check_type": "file_contains",
+            "target_path": "sales.csv",
+            "passed": true,
+            "observed_value": {
+              "contains_expected": true,
+              "file_length": 41
+            },
+            "details": "File 'sales.csv' contains expected substring 'date,revenue'."
+          }
+        ],
+        "summary": "Subtask 's' PASSED independent verification (1/1 deterministic checks succeeded)."
+      },
+      "blocker_reason": null,
+      "updated_at": "2026-11-12T19:54:54.650121Z"
+    }
+  },
+  "artifacts": {},
+  "verified_facts": {
+    "csv_headers": {
+      "sales.csv": [
+        "date",
+        "revenue"
+      ]
+    }
+  },
+  "facts": {
+    "csv_headers": {
+      "sales.csv": [
+        "date",
+        "revenue"
+      ]
+    }
+  },
+  "created_at": "2026-11-12T19:54:54.624121Z",
+  "updated_at": "2026-11-12T19:54:54.650121Z"
+}

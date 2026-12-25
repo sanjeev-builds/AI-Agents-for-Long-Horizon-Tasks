@@ -1,0 +1,6 @@
+# Preserve exact bytes of recorded trials and evidence on Windows checkouts.
+/artifacts/** -text
+# Keep the original checkout behavior for evidence already tracked in Phase I.
+/artifacts/audit-see-20261204/** !text
+/benchmarks/phase2/results/** -text
+/benchmarks/phase3/** -text

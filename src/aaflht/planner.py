@@ -33,7 +33,12 @@ from pathlib import PurePath
 
 from aaflht.llm_client import LLMClientProtocol
 from aaflht.schemas import (
+    MilestonePlan,
+    MilestoneRecord,
+    MilestoneRefinement,
+    MilestoneSpec,
     RequirementStatus,
+    SubtaskSpec,
     TaskPlan,
     TaskState,
     VerificationCheckType,
@@ -74,8 +79,14 @@ CRITICAL ARCHITECTURAL RULES:
    - "json_field_equals": `expected_value` MUST be an object with "field" and "value" (e.g. {"field": "status", "value": "ok"}).
    - "command_output_contains": `expected_value` MUST be a non-empty string.
    - "file_unchanged": `expected_value` MUST be a non-empty SHA-256 hex string.
-6. All `target_path` values MUST be safe relative workspace filenames (e.g. "sales.csv", "monthly_revenue.json"). NEVER use "../", leading slashes, or drive letters like "C:\\".
-7. Output ONLY valid JSON matching the requested schema.
+6. All `target_path` values MUST be safe relative workspace filenames (e.g. "sales.csv", "monthly_revenue.json", "records.json", "category_summary.json"). NEVER use "../", leading slashes, or drive letters like "C:\\".
+7. DOMAIN-SPECIFIC OUTPUT SCHEMAS (align acceptance_criteria keys strictly with `task_acceptance_contract.kind` in VERIFIED INPUT METADATA):
+   - For `revenue_v1` (CSV -> JSON via `aggregate_csv_by_month`): output JSON contains `["source_csv", "row_count", "total_revenue", "monthly_breakdown"]`.
+   - For `structured_json_v1` (JSON -> JSON via `transform_json_records`): output JSON contains `["source_json", "record_count", "total_value", "summary_by_category"]` (NEVER ask for `"total_revenue"` or `"categories"`!).
+   - For `structured_doc_v1` (multi-doc extraction): output JSON contains `["extracted_fields", "citations"]`.
+   - For `controlled_code_v1` (controlled code repair): output JSON contains `["target_module", "status"]`.
+8. Input-inspection subtasks MUST be read-only (inspect/read the source file ONLY; never instruct modifying or overwriting source inputs).
+9. Output ONLY valid JSON matching the requested schema.
 
 EXAMPLE OUTPUT FORMAT:
 {
@@ -210,32 +221,223 @@ def validate_verification_rule(rule: VerificationRule, subtask_id: str) -> None:
             )
 
 
-def validate_plan(plan: TaskPlan, *, require_content_check: bool = True) -> TaskPlan:
+def _validate_dag(nodes: set[str], edges: dict[str, list[str]], label: str) -> None:
+    """Validate dependency references and check acyclicity via DFS."""
+    for node, deps in edges.items():
+        for dep in deps:
+            if dep == node:
+                raise PlanValidationError(f"{label} '{node}' cannot depend on itself.")
+            if dep not in nodes:
+                raise PlanValidationError(
+                    f"{label} '{node}' declares unknown dependency '{dep}'."
+                )
+
+    visiting: set[str] = set()
+    visited: set[str] = set()
+
+    def _dfs(node: str) -> None:
+        if node in visiting:
+            raise PlanValidationError(
+                f"Circular dependency detected involving {label.lower()} '{node}'."
+            )
+        if node in visited:
+            return
+        visiting.add(node)
+        for dep in edges.get(node, ()):
+            _dfs(dep)
+        visiting.remove(node)
+        visited.add(node)
+
+    for nid in nodes:
+        _dfs(nid)
+
+
+def _milestone_ancestors(milestone_id: str, edges: dict[str, list[str]]) -> set[str]:
+    ancestors: set[str] = set()
+    stack = list(edges.get(milestone_id, ()))
+    while stack:
+        cur = stack.pop()
+        if cur not in ancestors:
+            ancestors.add(cur)
+            stack.extend(edges.get(cur, ()))
+    return ancestors
+
+
+def _detect_conflicting_criteria(subtasks: list[SubtaskSpec]) -> None:
+    """Reject plans with contradictory deterministic acceptance criteria on the same target."""
+    field_expectations: dict[tuple[str, str], tuple[str, str]] = {}
+    unchanged_hashes: dict[str, tuple[str, str]] = {}
+
+    for st in subtasks:
+        for rule in st.acceptance_criteria:
+            norm_path = PurePath(rule.target_path.strip().replace("\\", "/")).as_posix()
+            if rule.check_type == VerificationCheckType.JSON_FIELD_EQUALS and isinstance(rule.expected_value, dict):
+                key = (norm_path, str(rule.expected_value.get("field", "")))
+                val_json = json.dumps(rule.expected_value.get("value"), sort_keys=True)
+                prev = field_expectations.get(key)
+                if prev is not None and prev[0] != val_json:
+                    raise PlanValidationError(
+                        f"Conflicting acceptance criteria on '{norm_path}' field '{key[1]}': "
+                        f"subtask '{prev[1]}' expects {prev[0]} while '{st.subtask_id}' expects {val_json}."
+                    )
+                field_expectations[key] = (val_json, st.subtask_id)
+            elif rule.check_type == VerificationCheckType.FILE_UNCHANGED and isinstance(rule.expected_value, str):
+                h = rule.expected_value.strip().lower()
+                prev = unchanged_hashes.get(norm_path)
+                if prev is not None and prev[0] != h:
+                    raise PlanValidationError(
+                        f"Conflicting file_unchanged hashes on '{norm_path}' between "
+                        f"'{prev[1]}' and '{st.subtask_id}'."
+                    )
+                unchanged_hashes[norm_path] = (h, st.subtask_id)
+
+
+def validate_milestone_plan(
+    plan: MilestonePlan,
+    *,
+    required_deliverables: list[str] | None = None,
+) -> MilestonePlan:
+    """Validate a high-level progressive `MilestonePlan`."""
+    seen_m: set[str] = set()
+    m_edges: dict[str, list[str]] = {}
+    required_count = 0
+    required_targets: set[str] = set()
+
+    for m in plan.milestones:
+        if m.milestone_id in seen_m:
+            raise PlanValidationError(f"Duplicate milestone_id '{m.milestone_id}' detected.")
+        seen_m.add(m.milestone_id)
+        m_edges[m.milestone_id] = list(m.depends_on)
+        if m.required:
+            required_count += 1
+        for dpath in m.expected_deliverables:
+            if not is_safe_workspace_relative_path(dpath):
+                raise PlanValidationError(
+                    f"Milestone '{m.milestone_id}' has unsafe expected_deliverable '{dpath}'."
+                )
+            if m.required:
+                required_targets.add(PurePath(dpath.strip().replace("\\", "/")).as_posix())
+
+    if required_count == 0:
+        raise PlanValidationError("MilestonePlan must contain at least one required milestone.")
+
+    _validate_dag(seen_m, m_edges, "Milestone")
+
+    # A required milestone cannot depend on an optional milestone
+    m_by_id = {m.milestone_id: m for m in plan.milestones}
+    for m in plan.milestones:
+        if m.required:
+            for dep in m.depends_on:
+                if not m_by_id[dep].required:
+                    raise PlanValidationError(
+                        f"Required milestone '{m.milestone_id}' cannot depend on optional milestone '{dep}'."
+                    )
+
+    if required_deliverables:
+        for req_deliv in required_deliverables:
+            norm = PurePath(req_deliv.strip().replace("\\", "/")).as_posix()
+            if norm not in required_targets:
+                raise PlanValidationError(
+                    f"MilestonePlan omits required deliverable '{norm}' from required milestones."
+                )
+
+    return plan
+
+
+def validate_plan(
+    plan: TaskPlan,
+    *,
+    require_content_check: bool = True,
+    required_deliverables: list[str] | None = None,
+) -> TaskPlan:
     """
-    Perform post-schema semantic and safety validation on a `TaskPlan`.
+    Perform post-schema semantic and safety validation on a flat or hierarchical `TaskPlan`.
 
     Enforces:
-    1. No duplicate `subtask_id`s across the plan.
-    2. Every `VerificationRule` passes `validate_verification_rule` (safe relative
-       path + valid `expected_value`).
-    3. Meaningful acceptance criteria (`require_content_check=True`): Across the
-       plan, at least one acceptance criterion must inspect file content or JSON
-       structure (`CONTENT_VERIFICATION_CHECKS`), not merely `file_exists`.
+    1. Valid milestone hierarchy (unique IDs, acyclic milestone DAG, safe deliverables).
+    2. Unique `subtask_id`s and valid parent `milestone_id` references.
+    3. Safe relative workspace paths on criteria and `artifact_dependencies`.
+    4. Acyclic subtask dependency DAG (`depends_on`), cross-milestone order consistency,
+       and no required subtask depending on an optional subtask.
+    5. No conflicting acceptance criteria across subtasks.
+    6. At least one required subtask, meaningful content/structure checks, and no
+       goal omission or optional substitution for `required_deliverables`.
     """
+    milestone_by_id: dict[str, MilestoneSpec] = {}
+    m_edges: dict[str, list[str]] = {}
+    if plan.milestones:
+        for m in plan.milestones:
+            if m.milestone_id in milestone_by_id:
+                raise PlanValidationError(
+                    f"Duplicate milestone_id '{m.milestone_id}' detected in TaskPlan."
+                )
+            milestone_by_id[m.milestone_id] = m
+            m_edges[m.milestone_id] = list(m.depends_on)
+            for dpath in m.expected_deliverables:
+                if not is_safe_workspace_relative_path(dpath):
+                    raise PlanValidationError(
+                        f"Milestone '{m.milestone_id}' contains unsafe deliverable path '{dpath}'."
+                    )
+        _validate_dag(set(milestone_by_id.keys()), m_edges, "Milestone")
+        for m in plan.milestones:
+            if m.required:
+                for dep in m.depends_on:
+                    if not milestone_by_id[dep].required:
+                        raise PlanValidationError(
+                            f"Required milestone '{m.milestone_id}' cannot depend on optional milestone '{dep}'."
+                        )
+
     seen_ids: set[str] = set()
+    subtask_by_id: dict[str, SubtaskSpec] = {}
     has_content_check = False
+    has_required_subtask = False
+    required_criteria_targets: set[str] = set()
 
     for subtask in plan.subtasks:
         if subtask.subtask_id in seen_ids:
             raise PlanValidationError(
                 f"Duplicate subtask_id '{subtask.subtask_id}' detected in TaskPlan."
             )
+        if subtask.subtask_id in milestone_by_id:
+            raise PlanValidationError(
+                f"Subtask ID '{subtask.subtask_id}' collides with milestone_id."
+            )
         seen_ids.add(subtask.subtask_id)
+        subtask_by_id[subtask.subtask_id] = subtask
+
+        if subtask.milestone_id is not None:
+            if subtask.milestone_id not in milestone_by_id:
+                raise PlanValidationError(
+                    f"Subtask '{subtask.subtask_id}' references unknown parent milestone_id '{subtask.milestone_id}'."
+                )
+            parent_m = milestone_by_id[subtask.milestone_id]
+            if subtask.required and not parent_m.required:
+                raise PlanValidationError(
+                    f"Required subtask '{subtask.subtask_id}' cannot belong to optional milestone '{parent_m.milestone_id}'."
+                )
+
+        if subtask.required:
+            has_required_subtask = True
+
+        for art_dep in subtask.artifact_dependencies:
+            if not is_safe_workspace_relative_path(art_dep):
+                raise PlanValidationError(
+                    f"Subtask '{subtask.subtask_id}' has unsafe artifact_dependency '{art_dep}'."
+                )
 
         for rule in subtask.acceptance_criteria:
             validate_verification_rule(rule, subtask.subtask_id)
             if rule.check_type in CONTENT_VERIFICATION_CHECKS:
                 has_content_check = True
+            if subtask.required:
+                required_criteria_targets.add(
+                    PurePath(rule.target_path.strip().replace("\\", "/")).as_posix()
+                )
+
+    if not has_required_subtask:
+        raise PlanValidationError(
+            "TaskPlan must contain at least one required subtask; optional tasks cannot substitute for required goals."
+        )
 
     if require_content_check and not has_content_check:
         raise PlanValidationError(
@@ -244,38 +446,41 @@ def validate_plan(plan: TaskPlan, *, require_content_check: bool = True) -> Task
             "(e.g., 'json_valid', 'json_has_keys', 'json_field_equals', or 'file_contains')."
         )
 
-    # Phase 03: Validate optional dependency graph (`depends_on`) for unknown refs & cycles.
-    dep_map: dict[str, list[str]] = {}
+    _detect_conflicting_criteria(plan.subtasks)
+
+    dep_map = {st.subtask_id: list(st.depends_on) for st in plan.subtasks}
+    _validate_dag(seen_ids, dep_map, "Subtask")
+
+    # Enforce required-vs-optional and cross-milestone ordering consistency
     for subtask in plan.subtasks:
         for dep in subtask.depends_on:
-            if dep == subtask.subtask_id:
+            dep_st = subtask_by_id[dep]
+            if subtask.required and not dep_st.required:
                 raise PlanValidationError(
-                    f"Subtask '{subtask.subtask_id}' cannot depend on itself."
+                    f"Unsatisfiable dependency: required subtask '{subtask.subtask_id}' "
+                    f"cannot depend on optional subtask '{dep}'."
                 )
-            if dep not in seen_ids:
+            if (
+                subtask.milestone_id
+                and dep_st.milestone_id
+                and subtask.milestone_id != dep_st.milestone_id
+            ):
+                # dep's milestone cannot depend on subtask's milestone (inverted hierarchy)
+                if subtask.milestone_id in _milestone_ancestors(dep_st.milestone_id, m_edges):
+                    raise PlanValidationError(
+                        f"Cross-milestone dependency cycle: subtask '{subtask.subtask_id}' "
+                        f"(milestone '{subtask.milestone_id}') depends on '{dep}' "
+                        f"(milestone '{dep_st.milestone_id}'), which transitively depends on '{subtask.milestone_id}'."
+                    )
+
+    if required_deliverables:
+        for deliv in required_deliverables:
+            norm = PurePath(deliv.strip().replace("\\", "/")).as_posix()
+            if norm not in required_criteria_targets:
                 raise PlanValidationError(
-                    f"Subtask '{subtask.subtask_id}' declares unknown dependency '{dep}'."
+                    f"Goal omission detected: required deliverable '{norm}' is not covered "
+                    "by any required subtask acceptance criterion."
                 )
-        dep_map[subtask.subtask_id] = list(subtask.depends_on)
-
-    visiting: set[str] = set()
-    visited: set[str] = set()
-
-    def _dfs(node: str) -> None:
-        if node in visiting:
-            raise PlanValidationError(
-                f"Circular dependency detected involving subtask '{node}'."
-            )
-        if node in visited:
-            return
-        visiting.add(node)
-        for dep in dep_map.get(node, ()):
-            _dfs(dep)
-        visiting.remove(node)
-        visited.add(node)
-
-    for sid in seen_ids:
-        _dfs(sid)
 
     return plan
 
@@ -391,3 +596,108 @@ class Planner:
         )
         plan.plan_version = next_version
         return validate_plan(plan)
+
+    def create_milestone_plan(
+        self,
+        user_goal: str,
+        workspace_files: list[str] | None = None,
+        known_facts: dict | None = None,
+        required_deliverables: list[str] | None = None,
+    ) -> MilestonePlan:
+        """Progressive Phase II-A planning: establish validated high-level milestones first."""
+        if not user_goal or not user_goal.strip():
+            raise ValueError("user_goal must be a non-empty string.")
+        files_context = ", ".join(workspace_files) if workspace_files else "(workspace is currently empty)"
+        user_prompt = (
+            f"USER GOAL:\n{user_goal.strip()}\n\n"
+            f"VERIFIED INPUT METADATA:\n{json.dumps(known_facts or {})}\n\n"
+            f"AVAILABLE WORKSPACE FILES:\n{files_context}\n\n"
+            "Generate a high-level MilestonePlan (plan_version=1) containing ordered milestones "
+            "with dependencies (`depends_on`) and `expected_deliverables`, without expanding "
+            "all detailed low-level subtasks yet."
+        )
+        mplan = self.llm_client.generate_structured(
+            system_prompt=PLANNER_SYSTEM_PROMPT,
+            user_prompt=user_prompt,
+            response_model=MilestonePlan,
+            temperature=0.0,
+        )
+        mplan.plan_version = 1
+        return validate_milestone_plan(mplan, required_deliverables=required_deliverables)
+
+    def refine_milestone(
+        self,
+        milestone: MilestoneRecord,
+        state_snapshot: TaskState,
+        workspace_files: list[str] | None = None,
+    ) -> list[SubtaskSpec]:
+        """Progressive Phase II-A planning: expand ONE ready milestone into bounded subtasks."""
+        completed_summary = [
+            {"subtask_id": r.subtask_id, "milestone_id": r.milestone_id, "title": r.title}
+            for r in state_snapshot.requirements.values()
+            if r.status == RequirementStatus.COMPLETED
+        ]
+        verified_artifacts = sorted(
+            path for path, art in state_snapshot.artifacts.items() if art.verified
+        )
+        user_prompt = (
+            f"USER GOAL:\n{state_snapshot.user_goal}\n\n"
+            f"MILESTONE TO REFINE:\n{milestone.model_dump_json(indent=2)}\n\n"
+            f"COMPLETED SUBTASKS (already verified; do not repeat):\n{json.dumps(completed_summary)}\n\n"
+            f"VERIFIED ARTIFACTS:\n{json.dumps(verified_artifacts)}\n\n"
+            f"WORKSPACE FILES:\n{', '.join(workspace_files or [])}\n\n"
+            f"Expand milestone '{milestone.milestone_id}' into bounded executable subtasks "
+            f"(every subtask must set milestone_id='{milestone.milestone_id}')."
+        )
+        refinement = self.llm_client.generate_structured(
+            system_prompt=PLANNER_SYSTEM_PROMPT,
+            user_prompt=user_prompt,
+            response_model=MilestoneRefinement,
+            temperature=0.0,
+        )
+        if refinement.milestone_id != milestone.milestone_id:
+            raise PlanValidationError(
+                f"MilestoneRefinement returned milestone_id '{refinement.milestone_id}', "
+                f"expected '{milestone.milestone_id}'."
+            )
+        subtasks: list[SubtaskSpec] = []
+        existing_ids = set(state_snapshot.requirements.keys())
+        new_ids: set[str] = set()
+        for st in refinement.subtasks:
+            st_copy = st.model_copy(update={"milestone_id": milestone.milestone_id})
+            if st_copy.subtask_id in new_ids:
+                raise PlanValidationError(
+                    f"Duplicate subtask_id '{st_copy.subtask_id}' in milestone refinement."
+                )
+            if st_copy.subtask_id in existing_ids:
+                raise PlanValidationError(
+                    f"Subtask ID '{st_copy.subtask_id}' collides with existing subtask."
+                )
+            if st_copy.required and not milestone.required:
+                raise PlanValidationError(
+                    f"Required subtask '{st_copy.subtask_id}' cannot belong to optional milestone '{milestone.milestone_id}'."
+                )
+            for rule in st_copy.acceptance_criteria:
+                validate_verification_rule(rule, st_copy.subtask_id)
+            for art_dep in st_copy.artifact_dependencies:
+                if not is_safe_workspace_relative_path(art_dep):
+                    raise PlanValidationError(
+                        f"Subtask '{st_copy.subtask_id}' has unsafe artifact_dependency '{art_dep}'."
+                    )
+            new_ids.add(st_copy.subtask_id)
+            subtasks.append(st_copy)
+
+        _detect_conflicting_criteria(subtasks)
+        all_known = existing_ids | new_ids
+        dep_edges = {
+            st.subtask_id: [d for d in st.depends_on if d in new_ids]
+            for st in subtasks
+        }
+        for st in subtasks:
+            for d in st.depends_on:
+                if d not in all_known:
+                    raise PlanValidationError(
+                        f"Subtask '{st.subtask_id}' references unknown dependency '{d}'."
+                    )
+        _validate_dag(new_ids, dep_edges, "Subtask")
+        return subtasks
