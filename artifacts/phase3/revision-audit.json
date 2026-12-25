@@ -1,0 +1,140 @@
+{
+  "sample": "post-hoc E failures",
+  "n": 7,
+  "accepted": 1,
+  "rows": [
+    {
+      "id": "config",
+      "mode": "live exploratory revision",
+      "status": "blocked",
+      "revision_count": 2,
+      "responses": 5,
+      "tokens": 5143,
+      "tools": 13,
+      "replans": 2,
+      "checks": [
+        "assertion failure",
+        "assertion failure"
+      ],
+      "trace_sha256": "85cf4c16666e2a151a683f791fd7728e8e1075f4ab65a88dec7036d3335d6df4"
+    },
+    {
+      "id": "date",
+      "mode": "live exploratory revision",
+      "status": "blocked",
+      "revision_count": 2,
+      "responses": 5,
+      "tokens": 5864,
+      "tools": 13,
+      "replans": 2,
+      "checks": [
+        "assertion failure",
+        "assertion failure"
+      ],
+      "trace_sha256": "d0a4b91c1cc87328996afeaf7555eb90335644978551703d72f22ce93ac888d3"
+    },
+    {
+      "id": "dedupe",
+      "mode": "live exploratory revision",
+      "status": "blocked",
+      "revision_count": 2,
+      "responses": 5,
+      "tokens": 5262,
+      "tools": 14,
+      "replans": 2,
+      "checks": [
+        "assertion failure",
+        "assertion failure",
+        "assertion failure"
+      ],
+      "trace_sha256": "e1b6a7e24f7f603e260f93d70800e502337bb8231944dd12bfa7af7d27678c7e"
+    },
+    {
+      "id": "expiry",
+      "mode": "live exploratory revision",
+      "status": "blocked",
+      "revision_count": 0,
+      "responses": 1,
+      "tokens": 857,
+      "tools": 11,
+      "replans": 0,
+      "checks": [
+        "assertion failure"
+      ],
+      "trace_sha256": "89efd7d4ab2456cf2221e9da7fa52bc283d96ea6fdbe871f0108181fc09e44d7"
+    },
+    {
+      "id": "inventory",
+      "mode": "live exploratory revision",
+      "status": "blocked",
+      "revision_count": 2,
+      "responses": 5,
+      "tokens": 4873,
+      "tools": 13,
+      "replans": 2,
+      "checks": [
+        "assertion failure",
+        "pass",
+        "pass",
+        "private rejection"
+      ],
+      "trace_sha256": "00dd790f975d413bf2dfe04da2e5a2c05bf51f11444e0ac448730a8681671e2a"
+    },
+    {
+      "id": "invoice",
+      "mode": "live exploratory revision",
+      "status": "blocked",
+      "revision_count": 2,
+      "responses": 5,
+      "tokens": 7260,
+      "tools": 25,
+      "replans": 2,
+      "checks": [
+        "assertion failure",
+        "assertion failure",
+        "assertion failure",
+        "assertion failure"
+      ],
+      "trace_sha256": "fa5fff9a13e32d44f06d42d224f50324b5d0aab6022e361bce4cb1f5c3d4063f"
+    },
+    {
+      "id": "shipping",
+      "mode": "live exploratory revision",
+      "status": "completed",
+      "revision_count": 1,
+      "responses": 3,
+      "tokens": 3178,
+      "tools": 13,
+      "replans": 1,
+      "checks": [
+        "assertion failure",
+        "assertion failure",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass",
+        "pass"
+      ],
+      "trace_sha256": "cd6854bf8f93a8b4b8205a6fcec3d928a56d4598f72821669ce6467e91dbc96a",
+      "replay": {
+        "id": "shipping",
+        "image": "sha256:0be92e3d24f37b7c603e3021cbf2e83edb5a7c2af0665eb17775295d0590291c",
+        "patch": "37c25b199cbd9adcf876c4a4408514e61cee5a774e3336e9dd7d6c326dcfa48b",
+        "snapshot": "a37bf497f1919023acec4ee4745971b7c51944ac6dbae59beafe759b3bfb4e87",
+        "target": {
+          "exit_code": 0,
+          "summary": "pass",
+          "seconds": 1.562
+        },
+        "regression": {
+          "exit_code": 0,
+          "summary": "pass",
+          "seconds": 1.203
+        },
+        "private": true,
+        "accepted": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,604 @@
+[
+  [
+    "staged-trial",
+    23,
+    "baseline",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "staged-trial",
+    52,
+    "target",
+    "assertion failure",
+    "test failure"
+  ],
+  [
+    "staged-trial",
+    86,
+    "target",
+    "assertion failure",
+    "test failure"
+  ],
+  [
+    "E-config",
+    23,
+    "baseline",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "E-config",
+    52,
+    "target",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "E-config",
+    65,
+    "target",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "E-config",
+    78,
+    "target",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "E-date",
+    23,
+    "baseline",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "E-date",
+    52,
+    "target",
+    "assertion failure",
+    "test failure"
+  ],
+  [
+    "E-date",
+    65,
+    "target",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "E-date",
+    78,
+    "target",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "E-dedupe",
+    23,
+    "baseline",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "E-dedupe",
+    52,
+    "target",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "E-dedupe",
+    65,
+    "target",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "E-dedupe",
+    78,
+    "target",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "E-discount",
+    23,
+    "baseline",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "E-discount",
+    52,
+    "target",
+    "pass",
+    "pass"
+  ],
+  [
+    "E-discount",
+    53,
+    "regression",
+    "pass",
+    "pass"
+  ],
+  [
+    "E-discount",
+    57,
+    "target",
+    "pass",
+    "pass"
+  ],
+  [
+    "E-discount",
+    58,
+    "regression",
+    "pass",
+    "pass"
+  ],
+  [
+    "E-expiry",
+    23,
+    "baseline",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "E-inventory",
+    23,
+    "baseline",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "E-inventory",
+    52,
+    "target",
+    "pass",
+    "pass"
+  ],
+  [
+    "E-inventory",
+    53,
+    "regression",
+    "pass",
+    "pass"
+  ],
+  [
+    "E-inventory",
+    67,
+    "target",
+    "pass",
+    "pass"
+  ],
+  [
+    "E-inventory",
+    68,
+    "regression",
+    "pass",
+    "pass"
+  ],
+  [
+    "E-inventory",
+    82,
+    "target",
+    "pass",
+    "pass"
+  ],
+  [
+    "E-inventory",
+    83,
+    "regression",
+    "pass",
+    "pass"
+  ],
+  [
+    "E-invoice",
+    23,
+    "baseline",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "E-invoice",
+    64,
+    "target",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "E-invoice",
+    77,
+    "target",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "E-invoice",
+    90,
+    "target",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "E-pages",
+    23,
+    "baseline",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "E-pages",
+    52,
+    "target",
+    "pass",
+    "pass"
+  ],
+  [
+    "E-pages",
+    53,
+    "regression",
+    "pass",
+    "pass"
+  ],
+  [
+    "E-pages",
+    57,
+    "target",
+    "pass",
+    "pass"
+  ],
+  [
+    "E-pages",
+    58,
+    "regression",
+    "pass",
+    "pass"
+  ],
+  [
+    "E-serialize",
+    23,
+    "baseline",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "E-serialize",
+    52,
+    "target",
+    "pass",
+    "pass"
+  ],
+  [
+    "E-serialize",
+    53,
+    "regression",
+    "pass",
+    "pass"
+  ],
+  [
+    "E-serialize",
+    57,
+    "target",
+    "pass",
+    "pass"
+  ],
+  [
+    "E-serialize",
+    58,
+    "regression",
+    "pass",
+    "pass"
+  ],
+  [
+    "E-shipping",
+    23,
+    "baseline",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "E-shipping",
+    52,
+    "target",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "E-shipping",
+    65,
+    "target",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "E-shipping",
+    78,
+    "target",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "L-config",
+    23,
+    "baseline",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "L-config",
+    52,
+    "target",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "L-config",
+    63,
+    "target",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "L-config",
+    74,
+    "target",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "L-date",
+    23,
+    "baseline",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "L-date",
+    52,
+    "target",
+    "assertion failure",
+    "test failure"
+  ],
+  [
+    "L-date",
+    63,
+    "target",
+    "assertion failure",
+    "test failure"
+  ],
+  [
+    "L-date",
+    74,
+    "target",
+    "assertion failure",
+    "test failure"
+  ],
+  [
+    "L-dedupe",
+    23,
+    "baseline",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "L-dedupe",
+    52,
+    "target",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "L-dedupe",
+    63,
+    "target",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "L-dedupe",
+    74,
+    "target",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "L-discount",
+    23,
+    "baseline",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "L-discount",
+    52,
+    "target",
+    "pass",
+    "pass"
+  ],
+  [
+    "L-discount",
+    55,
+    "target",
+    "pass",
+    "pass"
+  ],
+  [
+    "L-discount",
+    56,
+    "regression",
+    "pass",
+    "pass"
+  ],
+  [
+    "L-expiry",
+    23,
+    "baseline",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "L-expiry",
+    52,
+    "target",
+    "pass",
+    "pass"
+  ],
+  [
+    "L-expiry",
+    55,
+    "target",
+    "pass",
+    "pass"
+  ],
+  [
+    "L-expiry",
+    56,
+    "regression",
+    "pass",
+    "pass"
+  ],
+  [
+    "L-inventory",
+    23,
+    "baseline",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "L-inventory",
+    52,
+    "target",
+    "pass",
+    "pass"
+  ],
+  [
+    "L-inventory",
+    55,
+    "target",
+    "pass",
+    "pass"
+  ],
+  [
+    "L-inventory",
+    56,
+    "regression",
+    "pass",
+    "pass"
+  ],
+  [
+    "L-invoice",
+    23,
+    "baseline",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "L-invoice",
+    64,
+    "target",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "L-invoice",
+    75,
+    "target",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "L-invoice",
+    86,
+    "target",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "L-pages",
+    23,
+    "baseline",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "L-pages",
+    52,
+    "target",
+    "pass",
+    "pass"
+  ],
+  [
+    "L-pages",
+    55,
+    "target",
+    "pass",
+    "pass"
+  ],
+  [
+    "L-pages",
+    56,
+    "regression",
+    "pass",
+    "pass"
+  ],
+  [
+    "L-serialize",
+    23,
+    "baseline",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "L-serialize",
+    52,
+    "target",
+    "pass",
+    "pass"
+  ],
+  [
+    "L-serialize",
+    55,
+    "target",
+    "pass",
+    "pass"
+  ],
+  [
+    "L-serialize",
+    56,
+    "regression",
+    "pass",
+    "pass"
+  ],
+  [
+    "L-shipping",
+    23,
+    "baseline",
+    "assertion failure",
+    "assertion failure"
+  ],
+  [
+    "L-shipping",
+    52,
+    "target",
+    "pass",
+    "pass"
+  ],
+  [
+    "L-shipping",
+    55,
+    "target",
+    "pass",
+    "pass"
+  ],
+  [
+    "L-shipping",
+    56,
+    "regression",
+    "pass",
+    "pass"
+  ]
+]

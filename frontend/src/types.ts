@@ -81,12 +81,13 @@ export interface ArtifactItem {
 export interface RunSummary {
   run_id: string;
   task_id: string;
-  domain: DomainKind;
+  domain: DomainKind | 'repository_maintenance_v1';
   execution_mode: ExecutionMode;
   scenario_id?: string | null;
   user_goal: string;
   run_status:
     | 'queued'
+    | 'interrupted'
     | 'running'
     | 'completed'
     | 'blocked'

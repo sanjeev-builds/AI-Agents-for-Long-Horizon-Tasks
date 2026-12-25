@@ -1,0 +1,742 @@
+{
+  "task_id": "L-pages",
+  "user_goal": "Return the number of pages for a record count. A partial final page still counts. No records means zero pages.",
+  "acceptance_contract": {
+    "kind": "repository_maintenance_v1",
+    "issue": "Return the number of pages for a record count. A partial final page still counts. No records means zero pages.",
+    "allowed": [
+      "rules.py",
+      "service.py",
+      "notes.py"
+    ],
+    "target": "test_issue.py",
+    "acceptance": "reproduce+target+regression+private",
+    "image": "sha256:0be92e3d24f37b7c603e3021cbf2e83edb5a7c2af0665eb17775295d0590291c",
+    "suite": "aabe7291b64c279504e0800ebb35737aa97a698e74d63dda9b90b011a3b295a2",
+    "max_seconds": 300,
+    "max_tools": 40,
+    "output_json": "candidate.json",
+    "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\phase3\\loop\\L-pages\\workspace",
+    "source_sha256": "6c3ebfb8dcaed229d47a6bf196e24b6c2eaac67afd2a4fb47d54ae79925ea309",
+    "source_path": "baseline.json"
+  },
+  "goal_verification": {
+    "contract_sha256": "c405089a55c4fd8997269d5d8ef960a20e31571aacd8c321c434c14bd5fb1226",
+    "source_sha256": "6c3ebfb8dcaed229d47a6bf196e24b6c2eaac67afd2a4fb47d54ae79925ea309",
+    "output_sha256": "428cbcf188496b940cf7be57e2b813b0d8dc5747a3eabe1b4464b556fd431669",
+    "verification": {
+      "subtask_id": "__goal_contract__",
+      "verified_at": "2026-12-25T06:37:52.802826Z",
+      "passed": true,
+      "check_results": [
+        {
+          "check_type": "json_valid",
+          "target_path": "candidate.json",
+          "passed": true,
+          "observed_value": null,
+          "details": "reproduced"
+        },
+        {
+          "check_type": "json_valid",
+          "target_path": "candidate.json",
+          "passed": true,
+          "observed_value": null,
+          "details": "target"
+        },
+        {
+          "check_type": "json_valid",
+          "target_path": "candidate.json",
+          "passed": true,
+          "observed_value": null,
+          "details": "regression"
+        },
+        {
+          "check_type": "json_valid",
+          "target_path": "candidate.json",
+          "passed": true,
+          "observed_value": null,
+          "details": "private"
+        },
+        {
+          "check_type": "json_valid",
+          "target_path": "candidate.json",
+          "passed": true,
+          "observed_value": null,
+          "details": "snapshot"
+        }
+      ],
+      "summary": "PASS reproduced, target, regression, private, snapshot"
+    }
+  },
+  "overall_status": "completed",
+  "plan_version": 1,
+  "replan_count": 0,
+  "total_rounds": 4,
+  "total_tool_calls": 11,
+  "milestones": {
+    "m_explore": {
+      "milestone_id": "m_explore",
+      "title": "Map Python imports and public tests",
+      "description": "Map Python imports and public tests",
+      "depends_on": [],
+      "required": true,
+      "expected_deliverables": [],
+      "status": "completed",
+      "subtask_ids": [
+        "explore"
+      ],
+      "refined": true,
+      "plan_version": 1,
+      "updated_at": "2026-12-25T06:37:52.819845Z"
+    },
+    "m_reproduce": {
+      "milestone_id": "m_reproduce",
+      "title": "Reproduce the reported failure",
+      "description": "Reproduce the reported failure",
+      "depends_on": [
+        "m_explore"
+      ],
+      "required": true,
+      "expected_deliverables": [],
+      "status": "completed",
+      "subtask_ids": [
+        "reproduce"
+      ],
+      "refined": true,
+      "plan_version": 1,
+      "updated_at": "2026-12-25T06:37:52.819845Z"
+    },
+    "m_investigate": {
+      "milestone_id": "m_investigate",
+      "title": "Locate the affected functions",
+      "description": "Locate the affected functions",
+      "depends_on": [
+        "m_reproduce"
+      ],
+      "required": true,
+      "expected_deliverables": [],
+      "status": "completed",
+      "subtask_ids": [
+        "investigate"
+      ],
+      "refined": true,
+      "plan_version": 1,
+      "updated_at": "2026-12-25T06:37:52.819845Z"
+    },
+    "m_repair": {
+      "milestone_id": "m_repair",
+      "title": "Edit source and verify the candidate",
+      "description": "Edit source and verify the candidate",
+      "depends_on": [
+        "m_investigate"
+      ],
+      "required": true,
+      "expected_deliverables": [],
+      "status": "completed",
+      "subtask_ids": [
+        "repair"
+      ],
+      "refined": true,
+      "plan_version": 1,
+      "updated_at": "2026-12-25T06:37:52.819845Z"
+    }
+  },
+  "requirements": {
+    "explore": {
+      "subtask_id": "explore",
+      "requirement_id": "req_9f67c80854283209",
+      "milestone_id": "m_explore",
+      "depends_on": [],
+      "artifact_dependencies": [],
+      "required": true,
+      "max_attempts": null,
+      "plan_version": 1,
+      "title": "Map Python imports and public tests",
+      "description": "Map Python imports and public tests for test_issue.py",
+      "status": "completed",
+      "acceptance_criteria": [
+        {
+          "check_type": "json_valid",
+          "target_path": "baseline.json",
+          "expected_value": null,
+          "description": "Map Python imports and public tests for test_issue.py"
+        }
+      ],
+      "attempts": 1,
+      "last_execution_report": {
+        "budget_exceeded_reason": null,
+        "subtask_id": "explore",
+        "claimed_success": true,
+        "tool_calls": [
+          {
+            "tool_name": "list_repository",
+            "arguments": {},
+            "output": "['notes.py', 'rules.py', 'service.py', 'test_existing.py', 'test_issue.py']",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:37:39.326742Z"
+          },
+          {
+            "tool_name": "inspect_imports",
+            "arguments": {},
+            "output": "{'notes.py': {'module': 'notes', 'definitions': {'normalize_note': 1}, 'references': ['s'], 'imports': [], 'dependencies': [], 'test': False}, 'rules.py': {'module': 'rules', 'definitions': {'pages': 1}, 'references': ['count', 'size'], 'imports': [], 'dependencies': [], 'test': False}, 'service.py': {'module': 'service', 'definitions': {'submit': 3}, 'references': ['args', 'pages'], 'imports': ['",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:37:39.328366Z"
+          },
+          {
+            "tool_name": "rank_files",
+            "arguments": {},
+            "output": "['rules.py', 'test_existing.py', 'test_issue.py', 'service.py', 'notes.py']",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:37:39.329374Z"
+          }
+        ],
+        "output_summary": "Map Python imports and public tests",
+        "blocker_reason": null,
+        "discovered_facts": {},
+        "produced_artifacts": [],
+        "completed_at": "2026-12-25T06:37:39.330372Z"
+      },
+      "attempt_history": [
+        {
+          "budget_exceeded_reason": null,
+          "subtask_id": "explore",
+          "claimed_success": true,
+          "tool_calls": [
+            {
+              "tool_name": "list_repository",
+              "arguments": {},
+              "output": "['notes.py', 'rules.py', 'service.py', 'test_existing.py', 'test_issue.py']",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:37:39.326742Z"
+            },
+            {
+              "tool_name": "inspect_imports",
+              "arguments": {},
+              "output": "{'notes.py': {'module': 'notes', 'definitions': {'normalize_note': 1}, 'references': ['s'], 'imports': [], 'dependencies': [], 'test': False}, 'rules.py': {'module': 'rules', 'definitions': {'pages': 1}, 'references': ['count', 'size'], 'imports': [], 'dependencies': [], 'test': False}, 'service.py': {'module': 'service', 'definitions': {'submit': 3}, 'references': ['args', 'pages'], 'imports': ['",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:37:39.328366Z"
+            },
+            {
+              "tool_name": "rank_files",
+              "arguments": {},
+              "output": "['rules.py', 'test_existing.py', 'test_issue.py', 'service.py', 'notes.py']",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:37:39.329374Z"
+            }
+          ],
+          "output_summary": "Map Python imports and public tests",
+          "blocker_reason": null,
+          "discovered_facts": {},
+          "produced_artifacts": [],
+          "completed_at": "2026-12-25T06:37:39.330372Z"
+        }
+      ],
+      "verification_evidence": {
+        "subtask_id": "explore",
+        "verified_at": "2026-12-25T06:37:39.345463Z",
+        "passed": true,
+        "check_results": [
+          {
+            "check_type": "file_unchanged",
+            "target_path": "baseline.json",
+            "passed": true,
+            "observed_value": null,
+            "details": "Indexed rules.py, test_existing.py, test_issue.py, service.py, notes.py"
+          }
+        ],
+        "summary": "PASS Indexed rules.py, test_existing.py, test_issue.py, service.py, notes.py"
+      },
+      "verification_history": [
+        {
+          "subtask_id": "explore",
+          "verified_at": "2026-12-25T06:37:39.345463Z",
+          "passed": true,
+          "check_results": [
+            {
+              "check_type": "file_unchanged",
+              "target_path": "baseline.json",
+              "passed": true,
+              "observed_value": null,
+              "details": "Indexed rules.py, test_existing.py, test_issue.py, service.py, notes.py"
+            }
+          ],
+          "summary": "PASS Indexed rules.py, test_existing.py, test_issue.py, service.py, notes.py"
+        }
+      ],
+      "blocker_reason": null,
+      "updated_at": "2026-12-25T06:37:39.359611Z"
+    },
+    "reproduce": {
+      "subtask_id": "reproduce",
+      "requirement_id": "req_9f67c80854283209",
+      "milestone_id": "m_reproduce",
+      "depends_on": [
+        "explore"
+      ],
+      "artifact_dependencies": [],
+      "required": true,
+      "max_attempts": null,
+      "plan_version": 1,
+      "title": "Reproduce the reported failure",
+      "description": "Reproduce the reported failure for test_issue.py",
+      "status": "completed",
+      "acceptance_criteria": [
+        {
+          "check_type": "json_valid",
+          "target_path": "baseline.json",
+          "expected_value": null,
+          "description": "Reproduce the reported failure for test_issue.py"
+        }
+      ],
+      "attempts": 1,
+      "last_execution_report": {
+        "budget_exceeded_reason": null,
+        "subtask_id": "reproduce",
+        "claimed_success": true,
+        "tool_calls": [
+          {
+            "tool_name": "read_test",
+            "arguments": {
+              "path": "test_issue.py"
+            },
+            "output": "from service import submit\n\ndef test_pages_issue():\n    assert submit(*[11, 10]) == 2",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:37:39.444223Z"
+          }
+        ],
+        "output_summary": "Reproduce the reported failure",
+        "blocker_reason": null,
+        "discovered_facts": {},
+        "produced_artifacts": [],
+        "completed_at": "2026-12-25T06:37:39.444223Z"
+      },
+      "attempt_history": [
+        {
+          "budget_exceeded_reason": null,
+          "subtask_id": "reproduce",
+          "claimed_success": true,
+          "tool_calls": [
+            {
+              "tool_name": "read_test",
+              "arguments": {
+                "path": "test_issue.py"
+              },
+              "output": "from service import submit\n\ndef test_pages_issue():\n    assert submit(*[11, 10]) == 2",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:37:39.444223Z"
+            }
+          ],
+          "output_summary": "Reproduce the reported failure",
+          "blocker_reason": null,
+          "discovered_facts": {},
+          "produced_artifacts": [],
+          "completed_at": "2026-12-25T06:37:39.444223Z"
+        }
+      ],
+      "verification_evidence": {
+        "subtask_id": "reproduce",
+        "verified_at": "2026-12-25T06:37:41.354512Z",
+        "passed": true,
+        "check_results": [
+          {
+            "check_type": "file_unchanged",
+            "target_path": "baseline.json",
+            "passed": true,
+            "observed_value": null,
+            "details": "assertion failure"
+          }
+        ],
+        "summary": "PASS assertion failure"
+      },
+      "verification_history": [
+        {
+          "subtask_id": "reproduce",
+          "verified_at": "2026-12-25T06:37:41.354512Z",
+          "passed": true,
+          "check_results": [
+            {
+              "check_type": "file_unchanged",
+              "target_path": "baseline.json",
+              "passed": true,
+              "observed_value": null,
+              "details": "assertion failure"
+            }
+          ],
+          "summary": "PASS assertion failure"
+        }
+      ],
+      "blocker_reason": null,
+      "updated_at": "2026-12-25T06:37:41.376974Z"
+    },
+    "investigate": {
+      "subtask_id": "investigate",
+      "requirement_id": "req_9f67c80854283209",
+      "milestone_id": "m_investigate",
+      "depends_on": [
+        "reproduce"
+      ],
+      "artifact_dependencies": [],
+      "required": true,
+      "max_attempts": null,
+      "plan_version": 1,
+      "title": "Locate the affected functions",
+      "description": "Locate the affected functions for test_issue.py",
+      "status": "completed",
+      "acceptance_criteria": [
+        {
+          "check_type": "json_valid",
+          "target_path": "baseline.json",
+          "expected_value": null,
+          "description": "Locate the affected functions for test_issue.py"
+        }
+      ],
+      "attempts": 1,
+      "last_execution_report": {
+        "budget_exceeded_reason": null,
+        "subtask_id": "investigate",
+        "claimed_success": true,
+        "tool_calls": [
+          {
+            "tool_name": "locate_definitions",
+            "arguments": {
+              "path": "rules.py"
+            },
+            "output": "{'pages': 1}",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:37:41.461146Z"
+          },
+          {
+            "tool_name": "read_source",
+            "arguments": {
+              "path": "rules.py"
+            },
+            "output": "def pages(count, size):\n    return count // size",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:37:41.462146Z"
+          },
+          {
+            "tool_name": "locate_definitions",
+            "arguments": {
+              "path": "service.py"
+            },
+            "output": "{'submit': 3}",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:37:41.463146Z"
+          },
+          {
+            "tool_name": "read_source",
+            "arguments": {
+              "path": "service.py"
+            },
+            "output": "from rules import pages\n\ndef submit(*args):\n    return pages(*args)",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:37:41.464144Z"
+          },
+          {
+            "tool_name": "locate_definitions",
+            "arguments": {
+              "path": "notes.py"
+            },
+            "output": "{'normalize_note': 1}",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:37:41.464653Z"
+          },
+          {
+            "tool_name": "read_source",
+            "arguments": {
+              "path": "notes.py"
+            },
+            "output": "def normalize_note(s):\n    return s.strip()",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:37:41.465665Z"
+          }
+        ],
+        "output_summary": "Locate the affected functions",
+        "blocker_reason": null,
+        "discovered_facts": {},
+        "produced_artifacts": [],
+        "completed_at": "2026-12-25T06:37:41.466664Z"
+      },
+      "attempt_history": [
+        {
+          "budget_exceeded_reason": null,
+          "subtask_id": "investigate",
+          "claimed_success": true,
+          "tool_calls": [
+            {
+              "tool_name": "locate_definitions",
+              "arguments": {
+                "path": "rules.py"
+              },
+              "output": "{'pages': 1}",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:37:41.461146Z"
+            },
+            {
+              "tool_name": "read_source",
+              "arguments": {
+                "path": "rules.py"
+              },
+              "output": "def pages(count, size):\n    return count // size",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:37:41.462146Z"
+            },
+            {
+              "tool_name": "locate_definitions",
+              "arguments": {
+                "path": "service.py"
+              },
+              "output": "{'submit': 3}",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:37:41.463146Z"
+            },
+            {
+              "tool_name": "read_source",
+              "arguments": {
+                "path": "service.py"
+              },
+              "output": "from rules import pages\n\ndef submit(*args):\n    return pages(*args)",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:37:41.464144Z"
+            },
+            {
+              "tool_name": "locate_definitions",
+              "arguments": {
+                "path": "notes.py"
+              },
+              "output": "{'normalize_note': 1}",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:37:41.464653Z"
+            },
+            {
+              "tool_name": "read_source",
+              "arguments": {
+                "path": "notes.py"
+              },
+              "output": "def normalize_note(s):\n    return s.strip()",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:37:41.465665Z"
+            }
+          ],
+          "output_summary": "Locate the affected functions",
+          "blocker_reason": null,
+          "discovered_facts": {},
+          "produced_artifacts": [],
+          "completed_at": "2026-12-25T06:37:41.466664Z"
+        }
+      ],
+      "verification_evidence": {
+        "subtask_id": "investigate",
+        "verified_at": "2026-12-25T06:37:41.483467Z",
+        "passed": true,
+        "check_results": [
+          {
+            "check_type": "file_unchanged",
+            "target_path": "baseline.json",
+            "passed": true,
+            "observed_value": null,
+            "details": "Indexed rules.py, test_existing.py, test_issue.py, service.py, notes.py"
+          }
+        ],
+        "summary": "PASS Indexed rules.py, test_existing.py, test_issue.py, service.py, notes.py"
+      },
+      "verification_history": [
+        {
+          "subtask_id": "investigate",
+          "verified_at": "2026-12-25T06:37:41.483467Z",
+          "passed": true,
+          "check_results": [
+            {
+              "check_type": "file_unchanged",
+              "target_path": "baseline.json",
+              "passed": true,
+              "observed_value": null,
+              "details": "Indexed rules.py, test_existing.py, test_issue.py, service.py, notes.py"
+            }
+          ],
+          "summary": "PASS Indexed rules.py, test_existing.py, test_issue.py, service.py, notes.py"
+        }
+      ],
+      "blocker_reason": null,
+      "updated_at": "2026-12-25T06:37:41.506248Z"
+    },
+    "repair": {
+      "subtask_id": "repair",
+      "requirement_id": "req_9b818e004faecd56",
+      "milestone_id": "m_repair",
+      "depends_on": [
+        "investigate"
+      ],
+      "artifact_dependencies": [],
+      "required": true,
+      "max_attempts": null,
+      "plan_version": 1,
+      "title": "Edit source and verify the candidate",
+      "description": "Edit source and verify the candidate for test_issue.py. Authorized files rules.py, service.py, notes.py",
+      "status": "completed",
+      "acceptance_criteria": [
+        {
+          "check_type": "json_valid",
+          "target_path": "candidate.json",
+          "expected_value": null,
+          "description": "Edit source and verify the candidate for test_issue.py. Authorized files rules.py, service.py, notes.py"
+        }
+      ],
+      "attempts": 1,
+      "last_execution_report": {
+        "budget_exceeded_reason": null,
+        "subtask_id": "repair",
+        "claimed_success": true,
+        "tool_calls": [
+          {
+            "tool_name": "apply_edits",
+            "arguments": {
+              "paths": [
+                "rules.py"
+              ]
+            },
+            "output": "--- a/rules.py\n+++ b/rules.py\n@@ -1,2 +1,2 @@\n def pages(count, size):\n-    return count // size\n+    return (count + size - 1) // size\n",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:37:45.919151Z"
+          }
+        ],
+        "output_summary": "Edit source and verify the candidate",
+        "blocker_reason": null,
+        "discovered_facts": {},
+        "produced_artifacts": [
+          "candidate.json"
+        ],
+        "completed_at": "2026-12-25T06:37:45.926737Z"
+      },
+      "attempt_history": [
+        {
+          "budget_exceeded_reason": null,
+          "subtask_id": "repair",
+          "claimed_success": true,
+          "tool_calls": [
+            {
+              "tool_name": "apply_edits",
+              "arguments": {
+                "paths": [
+                  "rules.py"
+                ]
+              },
+              "output": "--- a/rules.py\n+++ b/rules.py\n@@ -1,2 +1,2 @@\n def pages(count, size):\n-    return count // size\n+    return (count + size - 1) // size\n",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:37:45.919151Z"
+            }
+          ],
+          "output_summary": "Edit source and verify the candidate",
+          "blocker_reason": null,
+          "discovered_facts": {},
+          "produced_artifacts": [
+            "candidate.json"
+          ],
+          "completed_at": "2026-12-25T06:37:45.926737Z"
+        }
+      ],
+      "verification_evidence": {
+        "subtask_id": "repair",
+        "verified_at": "2026-12-25T06:37:47.872515Z",
+        "passed": true,
+        "check_results": [
+          {
+            "check_type": "json_valid",
+            "target_path": "candidate.json",
+            "passed": true,
+            "observed_value": null,
+            "details": "target pass"
+          }
+        ],
+        "summary": "PASS target pass"
+      },
+      "verification_history": [
+        {
+          "subtask_id": "repair",
+          "verified_at": "2026-12-25T06:37:47.872515Z",
+          "passed": true,
+          "check_results": [
+            {
+              "check_type": "json_valid",
+              "target_path": "candidate.json",
+              "passed": true,
+              "observed_value": null,
+              "details": "target pass"
+            }
+          ],
+          "summary": "PASS target pass"
+        }
+      ],
+      "blocker_reason": null,
+      "updated_at": "2026-12-25T06:37:47.901535Z"
+    }
+  },
+  "artifacts": {
+    "baseline.json": {
+      "path": "baseline.json",
+      "description": "File checked by independent verification",
+      "produced_by_subtask": "explore",
+      "verified": true,
+      "sha256_hash": "6c3ebfb8dcaed229d47a6bf196e24b6c2eaac67afd2a4fb47d54ae79925ea309",
+      "updated_at": "2026-12-25T06:37:41.507775Z"
+    },
+    "candidate.json": {
+      "path": "candidate.json",
+      "description": "Output verified against original task contract",
+      "produced_by_subtask": "repair",
+      "verified": true,
+      "sha256_hash": "428cbcf188496b940cf7be57e2b813b0d8dc5747a3eabe1b4464b556fd431669",
+      "updated_at": "2026-12-25T06:37:52.828466Z"
+    }
+  },
+  "verified_facts": {
+    "csv_headers": {},
+    "task_acceptance_contract": {
+      "kind": "repository_maintenance_v1",
+      "issue": "Return the number of pages for a record count. A partial final page still counts. No records means zero pages.",
+      "allowed": [
+        "rules.py",
+        "service.py",
+        "notes.py"
+      ],
+      "target": "test_issue.py",
+      "acceptance": "reproduce+target+regression+private",
+      "image": "sha256:0be92e3d24f37b7c603e3021cbf2e83edb5a7c2af0665eb17775295d0590291c",
+      "suite": "aabe7291b64c279504e0800ebb35737aa97a698e74d63dda9b90b011a3b295a2",
+      "max_seconds": 300,
+      "max_tools": 40,
+      "output_json": "candidate.json",
+      "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\phase3\\loop\\L-pages\\workspace",
+      "source_sha256": "6c3ebfb8dcaed229d47a6bf196e24b6c2eaac67afd2a4fb47d54ae79925ea309",
+      "source_path": "baseline.json"
+    }
+  },
+  "facts": {
+    "csv_headers": {},
+    "task_acceptance_contract": {
+      "kind": "repository_maintenance_v1",
+      "issue": "Return the number of pages for a record count. A partial final page still counts. No records means zero pages.",
+      "allowed": [
+        "rules.py",
+        "service.py",
+        "notes.py"
+      ],
+      "target": "test_issue.py",
+      "acceptance": "reproduce+target+regression+private",
+      "image": "sha256:0be92e3d24f37b7c603e3021cbf2e83edb5a7c2af0665eb17775295d0590291c",
+      "suite": "aabe7291b64c279504e0800ebb35737aa97a698e74d63dda9b90b011a3b295a2",
+      "max_seconds": 300,
+      "max_tools": 40,
+      "output_json": "candidate.json",
+      "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\phase3\\loop\\L-pages\\workspace",
+      "source_sha256": "6c3ebfb8dcaed229d47a6bf196e24b6c2eaac67afd2a4fb47d54ae79925ea309",
+      "source_path": "baseline.json"
+    }
+  },
+  "contract_version": 1,
+  "contract_revisions": [],
+  "pending_intervention": null,
+  "human_decisions": [],
+  "created_at": "2026-12-25T06:37:39.197901Z",
+  "updated_at": "2026-12-25T06:37:52.828466Z"
+}

@@ -1,4 +1,5 @@
 import {
+  FolderGit2,
   ArrowUpRight,
   Bell,
   Boxes,
@@ -24,6 +25,7 @@ import { api } from './api';
 import { CommandCentreView } from './components/CommandCentreView';
 import { EngineeringInspector } from './components/EngineeringInspector';
 import { MemoryExplorerView } from './components/MemoryExplorerView';
+import { RepositoryStudio, SoftwareResearch } from './components/RepositoryStudio';
 import { NewRunPanel } from './components/NewRunPanel';
 import { PresentationView } from './components/PresentationView';
 import { RecoveryCentreView } from './components/RecoveryCentreView';
@@ -63,6 +65,7 @@ import type {
 const AgentWorldCanvas = React.lazy(() => import('./components/AgentWorldCanvas'));
 
 type PageId =
+  | 'repository'
   | 'overview'
   | 'world'
   | 'workflows'
@@ -79,6 +82,7 @@ const NAV_ITEMS: Array<{
   icon: React.FC<{ className?: string }>;
 }> = [
   { id: 'overview', label: 'Command Centre', icon: LayoutDashboard },
+  { id: 'repository', label: 'Repository Studio', icon: FolderGit2 },
   { id: 'world', label: 'Agent World', icon: Boxes },
   { id: 'workflows', label: 'Workflows', icon: GitBranch },
   { id: 'memory', label: 'Memory', icon: Database },
@@ -89,6 +93,7 @@ const NAV_ITEMS: Array<{
 ];
 
 const PAGE_TITLES: Record<PageId, { title: string }> = {
+  repository: { title: 'Repository Studio' },
   overview: {
     title: 'Command Centre',
   },
@@ -474,6 +479,11 @@ export const App: React.FC = () => {
       };
 
       const knownTypes = [
+        'repository_index',
+        'candidate_published',
+        'repair_attempt',
+        'repair_revision',
+        'repository_check',
         'journal_reconciled_verified',
         'human_approval_required',
         'task_initialized',
@@ -539,7 +549,7 @@ export const App: React.FC = () => {
     setRuns((prev) => [created, ...prev.filter((r) => r.run_id !== created.run_id)]);
     jumpTo(undefined);
     setSelectedRunId(created.run_id);
-    navigateTo('world');
+    navigateTo(created.domain === 'repository_maintenance_v1' ? 'repository' : 'world');
     pushToast('success', 'Workflow Started', `${created.run_id} (${created.domain})`);
   };
 
@@ -567,7 +577,7 @@ export const App: React.FC = () => {
       reload();
       const updated = await api.listRuns();
       setRuns(updated);
-      pushToast('warning', 'Run Cancelled', `${selectedRunId} marked cancelled in authoritative store.`);
+      pushToast('warning', 'Cancellation requested', 'Wait for the worker to confirm its terminal status.');
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to cancel run';
       setApiError(msg);
@@ -938,6 +948,9 @@ export const App: React.FC = () => {
           </div>
           {!selectedRunId || ready || ['research', 'settings', 'new_run', 'runs'].includes(page) ? (
             <>
+              {page === 'repository' && <RepositoryStudio key={selectedRunId ?? 'empty'}
+                run={activeMeta} events={projection.events} onStart={handleRunStarted}
+                ready={!!modelStatus?.model_available} onWorld={() => choose('world')} />}
               {page === 'overview' && (
                 <CommandCentreView
                   runs={runs}
@@ -1058,11 +1071,11 @@ export const App: React.FC = () => {
               )}
 
               {page === 'research' && (
-                <ResearchAnalyticsView
+                <><SoftwareResearch/><ResearchAnalyticsView
                   benchmarks={benchmarks}
                   phase2Benchmarks={phase2Benchmarks}
                   onNotify={(title, detail) => pushToast('info', title, detail)}
-                />
+                /></>
               )}
 
               {page === 'runs' && (
@@ -1100,12 +1113,12 @@ export const App: React.FC = () => {
               )}
 
               {page === 'new_run' && (
-                <NewRunPanel
+                <><button className="btn primary mb-4" onClick={()=>choose('repository')}><FolderGit2/> Repair a Python repository</button><NewRunPanel
                   domains={domains}
                   scenarios={scenarios}
                   modelStatus={modelStatus}
                   onRunStarted={handleRunStarted}
-                />
+                /></>
               )}
             </>
           ) : (

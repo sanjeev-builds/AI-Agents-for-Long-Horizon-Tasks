@@ -36,6 +36,8 @@ PHASE2_LIVE_SLICE_PATH = Path("benchmarks") / "phase2" / "results" / "live_llm_s
 
 def build_router(manager: RunManager) -> APIRouter:
     router = APIRouter(prefix="/api/v1", tags=["aaflht-v1"])
+    from api.repository_runs import register
+    register(router, manager)
 
     @router.get("/health", response_model=HealthResponse)
     def health() -> HealthResponse:

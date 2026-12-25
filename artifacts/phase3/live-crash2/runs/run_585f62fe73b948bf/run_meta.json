@@ -1,0 +1,21 @@
+{
+  "run_id": "run_585f62fe73b948bf",
+  "task_id": "run_585f62fe73b948bf",
+  "domain": "repository_maintenance_v1",
+  "execution_mode": "live",
+  "scenario_id": null,
+  "user_goal": "A percentage discount must decrease the order price. Fix the calculation.",
+  "run_status": "completed",
+  "overall_status": "completed",
+  "model_name": "qwen2.5:7b",
+  "plan_version": 1,
+  "total_rounds": 3,
+  "total_tool_calls": 10,
+  "replan_count": 0,
+  "verified_requirements": 4,
+  "total_requirements": 4,
+  "created_at": "2026-12-25T11:17:17.656041Z",
+  "completed_at": "2026-12-25T11:17:30.969226Z",
+  "elapsed_seconds": null,
+  "error": null
+}

@@ -43,7 +43,15 @@ async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   return (await resp.json()) as T;
 }
 
+export type RepoOption = {key:string; issue:string; target:string; difficulty:string; allowed?:string[]}
+export type Snapshot = {baseline:Record<string,string>; candidate:Record<string,string>; patch:string; verified:boolean}
+export type SoftwareTrial = {id:string; configuration:string; case:string; verified:boolean; claims:number; difficulty:string; status:string; tools:number; seconds:number; verification_seconds:number; prompt_tokens:number; output_tokens:number; replans:number; preserved:number; repeated:number; rejected_claims:number; checks:Record<string,string>}
 export const api = {
+  repositories: () => fetchJson<{image:string|null;items:RepoOption[]}>(API_BASE+'/repositories'),
+  launchRepair: (key:string,issue:string,seconds:number,tools:number) =>
+    fetchJson<RunSummary>(API_BASE+'/repositories',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,issue,seconds,tools})}),
+  repository: (id:string) => fetchJson<Snapshot>(API_BASE+'/runs/'+encodeURIComponent(id)+'/repository'),
+  softwareTrials: () => fetchJson<SoftwareTrial[]>(API_BASE+'/benchmarks/software'),
   getHealth: () => fetchJson<HealthResponse>(`${API_BASE}/health`),
   getModelStatus: () => fetchJson<ModelStatusResponse>(`${API_BASE}/model/status`),
   getDomains: () => fetchJson<DomainsResponse>(`${API_BASE}/domains`),

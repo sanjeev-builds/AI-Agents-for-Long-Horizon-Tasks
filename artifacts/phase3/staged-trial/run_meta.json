@@ -1,0 +1,21 @@
+{
+  "run_id": "run_75c80cc0015e469f",
+  "task_id": "run_75c80cc0015e469f",
+  "domain": "repository_maintenance_v1",
+  "execution_mode": "live",
+  "scenario_id": null,
+  "user_goal": "Refunds must reduce the receipt balance. Preserve validation and formatting.",
+  "run_status": "blocked",
+  "overall_status": "blocked",
+  "model_name": "qwen2.5:7b",
+  "plan_version": 3,
+  "total_rounds": 6,
+  "total_tool_calls": 18,
+  "replan_count": 2,
+  "verified_requirements": 3,
+  "total_requirements": 4,
+  "created_at": "2026-12-25T11:24:34.188145Z",
+  "completed_at": "2026-12-25T11:25:00.156035Z",
+  "elapsed_seconds": 25.95299999997951,
+  "error": null
+}

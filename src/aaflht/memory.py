@@ -466,6 +466,26 @@ class ContextBuilder:
             raise ValueError("max_chars must be at least 400.")
         self.max_chars = max_chars
 
+    def repository_context(self, index, issue, allowed, target, feedback, history, verified):
+        """Only bounded public data is included. Keep private evaluation outside this API."""
+        ranked, _ = index.rank(issue)
+        context = dict(issue=issue, feedback=feedback[-1000:], previous=history[-900:],
+                       verified=str(verified)[:450], excerpts=[])
+        for path in [target, *(k for k in ranked if k in allowed)]:
+            lines = index.files[path].splitlines()
+            anchor = next((n for n, line in enumerate(lines) if any(
+                w in line.lower() for w in issue.lower().split() if len(w) >= 5)), 0)
+            start = max(1, anchor - 12)
+            entry = dict(path=path, start=start, sha256=hashlib.sha256(index.files[path].encode()).hexdigest(),
+                         editable=path in allowed, text=index.read(path, start, start+65))
+            context["excerpts"].append(entry)
+            if len(json.dumps(context)) > self.max_chars:
+                context["excerpts"].pop()
+        result = json.dumps(context)
+        if len(result) > self.max_chars or not any(e["editable"] for e in context["excerpts"]):
+            raise ValueError("Insufficient context budget")
+        return result
+
     def build(
         self,
         *,

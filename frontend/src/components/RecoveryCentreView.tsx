@@ -54,7 +54,7 @@ export function RecoveryCentreView({
     request = recovery?.pending_intervention;
   const current = index < 0 ? cp.length - 1 : index,
     point = cp[current];
-  const resume =
+  const resume = r?.domain === 'repository_maintenance_v1' ? r.run_status==='interrupted' && !!point :
     !!r &&
     !!point &&
     !!recovery &&

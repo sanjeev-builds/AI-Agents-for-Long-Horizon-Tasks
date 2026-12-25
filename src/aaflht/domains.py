@@ -1,7 +1,7 @@
 """
 Phase II-E: Pluggable Multi-Domain Verification & Contract Registry.
 
-Provides a unified `DomainRegistry` supporting 4 bounded, deterministically
+Provides a unified `DomainRegistry` supporting bounded, deterministically
 verifiable domains with explicit separation of verification layers:
   1. Structural validation
   2. Deterministic semantic validation
@@ -31,6 +31,7 @@ from aaflht.schemas import (
     ControlledCodeTaskContract,
     ControlledCodeTaskSpec,
     GoalVerification,
+    RepositorySpec,
     RevenueTaskContract,
     RevenueTaskSpec,
     StructuredDocTaskContract,
@@ -427,7 +428,7 @@ def verify_controlled_code_contract(
 class DomainRegistry:
     """Central registry describing all supported AAFLHT verification domains."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, include_repository: bool = False) -> None:
         docker_ok, docker_note = probe_docker_availability()
         self._descriptors: dict[str, DomainDescriptor] = {
             "revenue_v1": DomainDescriptor(
@@ -471,6 +472,17 @@ class DomainRegistry:
             ),
         }
 
+        # Preserve the four-domain legacy form API. Repository intake requires a separate suite.
+        if include_repository:
+            self._descriptors["repository_maintenance_v1"] = DomainDescriptor(
+                kind="repository_maintenance_v1", display_name="Python repository repair",
+                description="Bounded local snapshot, public tests and private input/output oracle",
+                permitted_tools=["index", "search", "read", "pytest", "apply_edits"],
+                verification_layers=["baseline", "target", "regression", "private", "snapshot"],
+                security_policy="Docker only. No shell or mutable tests.",
+                deterministic_scope_note="Python projects with declared tests and JSON-callable entry points.",
+            )
+
     def list_domains(self) -> list[DomainDescriptor]:
         return list(self._descriptors.values())
 
@@ -488,5 +500,6 @@ class DomainRegistry:
                 StructuredJsonTaskSpec,
                 StructuredDocTaskSpec,
                 ControlledCodeTaskSpec,
+                RepositorySpec,
             ),
         )

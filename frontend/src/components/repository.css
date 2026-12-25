@@ -1,0 +1,38 @@
+.repo{display:grid;gap:16px;min-width:0;--line:var(--border-subtle);--paper:var(--bg-surface)}
+.repo>*{min-width:0}.repo h2{font-size:1.23rem;line-height:1.35;font-weight:580;max-width:72ch;margin:6px 0}
+.repo h3,.repo h2,.repo a,.repoLabel,.repoLine,.repo nav,.repoFlow>div,.links>div,.repoGrid aside button{display:flex;gap:10px;align-items:center}
+.repoLine{flex-wrap:wrap}.repoLine>:first-child{flex:1;min-width:160px}
+.repoLabel{color:var(--brand);font-weight:600;font-size:13px}.repo p,.repo small,.repo label,.repoFlow span,.repo details{color:var(--text-secondary)}
+.repo .pass,.repo .pass svg,.repo .insert,.repo em{color:var(--good)}.repo .fail,.repo .fail svg,.repo .remove,.repo [role=alert]{color:var(--bad)}
+.repoFlow,.repoGrid{display:grid;border:1px solid var(--line);border-radius:12px;background:var(--paper);overflow:hidden}
+.repoFlow{grid-template-columns:repeat(4,1fr)}.repoFlow>div{padding:15px 18px;border-left:1px solid var(--line)}
+.repoFlow strong,.repo label span{display:block;font-size:15px;margin-top:3px;color:var(--text-primary)}
+.repoGrid{grid-template-columns:minmax(180px,21%) minmax(0,1fr);min-height:290px}
+.repoGrid aside{border-right:1px solid var(--line);padding:12px 8px;overflow:auto}
+.repoGrid aside button,.repoGrid aside label{padding:9px 12px;width:100%;border-radius:6px}
+.repoGrid aside label{flex-wrap:nowrap;border:1px solid var(--line);margin-bottom:10px}
+.repoGrid aside input{background:transparent;min-width:0;width:100%}
+.repoGrid aside small{display:block;padding:16px 12px}.repoGrid aside em{margin-left:auto}
+.repoGrid button:hover,.repoGrid [aria-pressed=true]{background:var(--bg-elevated)}
+.repoGrid nav{padding:6px;gap:2px;overflow:auto;border-bottom:1px solid var(--line)}
+.repoGrid nav button,.links button{padding:8px 14px;border-radius:5px;font-weight:550}
+.repoGrid nav [aria-pressed=true]{color:var(--brand)}.strip,.repoGrid article>p,.repoProof,.links{padding:14px 18px}
+.repo pre{font:14px/1.8 Consolas,monospace;overflow:auto;max-height:420px;tab-size:4;padding:10px 0;background:var(--bg-canvas)}
+.sourceLines div{min-width:max-content;padding-right:20px}.sourceLines .lineNo{display:inline-block;text-align:right;color:var(--text-muted);width:44px;font-style:normal;margin-right:16px}
+.sourceLines b{font-weight:500;color:var(--violet)}.insert{background:#18b78412}.remove{background:#e3445b12}
+.repoProof code{display:block;color:var(--blue);font-size:13px;word-break:break-all}
+.repoProof>*,.links>div{margin-bottom:10px}.links>div{flex-wrap:wrap}.links button{border:1px solid var(--line)}
+.repo summary{cursor:pointer;padding:12px 0}.repo details{border-top:1px solid var(--line);margin-top:10px}
+.repoGrid details{padding:0 16px}.launchRepo,.consoleRepo,.researchRepo{padding:18px 22px}
+.launchRepo .repoLine{margin:16px 0;gap:24px;align-items:end}.launchRepo select{display:block;width:100%;margin-top:4px}
+.repoTable{max-height:320px;overflow:auto}.repoTable table{width:100%;text-align:left;white-space:nowrap}
+.repoTable :is(th,td){padding:8px 12px;border-bottom:1px solid var(--line)}
+.researchRepo{margin-bottom:18px;display:block}.researchRepo>summary{font-size:17px;font-weight:600}.researchRepo .repoLine{margin:12px 0}
+@media(max-width:800px){.repoFlow{grid-template-columns:1fr 1fr}.repoGrid{grid-template-columns:100%}.repoGrid aside{max-height:170px;border-bottom:1px solid var(--line)}.repoFlow>div{padding:10px;font-size:12px}.launchRepo .repoLine{gap:12px}.repo header.repoLine>:first-child{flex-basis:100%}}
+.armStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:16px;margin:18px 0}
+.armStats>div{display:grid;gap:6px;grid-template-columns:1.25rem 1fr}
+.armStats b{color:var(--brand)}.armStats strong{font-size:16px}.armStats meter,.armStats small{grid-column:1/-1}
+.armStats meter{width:100%;height:10px;background:none;appearance:none}
+.armStats meter::-webkit-meter-bar{background:var(--bg-elevated);border:0;border-radius:3px}
+.armStats meter::-webkit-meter-optimum-value{background:var(--teal)}
+.repoTable thead th{position:sticky;top:0;background:var(--bg-elevated)}

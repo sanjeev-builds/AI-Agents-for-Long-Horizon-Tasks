@@ -81,13 +81,14 @@ class RunSummary(BaseModel):
 
     run_id: str
     task_id: str
-    domain: DomainKind
+    domain: Literal['revenue_v1', 'structured_json_v1', 'repository_maintenance_v1']
     execution_mode: ExecutionMode
     scenario_id: str | None = None
     user_goal: str
     run_status: Literal[
         "queued",
         "running",
+        "interrupted",
         "paused",
         "clarification_required",
         "approval_required",

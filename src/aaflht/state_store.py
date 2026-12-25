@@ -54,6 +54,7 @@ from aaflht.schemas import (
     ArtifactRecord,
     ContractRevisionRecord,
     ControlledCodeTaskContract,
+    RepositoryContract,
     ExecutionReport,
     HumanDecision,
     InterventionRequest,
@@ -315,6 +316,36 @@ class TaskStateStore:
                             loaded.requirements[req_id].status = RequirementStatus.UNTRUSTED
                         if loaded.overall_status == TaskOverallStatus.COMPLETED:
                             loaded.overall_status = TaskOverallStatus.IN_PROGRESS
+            if isinstance(loaded.acceptance_contract, RepositoryContract):
+                from aaflht.repository import Repository
+                contract = loaded.acceptance_contract
+                repo = Repository(contract.workspace_root)
+                try:
+                    repo.load(True)
+                    if not _contract_sources_intact_on_disk(contract):
+                        raise ValueError("Baseline changed")
+                    if "candidate.json" in loaded.artifacts:
+                        repo.validate(contract)
+                except (OSError, ValueError, SyntaxError, KeyError, TypeError):
+                    for path in ("baseline.json", "candidate.json"):
+                        if path in loaded.artifacts:
+                            art = loaded.artifacts[path]
+                            if path == "baseline.json" and _contract_sources_intact_on_disk(contract):
+                                try:
+                                    repo.load(True)
+                                    continue
+                                except (OSError, ValueError, KeyError, TypeError):
+                                    pass
+                            art.verified = False
+                            invalidated_artifacts.add(path)
+                    for req in loaded.requirements.values():
+                        if req.status == RequirementStatus.COMPLETED and (
+                            "baseline.json" in invalidated_artifacts or req.subtask_id == "repair"
+                        ):
+                            req.status = RequirementStatus.UNTRUSTED
+                    loaded.goal_verification = None
+                    if loaded.overall_status == TaskOverallStatus.COMPLETED:
+                        loaded.overall_status = TaskOverallStatus.IN_PROGRESS
             # Cascade-invalidate any COMPLETED downstream dependent if an upstream dependency
             # or artifact_dependency was invalidated on load (Phase 03 + Phase II-A DAG integrity).
             invalidated_ids = {
@@ -397,6 +428,7 @@ class TaskStateStore:
         plan: TaskPlan,
         *,
         is_replan: bool = False,
+        reuse_verified: bool = True,
         caller_role: str = "orchestrator",
     ) -> TaskState:
         """
@@ -409,6 +441,13 @@ class TaskStateStore:
         self._assert_orchestrator_authority(caller_role)
         state = self._require_loaded_state()
 
+        if is_replan and not reuse_verified:
+            # Explicit full-replay ablation. Only clear progress after the authoritative reload.
+            if not isinstance(state.acceptance_contract, RepositoryContract) or state.goal_verification:
+                raise StateStoreError("Full replay requires an open repository contract")
+            state.requirements.clear()
+            state.artifacts.clear()
+            state.milestones.clear()
         updated_requirements: dict[str, RequirementRecord] = {}
         completed_by_req_id: dict[str, RequirementRecord] = {}
 
@@ -699,6 +738,18 @@ class TaskStateStore:
                     or not goal.output_sha256
                     or compute_sha256(resolve_workspace_path(root, contract.output_json)) != goal.output_sha256):
                 raise UnverifiedCompletionError("Contract files changed before completion commit")
+            if isinstance(contract, RepositoryContract):
+                from aaflht.repository import Repository
+                Repository(root).validate(contract)
+                required = {"explore", "reproduce", "investigate", "repair"}
+                if not required.issubset(state.requirements) or any(
+                    state.requirements[k].status != RequirementStatus.COMPLETED for k in required
+                ):
+                    raise UnverifiedCompletionError("Missing repository obligations")
+                if [r.details for r in goal.verification.check_results] != [
+                    "reproduced", "target", "regression", "private", "snapshot"
+                ]:
+                    raise UnverifiedCompletionError("Incomplete repository evaluation")
             existing = state.artifacts.get(contract.output_json)
             state.artifacts[contract.output_json] = ArtifactRecord(
                 path=contract.output_json,

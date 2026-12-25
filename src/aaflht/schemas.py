@@ -617,14 +617,39 @@ class ControlledCodeTaskContract(ControlledCodeTaskSpec):
         return hashlib.sha256(self.model_dump_json().encode("utf-8")).hexdigest()
 
 
+class RepositorySpec(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    kind: Literal["repository_maintenance_v1"] = "repository_maintenance_v1"
+    issue: str = Field(min_length=5, max_length=1200)
+    allowed: tuple[str, ...] = Field(min_length=1, max_length=32)
+    target: str
+    acceptance: Literal["reproduce+target+regression+private"] = "reproduce+target+regression+private"
+    image: str = Field(pattern=r"^sha256:[a-f0-9]{64}$")
+    suite: str = Field(pattern=r"^[a-f0-9]{64}$")
+    max_seconds: int = Field(default=300, ge=30, le=900)
+    max_tools: int = Field(default=40, ge=6, le=80)
+    output_json: Literal["candidate.json"] = "candidate.json"
+
+
+class RepositoryContract(RepositorySpec):
+    workspace_root: str
+    source_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    source_path: Literal["baseline.json"] = "baseline.json"
+
+    def fingerprint(self):
+        return hashlib.sha256(self.model_dump_json().encode()).hexdigest()
+
+
 TaskSpecUnion = (
-    RevenueTaskSpec
+    RepositorySpec
+    | RevenueTaskSpec
     | StructuredJsonTaskSpec
     | StructuredDocTaskSpec
     | ControlledCodeTaskSpec
 )
 TaskContractUnion = (
-    RevenueTaskContract
+    RepositoryContract
+    | RevenueTaskContract
     | StructuredJsonTaskContract
     | StructuredDocTaskContract
     | ControlledCodeTaskContract
@@ -698,7 +723,8 @@ class TaskState(BaseModel):
     task_id: str = Field(..., min_length=1)
     user_goal: str = Field(..., min_length=1)
     acceptance_contract: (
-        RevenueTaskContract
+        RepositoryContract
+        | RevenueTaskContract
         | StructuredJsonTaskContract
         | StructuredDocTaskContract
         | ControlledCodeTaskContract

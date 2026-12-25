@@ -111,7 +111,8 @@ export default function AgentWorldCanvas({
   );
   useEffect(() => {
     if (present) {
-      follow(true);
+      follow(false);
+      scene.current?.fit();
       open(false);
       list(false);
     } else {

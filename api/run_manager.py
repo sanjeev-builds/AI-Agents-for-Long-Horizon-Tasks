@@ -141,6 +141,7 @@ class RunManager:
         self._meta_cache: dict[str, RunSummary] = {}
         self._channels: dict[str, _RunChannel] = {}
         self._active_runs: set[str] = set()
+        self.repository_cancels: dict[str, threading.Event] = {}
 
     def shutdown(self) -> None:
         self._executor.shutdown(wait=False, cancel_futures=True)
@@ -265,8 +266,16 @@ class RunManager:
 
     def _refresh_summary_from_state(self, run_dir: Path, meta: RunSummary) -> RunSummary:
         st, _ = self._load_state_dict(run_dir)
+        if meta.domain == "repository_maintenance_v1" and meta.run_id not in self._active_runs:
+            from api.repository_runs import interrupted
+            if interrupted(run_dir, meta):
+                meta = meta.model_copy(update={"run_status": "interrupted"})
         if st is None:
+            if meta.domain == "repository_maintenance_v1" and meta.run_status == "completed":
+                return meta.model_copy(update={"run_status": "blocked", "error": "Repository state unavailable"})
             return meta
+        if meta.domain == "repository_maintenance_v1" and meta.run_status == "completed" and st.overall_status.value != "completed":
+            meta = meta.model_copy(update={"run_status": "blocked", "error": "Repository verification invalidated"})
         verified_reqs = sum(1 for r in st.requirements.values() if r.status.value == "completed")
         update: dict[str, Any] = {
             "overall_status": st.overall_status.value,
@@ -527,6 +536,10 @@ class RunManager:
         ws_dir = run_dir / "workspace"
         if not ws_dir.exists():
             return []
+        meta = self._read_meta(run_dir)
+        if meta and meta.domain == 'repository_maintenance_v1':
+            # Only the repository endpoint exposes validated snapshots, never orphan generations.
+            return []
         st, _ = self._load_state_dict(run_dir)
         contract_output = (
             st.acceptance_contract.output_json
@@ -537,6 +550,8 @@ class RunManager:
 
         items: list[ArtifactItem] = []
         for fpath in sorted(ws_dir.rglob("*")):
+            if fpath.is_symlink() or not fpath.resolve().is_relative_to(ws_dir.resolve()):
+                continue
             if not fpath.is_file() or fpath.name in INTERNAL_FILES:
                 continue
             rel = fpath.relative_to(ws_dir).as_posix()
@@ -676,7 +691,7 @@ class RunManager:
         run_dir = self._run_dir(run_id)
         if self._read_meta(run_dir) is None:
             return None
-        db_path = run_dir / "memory.sqlite"
+        db_path = run_dir / ('memory.db' if (run_dir/'memory.db').exists() else 'memory.sqlite')
         if not db_path.exists():
             return {"run_id": run_id, "count": 0, "records": []}
         recs = MemoryStore(db_path).list_for_run(run_id, include_invalidated=True)
@@ -690,7 +705,7 @@ class RunManager:
         run_dir = self._run_dir(run_id)
         if self._read_meta(run_dir) is None:
             return None
-        db_path = run_dir / "checkpoints.sqlite"
+        db_path = run_dir / ('checkpoints.db' if (run_dir/'checkpoints.db').exists() else 'checkpoints.sqlite')
         if not db_path.exists():
             return {"run_id": run_id, "checkpoints": [], "journal": []}
         mgr = CheckpointManager(db_path)
@@ -755,6 +770,12 @@ class RunManager:
         meta = self._read_meta(run_dir)
         if meta is None:
             return None
+        if meta.domain == "repository_maintenance_v1":
+            with self._lock:
+                event = self.repository_cancels.get(run_id)
+                if event:
+                    event.set()
+            return meta
         state_path = run_dir / "task_state.json"
         if state_path.exists():
             store = TaskStateStore(state_path)
@@ -816,6 +837,9 @@ class RunManager:
         meta = self._read_meta(run_dir)
         if meta is None:
             return None
+        if meta.domain == "repository_maintenance_v1":
+            from api.repository_runs import resume
+            return resume(self, run_dir, meta)
         ws_dir = run_dir / "workspace"
         cp_path = run_dir / "checkpoints.sqlite"
         if not cp_path.exists():

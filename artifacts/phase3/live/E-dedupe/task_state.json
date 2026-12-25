@@ -1,0 +1,709 @@
+{
+  "task_id": "E-dedupe",
+  "user_goal": "Deduplicate labels case-insensitively, trimming whitespace. Keep first spelling and order, omit empty labels.",
+  "acceptance_contract": {
+    "kind": "repository_maintenance_v1",
+    "issue": "Deduplicate labels case-insensitively, trimming whitespace. Keep first spelling and order, omit empty labels.",
+    "allowed": [
+      "rules.py",
+      "notes.py",
+      "service.py"
+    ],
+    "target": "test_issue.py",
+    "acceptance": "reproduce+target+regression+private",
+    "image": "sha256:0be92e3d24f37b7c603e3021cbf2e83edb5a7c2af0665eb17775295d0590291c",
+    "suite": "c1752af0a39d0ec1ae1bbbc9f9935d777e6fc4d84081006c5906203408ca8b49",
+    "max_seconds": 300,
+    "max_tools": 40,
+    "output_json": "candidate.json",
+    "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\phase3\\live\\E-dedupe\\workspace",
+    "source_sha256": "d85c396f133d74b43544984a68c9037f185c2082834e4911a052e7edce45e694",
+    "source_path": "baseline.json"
+  },
+  "goal_verification": null,
+  "overall_status": "blocked",
+  "plan_version": 3,
+  "replan_count": 2,
+  "total_rounds": 6,
+  "total_tool_calls": 13,
+  "milestones": {
+    "m_explore": {
+      "milestone_id": "m_explore",
+      "title": "Map Python imports and public tests",
+      "description": "Map Python imports and public tests",
+      "depends_on": [],
+      "required": true,
+      "expected_deliverables": [],
+      "status": "completed",
+      "subtask_ids": [
+        "explore"
+      ],
+      "refined": true,
+      "plan_version": 1,
+      "updated_at": "2026-12-25T06:19:30.845350Z"
+    },
+    "m_reproduce": {
+      "milestone_id": "m_reproduce",
+      "title": "Reproduce the reported failure",
+      "description": "Reproduce the reported failure",
+      "depends_on": [
+        "m_explore"
+      ],
+      "required": true,
+      "expected_deliverables": [],
+      "status": "completed",
+      "subtask_ids": [
+        "reproduce"
+      ],
+      "refined": true,
+      "plan_version": 1,
+      "updated_at": "2026-12-25T06:19:30.845350Z"
+    },
+    "m_investigate": {
+      "milestone_id": "m_investigate",
+      "title": "Locate the affected functions",
+      "description": "Locate the affected functions",
+      "depends_on": [
+        "m_reproduce"
+      ],
+      "required": true,
+      "expected_deliverables": [],
+      "status": "completed",
+      "subtask_ids": [
+        "investigate"
+      ],
+      "refined": true,
+      "plan_version": 1,
+      "updated_at": "2026-12-25T06:19:30.845350Z"
+    },
+    "m_repair": {
+      "milestone_id": "m_repair",
+      "title": "Edit source and verify the candidate",
+      "description": "Edit source and verify the candidate",
+      "depends_on": [
+        "m_investigate"
+      ],
+      "required": true,
+      "expected_deliverables": [],
+      "status": "blocked",
+      "subtask_ids": [
+        "repair"
+      ],
+      "refined": true,
+      "plan_version": 1,
+      "updated_at": "2026-12-25T06:19:30.845350Z"
+    }
+  },
+  "requirements": {
+    "explore": {
+      "subtask_id": "explore",
+      "requirement_id": "req_9f67c80854283209",
+      "milestone_id": "m_explore",
+      "depends_on": [],
+      "artifact_dependencies": [],
+      "required": true,
+      "max_attempts": null,
+      "plan_version": 1,
+      "title": "Map Python imports and public tests",
+      "description": "Map Python imports and public tests for test_issue.py",
+      "status": "completed",
+      "acceptance_criteria": [
+        {
+          "check_type": "json_valid",
+          "target_path": "baseline.json",
+          "expected_value": null,
+          "description": "Map Python imports and public tests for test_issue.py"
+        }
+      ],
+      "attempts": 1,
+      "last_execution_report": {
+        "budget_exceeded_reason": null,
+        "subtask_id": "explore",
+        "claimed_success": true,
+        "tool_calls": [
+          {
+            "tool_name": "list_repository",
+            "arguments": {},
+            "output": "['notes.py', 'rules.py', 'service.py', 'test_existing.py', 'test_issue.py']",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:19:09.199724Z"
+          },
+          {
+            "tool_name": "inspect_imports",
+            "arguments": {},
+            "output": "{'notes.py': {'module': 'notes', 'definitions': {'normalize_note': 1}, 'references': ['s'], 'imports': [], 'dependencies': [], 'test': False}, 'rules.py': {'module': 'rules', 'definitions': {'dedupe': 1}, 'references': ['labels', 'set', 'sorted'], 'imports': [], 'dependencies': [], 'test': False}, 'service.py': {'module': 'service', 'definitions': {'submit': 3}, 'references': ['args', 'dedupe'], '",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:19:09.200725Z"
+          },
+          {
+            "tool_name": "rank_files",
+            "arguments": {},
+            "output": "['rules.py', 'notes.py', 'service.py', 'test_existing.py', 'test_issue.py']",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:19:09.201725Z"
+          }
+        ],
+        "output_summary": "Map Python imports and public tests",
+        "blocker_reason": null,
+        "discovered_facts": {},
+        "produced_artifacts": [],
+        "completed_at": "2026-12-25T06:19:09.202727Z"
+      },
+      "attempt_history": [
+        {
+          "budget_exceeded_reason": null,
+          "subtask_id": "explore",
+          "claimed_success": true,
+          "tool_calls": [
+            {
+              "tool_name": "list_repository",
+              "arguments": {},
+              "output": "['notes.py', 'rules.py', 'service.py', 'test_existing.py', 'test_issue.py']",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:19:09.199724Z"
+            },
+            {
+              "tool_name": "inspect_imports",
+              "arguments": {},
+              "output": "{'notes.py': {'module': 'notes', 'definitions': {'normalize_note': 1}, 'references': ['s'], 'imports': [], 'dependencies': [], 'test': False}, 'rules.py': {'module': 'rules', 'definitions': {'dedupe': 1}, 'references': ['labels', 'set', 'sorted'], 'imports': [], 'dependencies': [], 'test': False}, 'service.py': {'module': 'service', 'definitions': {'submit': 3}, 'references': ['args', 'dedupe'], '",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:19:09.200725Z"
+            },
+            {
+              "tool_name": "rank_files",
+              "arguments": {},
+              "output": "['rules.py', 'notes.py', 'service.py', 'test_existing.py', 'test_issue.py']",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:19:09.201725Z"
+            }
+          ],
+          "output_summary": "Map Python imports and public tests",
+          "blocker_reason": null,
+          "discovered_facts": {},
+          "produced_artifacts": [],
+          "completed_at": "2026-12-25T06:19:09.202727Z"
+        }
+      ],
+      "verification_evidence": {
+        "subtask_id": "explore",
+        "verified_at": "2026-12-25T06:19:09.232964Z",
+        "passed": true,
+        "check_results": [
+          {
+            "check_type": "file_unchanged",
+            "target_path": "baseline.json",
+            "passed": true,
+            "observed_value": null,
+            "details": "Indexed rules.py, notes.py, service.py, test_existing.py, test_issue.py"
+          }
+        ],
+        "summary": "PASS Indexed rules.py, notes.py, service.py, test_existing.py, test_issue.py"
+      },
+      "verification_history": [
+        {
+          "subtask_id": "explore",
+          "verified_at": "2026-12-25T06:19:09.232964Z",
+          "passed": true,
+          "check_results": [
+            {
+              "check_type": "file_unchanged",
+              "target_path": "baseline.json",
+              "passed": true,
+              "observed_value": null,
+              "details": "Indexed rules.py, notes.py, service.py, test_existing.py, test_issue.py"
+            }
+          ],
+          "summary": "PASS Indexed rules.py, notes.py, service.py, test_existing.py, test_issue.py"
+        }
+      ],
+      "blocker_reason": null,
+      "updated_at": "2026-12-25T06:19:09.265219Z"
+    },
+    "reproduce": {
+      "subtask_id": "reproduce",
+      "requirement_id": "req_9f67c80854283209",
+      "milestone_id": "m_reproduce",
+      "depends_on": [
+        "explore"
+      ],
+      "artifact_dependencies": [],
+      "required": true,
+      "max_attempts": null,
+      "plan_version": 1,
+      "title": "Reproduce the reported failure",
+      "description": "Reproduce the reported failure for test_issue.py",
+      "status": "completed",
+      "acceptance_criteria": [
+        {
+          "check_type": "json_valid",
+          "target_path": "baseline.json",
+          "expected_value": null,
+          "description": "Reproduce the reported failure for test_issue.py"
+        }
+      ],
+      "attempts": 1,
+      "last_execution_report": {
+        "budget_exceeded_reason": null,
+        "subtask_id": "reproduce",
+        "claimed_success": true,
+        "tool_calls": [
+          {
+            "tool_name": "read_test",
+            "arguments": {
+              "path": "test_issue.py"
+            },
+            "output": "from service import submit\n\ndef test_dedupe_issue():\n    assert submit(*[['b', 'B', 'a']]) == ['b', 'a']",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:19:09.492964Z"
+          }
+        ],
+        "output_summary": "Reproduce the reported failure",
+        "blocker_reason": null,
+        "discovered_facts": {},
+        "produced_artifacts": [],
+        "completed_at": "2026-12-25T06:19:09.493963Z"
+      },
+      "attempt_history": [
+        {
+          "budget_exceeded_reason": null,
+          "subtask_id": "reproduce",
+          "claimed_success": true,
+          "tool_calls": [
+            {
+              "tool_name": "read_test",
+              "arguments": {
+                "path": "test_issue.py"
+              },
+              "output": "from service import submit\n\ndef test_dedupe_issue():\n    assert submit(*[['b', 'B', 'a']]) == ['b', 'a']",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:19:09.492964Z"
+            }
+          ],
+          "output_summary": "Reproduce the reported failure",
+          "blocker_reason": null,
+          "discovered_facts": {},
+          "produced_artifacts": [],
+          "completed_at": "2026-12-25T06:19:09.493963Z"
+        }
+      ],
+      "verification_evidence": {
+        "subtask_id": "reproduce",
+        "verified_at": "2026-12-25T06:19:11.521068Z",
+        "passed": true,
+        "check_results": [
+          {
+            "check_type": "file_unchanged",
+            "target_path": "baseline.json",
+            "passed": true,
+            "observed_value": null,
+            "details": "assertion failure"
+          }
+        ],
+        "summary": "PASS assertion failure"
+      },
+      "verification_history": [
+        {
+          "subtask_id": "reproduce",
+          "verified_at": "2026-12-25T06:19:11.521068Z",
+          "passed": true,
+          "check_results": [
+            {
+              "check_type": "file_unchanged",
+              "target_path": "baseline.json",
+              "passed": true,
+              "observed_value": null,
+              "details": "assertion failure"
+            }
+          ],
+          "summary": "PASS assertion failure"
+        }
+      ],
+      "blocker_reason": null,
+      "updated_at": "2026-12-25T06:19:11.557227Z"
+    },
+    "investigate": {
+      "subtask_id": "investigate",
+      "requirement_id": "req_9f67c80854283209",
+      "milestone_id": "m_investigate",
+      "depends_on": [
+        "reproduce"
+      ],
+      "artifact_dependencies": [],
+      "required": true,
+      "max_attempts": null,
+      "plan_version": 1,
+      "title": "Locate the affected functions",
+      "description": "Locate the affected functions for test_issue.py",
+      "status": "completed",
+      "acceptance_criteria": [
+        {
+          "check_type": "json_valid",
+          "target_path": "baseline.json",
+          "expected_value": null,
+          "description": "Locate the affected functions for test_issue.py"
+        }
+      ],
+      "attempts": 1,
+      "last_execution_report": {
+        "budget_exceeded_reason": null,
+        "subtask_id": "investigate",
+        "claimed_success": true,
+        "tool_calls": [
+          {
+            "tool_name": "locate_definitions",
+            "arguments": {
+              "path": "rules.py"
+            },
+            "output": "{'dedupe': 1}",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:19:11.804635Z"
+          },
+          {
+            "tool_name": "read_source",
+            "arguments": {
+              "path": "rules.py"
+            },
+            "output": "def dedupe(labels):\n    return sorted(set(labels))",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:19:11.806644Z"
+          },
+          {
+            "tool_name": "locate_definitions",
+            "arguments": {
+              "path": "notes.py"
+            },
+            "output": "{'normalize_note': 1}",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:19:11.807645Z"
+          },
+          {
+            "tool_name": "read_source",
+            "arguments": {
+              "path": "notes.py"
+            },
+            "output": "def normalize_note(s):\n    return s.strip()",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:19:11.808647Z"
+          },
+          {
+            "tool_name": "locate_definitions",
+            "arguments": {
+              "path": "service.py"
+            },
+            "output": "{'submit': 3}",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:19:11.809644Z"
+          },
+          {
+            "tool_name": "read_source",
+            "arguments": {
+              "path": "service.py"
+            },
+            "output": "from rules import dedupe\n\ndef submit(*args):\n    return dedupe(*args)",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:19:11.809644Z"
+          }
+        ],
+        "output_summary": "Locate the affected functions",
+        "blocker_reason": null,
+        "discovered_facts": {},
+        "produced_artifacts": [],
+        "completed_at": "2026-12-25T06:19:11.810645Z"
+      },
+      "attempt_history": [
+        {
+          "budget_exceeded_reason": null,
+          "subtask_id": "investigate",
+          "claimed_success": true,
+          "tool_calls": [
+            {
+              "tool_name": "locate_definitions",
+              "arguments": {
+                "path": "rules.py"
+              },
+              "output": "{'dedupe': 1}",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:19:11.804635Z"
+            },
+            {
+              "tool_name": "read_source",
+              "arguments": {
+                "path": "rules.py"
+              },
+              "output": "def dedupe(labels):\n    return sorted(set(labels))",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:19:11.806644Z"
+            },
+            {
+              "tool_name": "locate_definitions",
+              "arguments": {
+                "path": "notes.py"
+              },
+              "output": "{'normalize_note': 1}",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:19:11.807645Z"
+            },
+            {
+              "tool_name": "read_source",
+              "arguments": {
+                "path": "notes.py"
+              },
+              "output": "def normalize_note(s):\n    return s.strip()",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:19:11.808647Z"
+            },
+            {
+              "tool_name": "locate_definitions",
+              "arguments": {
+                "path": "service.py"
+              },
+              "output": "{'submit': 3}",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:19:11.809644Z"
+            },
+            {
+              "tool_name": "read_source",
+              "arguments": {
+                "path": "service.py"
+              },
+              "output": "from rules import dedupe\n\ndef submit(*args):\n    return dedupe(*args)",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:19:11.809644Z"
+            }
+          ],
+          "output_summary": "Locate the affected functions",
+          "blocker_reason": null,
+          "discovered_facts": {},
+          "produced_artifacts": [],
+          "completed_at": "2026-12-25T06:19:11.810645Z"
+        }
+      ],
+      "verification_evidence": {
+        "subtask_id": "investigate",
+        "verified_at": "2026-12-25T06:19:11.843983Z",
+        "passed": true,
+        "check_results": [
+          {
+            "check_type": "file_unchanged",
+            "target_path": "baseline.json",
+            "passed": true,
+            "observed_value": null,
+            "details": "Indexed rules.py, notes.py, service.py, test_existing.py, test_issue.py"
+          }
+        ],
+        "summary": "PASS Indexed rules.py, notes.py, service.py, test_existing.py, test_issue.py"
+      },
+      "verification_history": [
+        {
+          "subtask_id": "investigate",
+          "verified_at": "2026-12-25T06:19:11.843983Z",
+          "passed": true,
+          "check_results": [
+            {
+              "check_type": "file_unchanged",
+              "target_path": "baseline.json",
+              "passed": true,
+              "observed_value": null,
+              "details": "Indexed rules.py, notes.py, service.py, test_existing.py, test_issue.py"
+            }
+          ],
+          "summary": "PASS Indexed rules.py, notes.py, service.py, test_existing.py, test_issue.py"
+        }
+      ],
+      "blocker_reason": null,
+      "updated_at": "2026-12-25T06:19:11.877303Z"
+    },
+    "repair": {
+      "subtask_id": "repair",
+      "requirement_id": "req_9b818e004faecd56",
+      "milestone_id": "m_repair",
+      "depends_on": [
+        "investigate"
+      ],
+      "artifact_dependencies": [],
+      "required": true,
+      "max_attempts": null,
+      "plan_version": 3,
+      "title": "Edit source and verify the candidate",
+      "description": "Edit source and verify the candidate for test_issue.py. Authorized files rules.py, notes.py, service.py. Review previous rejection and replace the failed proposal.",
+      "status": "blocked",
+      "acceptance_criteria": [
+        {
+          "check_type": "json_valid",
+          "target_path": "candidate.json",
+          "expected_value": null,
+          "description": "Edit source and verify the candidate for test_issue.py. Authorized files rules.py, notes.py, service.py"
+        }
+      ],
+      "attempts": 1,
+      "last_execution_report": {
+        "budget_exceeded_reason": null,
+        "subtask_id": "repair",
+        "claimed_success": true,
+        "tool_calls": [
+          {
+            "tool_name": "apply_edits",
+            "arguments": {
+              "paths": [
+                "rules.py"
+              ]
+            },
+            "output": "--- a/rules.py\n+++ b/rules.py\n@@ -1,2 +1,2 @@\n def dedupe(labels):\n-    return sorted(set(labels))\n+    return sorted(set(map(str.lower, labels)))\n",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:19:28.685503Z"
+          }
+        ],
+        "output_summary": "Edit source and verify the candidate",
+        "blocker_reason": null,
+        "discovered_facts": {},
+        "produced_artifacts": [
+          "candidate.json"
+        ],
+        "completed_at": "2026-12-25T06:19:28.696726Z"
+      },
+      "attempt_history": [
+        {
+          "budget_exceeded_reason": null,
+          "subtask_id": "repair",
+          "claimed_success": true,
+          "tool_calls": [
+            {
+              "tool_name": "apply_edits",
+              "arguments": {
+                "paths": [
+                  "rules.py"
+                ]
+              },
+              "output": "--- a/rules.py\n+++ b/rules.py\n@@ -1,2 +1,2 @@\n def dedupe(labels):\n-    return sorted(set(labels))\n+    return sorted(set(map(str.lower, labels)))\n",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:19:28.685503Z"
+            }
+          ],
+          "output_summary": "Edit source and verify the candidate",
+          "blocker_reason": null,
+          "discovered_facts": {},
+          "produced_artifacts": [
+            "candidate.json"
+          ],
+          "completed_at": "2026-12-25T06:19:28.696726Z"
+        }
+      ],
+      "verification_evidence": {
+        "subtask_id": "repair",
+        "verified_at": "2026-12-25T06:19:30.618015Z",
+        "passed": false,
+        "check_results": [
+          {
+            "check_type": "json_valid",
+            "target_path": "candidate.json",
+            "passed": true,
+            "observed_value": null,
+            "details": "reproduced"
+          },
+          {
+            "check_type": "json_valid",
+            "target_path": "candidate.json",
+            "passed": false,
+            "observed_value": null,
+            "details": "target assertion failure"
+          }
+        ],
+        "summary": "FAIL reproduced, target assertion failure"
+      },
+      "verification_history": [
+        {
+          "subtask_id": "repair",
+          "verified_at": "2026-12-25T06:19:30.618015Z",
+          "passed": false,
+          "check_results": [
+            {
+              "check_type": "json_valid",
+              "target_path": "candidate.json",
+              "passed": true,
+              "observed_value": null,
+              "details": "reproduced"
+            },
+            {
+              "check_type": "json_valid",
+              "target_path": "candidate.json",
+              "passed": false,
+              "observed_value": null,
+              "details": "target assertion failure"
+            }
+          ],
+          "summary": "FAIL reproduced, target assertion failure"
+        }
+      ],
+      "blocker_reason": "Recovery budgets exhausted for 'repair' (verification_mismatch: FAIL reproduced, target assertion failure).",
+      "updated_at": "2026-12-25T06:19:30.845350Z"
+    }
+  },
+  "artifacts": {
+    "baseline.json": {
+      "path": "baseline.json",
+      "description": "File checked by independent verification",
+      "produced_by_subtask": "explore",
+      "verified": true,
+      "sha256_hash": "d85c396f133d74b43544984a68c9037f185c2082834e4911a052e7edce45e694",
+      "updated_at": "2026-12-25T06:19:11.878304Z"
+    },
+    "candidate.json": {
+      "path": "candidate.json",
+      "description": "Artifact reported by subtask 'repair'",
+      "produced_by_subtask": "repair",
+      "verified": false,
+      "sha256_hash": null,
+      "updated_at": "2026-12-25T06:19:28.729146Z"
+    }
+  },
+  "verified_facts": {
+    "csv_headers": {},
+    "task_acceptance_contract": {
+      "kind": "repository_maintenance_v1",
+      "issue": "Deduplicate labels case-insensitively, trimming whitespace. Keep first spelling and order, omit empty labels.",
+      "allowed": [
+        "rules.py",
+        "notes.py",
+        "service.py"
+      ],
+      "target": "test_issue.py",
+      "acceptance": "reproduce+target+regression+private",
+      "image": "sha256:0be92e3d24f37b7c603e3021cbf2e83edb5a7c2af0665eb17775295d0590291c",
+      "suite": "c1752af0a39d0ec1ae1bbbc9f9935d777e6fc4d84081006c5906203408ca8b49",
+      "max_seconds": 300,
+      "max_tools": 40,
+      "output_json": "candidate.json",
+      "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\phase3\\live\\E-dedupe\\workspace",
+      "source_sha256": "d85c396f133d74b43544984a68c9037f185c2082834e4911a052e7edce45e694",
+      "source_path": "baseline.json"
+    }
+  },
+  "facts": {
+    "csv_headers": {},
+    "task_acceptance_contract": {
+      "kind": "repository_maintenance_v1",
+      "issue": "Deduplicate labels case-insensitively, trimming whitespace. Keep first spelling and order, omit empty labels.",
+      "allowed": [
+        "rules.py",
+        "notes.py",
+        "service.py"
+      ],
+      "target": "test_issue.py",
+      "acceptance": "reproduce+target+regression+private",
+      "image": "sha256:0be92e3d24f37b7c603e3021cbf2e83edb5a7c2af0665eb17775295d0590291c",
+      "suite": "c1752af0a39d0ec1ae1bbbc9f9935d777e6fc4d84081006c5906203408ca8b49",
+      "max_seconds": 300,
+      "max_tools": 40,
+      "output_json": "candidate.json",
+      "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\phase3\\live\\E-dedupe\\workspace",
+      "source_sha256": "d85c396f133d74b43544984a68c9037f185c2082834e4911a052e7edce45e694",
+      "source_path": "baseline.json"
+    }
+  },
+  "contract_version": 1,
+  "contract_revisions": [],
+  "pending_intervention": null,
+  "human_decisions": [],
+  "created_at": "2026-12-25T06:19:09.000780Z",
+  "updated_at": "2026-12-25T06:19:30.846858Z"
+}

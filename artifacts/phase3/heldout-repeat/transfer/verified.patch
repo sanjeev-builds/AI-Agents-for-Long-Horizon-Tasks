@@ -1,0 +1,8 @@
+--- a/ledger.py
++++ b/ledger.py
+@@ -1,4 +1,4 @@
+ from sales import sold
+ from returns import refunded
+ def balance(rows):
+-    return sold(rows) + refunded(rows)
++    return sold(rows) - refunded(rows)

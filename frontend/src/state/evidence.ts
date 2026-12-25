@@ -51,7 +51,7 @@ export function buildTrace(events: LogEntryEvent[], checkpoints: Checkpoint[]) {
       e.payload.succeeded === false ||
       ['task_failed', 'task_blocked', 'budget_exceeded'].includes(t);
     if (failure) marks.Failure.push(n);
-    if (t.endsWith('verification_completed')) marks.Verification.push(n);
+    if (t.endsWith('verification_completed') || t==='repository_check') marks.Verification.push(n);
     if (t === 'subtask_queued_for_retry') marks.Retry.push(n);
     if (t === 'replan_applied') marks.Replan.push(n);
     while (next < snapshots.length && Date.parse(snapshots[next].created_at) <= Date.parse(e.timestamp)) {
@@ -79,6 +79,10 @@ export function nextMark(list: number[], n: number) {
 }
 export function story(e: LogEntryEvent) {
   const p = e.payload;
+  if (e.event_type === 'repository_index') return 'The explorer mapped local imports and ranked public tests.';
+  if (e.event_type === 'candidate_published') return 'Candidate saved for independent review in ' + String(p.changed);
+  if (e.event_type === 'repair_revision') return 'The planner revised its proposed change after rejection.';
+  if (e.event_type === 'repository_check') return String(p.phase) + ' / ' + String(p.outcome);
   if (e.event_type === 'task_initialized') return 'The goal and acceptance contract are recorded.';
   if (e.event_type === 'execution_reported')
     return p.claimed_success

@@ -76,6 +76,22 @@ export function mapEventToAnimationStep(ev: LogEntryEvent): AnimationStep {
   const att = ev.attempt ?? null;
 
   switch (ev.event_type) {
+    case 'repair_revision':
+      return {seq:ev.seq,eventType:ev.event_type,fromStation:'planner',toStation:'executor',
+        activeStation:'planner',packageKind:'revised_blueprint',packageLabel:'Revised edit plan',
+        statusTone:'replan',caption:'Reviewing a revised change after rejection',isRetry:false,isReplan:true};
+    case 'repository_index':
+    case 'candidate_published':
+    case 'repository_check': {
+      const checking=ev.event_type==='repository_check', indexing=ev.event_type==='repository_index';
+      const ok=p.outcome==='pass';
+      const label=checking ? String(p.phase)+' / '+String(p.outcome) : indexing ? 'Repository indexed' : 'Candidate submitted';
+      return {seq:ev.seq, eventType:ev.event_type, fromStation:checking?'verifier':'executor',
+        toStation:indexing?'planner':checking?'state_store':'verifier',activeStation:checking?'verifier':'executor',
+        packageKind:checking?(ok?'verified_seal':'rejected_folder'):indexing?'evidence_file':'untrusted_folder',
+        packageLabel:label,caption:label,statusTone:checking?(ok?'success':'warning'):'info',
+        isRetry:false,isReplan:false,subtaskId:sub,planVersion:pv,attempt:att};
+    }
     case 'task_initialized':
       return {
         seq: ev.seq,

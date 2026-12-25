@@ -1,0 +1,113 @@
+## dev/agent-world-phase1
+ M README.md
+ M api/models.py
+ M api/routes.py
+ M api/run_manager.py
+ M docs/diagrams/01_system_architecture.mmd
+ M docs/diagrams/02_execution_flowchart.mmd
+ M docs/diagrams/04_uml_sequence_diagram.mmd
+ M docs/diagrams/06_dfd_level_1.mmd
+ M docs/review/ppt_evidence/05_implementation_evidence/implementation_reference_map.md
+ M frontend/index.html
+ M frontend/package-lock.json
+ M frontend/package.json
+ M frontend/src/App.tsx
+ M frontend/src/api.ts
+ M frontend/src/components/AgentWorldCanvas.tsx
+ M frontend/src/components/EngineeringInspector.tsx
+ M frontend/src/components/NewRunPanel.tsx
+ M frontend/src/components/ResearchAnalyticsView.tsx
+ M frontend/src/game/AgentWorldScene.ts
+ M frontend/src/game/pixelArtFactory.ts
+ M frontend/src/index.css
+ M frontend/src/main.tsx
+ M frontend/src/state/eventReducer.test.ts
+ M frontend/src/state/eventReducer.ts
+ M frontend/src/types.ts
+ M frontend/tsconfig.tsbuildinfo
+ M frontend/vite.config.ts
+ M src/aaflht/executor.py
+ M src/aaflht/orchestrator.py
+ M src/aaflht/planner.py
+ M src/aaflht/policy.py
+ M src/aaflht/schemas.py
+ M src/aaflht/state_store.py
+ M src/aaflht/verifier.py
+ M start_aaflht.ps1
+ M tests/test_api.py
+?? AUDIT_AAFLHT_STATUS_20261224.md
+?? FINAL_PHASE_II_ADVERSARIAL_AUDIT.md
+?? FINAL_PHASE_II_ENGINEERING_AUDIT.md
+?? FINAL_SEE_RELEASE_REPORT.md
+?? FRONTEND_COMPONENT_GUIDE.md
+?? FRONTEND_DESIGN_SYSTEM.md
+?? FRONTEND_FINAL_QA_REPORT.md
+?? FRONTEND_REDESIGN_TRACKER.md
+?? FRONTEND_UX_AUDIT.md
+?? PHASE_II_ARCHITECTURE.md
+?? PHASE_II_EXECUTION_TRACKER.md
+?? PHASE_II_MASTER_PLAN.md
+?? artifacts/agent-world-3/
+?? artifacts/agent-world-4/
+?? artifacts/audit-20261114-current/
+?? artifacts/audit-status-20261224/
+?? artifacts/audit_logs_20261112/
+?? artifacts/audit_runs/
+?? artifacts/checkpoints/
+?? artifacts/dev-execution-20261204/
+?? artifacts/frontend-redesign/
+?? artifacts/phase2-adversarial-audit-20261224/
+?? artifacts/phase2-baseline-backup-20261224/
+?? artifacts/phase2-evidence/
+?? artifacts/see-release-20261224/
+?? benchmarks/phase2/
+?? docs/phase2/
+?? docs/review/see_final_evidence_20261224/
+?? frontend/public/
+?? frontend/src/components/CommandCentreView.tsx
+?? frontend/src/components/ExperimentFigure.tsx
+?? frontend/src/components/Lineage.tsx
+?? frontend/src/components/MemoryExplorerView.tsx
+?? frontend/src/components/OrbitLab.tsx
+?? frontend/src/components/Pager.tsx
+?? frontend/src/components/PresentationView.tsx
+?? frontend/src/components/RecoveryCentreView.tsx
+?? frontend/src/components/RunHistoryView.tsx
+?? frontend/src/components/SettingsView.tsx
+?? frontend/src/components/Trace.tsx
+?? frontend/src/components/WorkflowStudioView.tsx
+?? frontend/src/components/common.tsx
+?? frontend/src/components/ui/
+?? frontend/src/game/stations.ts
+?? frontend/src/state/activeRunStorage.test.ts
+?? frontend/src/state/activeRunStorage.ts
+?? frontend/src/state/evidence.ts
+?? frontend/src/state/graph.ts
+?? frontend/src/state/layout.worker.ts
+?? frontend/src/state/metrics.test.ts
+?? frontend/src/state/metrics.ts
+?? frontend/src/state/playback.test.ts
+?? frontend/src/state/playback.ts
+?? frontend/src/state/studio.test.ts
+?? frontend/src/state/workflowDefaults.ts
+?? frontend/src/studio.css
+?? frontend/src/workspace.css
+?? frontend/tests/
+?? frontend/tools/
+?? scripts/run_phase2_demos.py
+?? src/aaflht/checkpoint.py
+?? src/aaflht/domains.py
+?? src/aaflht/experience.py
+?? src/aaflht/memory.py
+?? src/aaflht/router.py
+?? src/aaflht/sandbox.py
+?? tests/test_phase2_adversarial_audit.py
+?? tests/test_phase2a_hierarchical_planning.py
+?? tests/test_phase2b_memory_and_context.py
+?? tests/test_phase2c_checkpoints_and_recovery.py
+?? tests/test_phase2d_adaptive_recovery.py
+?? tests/test_phase2e_domains_and_security.py
+?? tests/test_phase2f_parallel_routing_hitl.py
+?? tests/test_phase2g_experience_and_benchmarks.py
+?? tests/test_phase2h_api.py
+?? workspace/

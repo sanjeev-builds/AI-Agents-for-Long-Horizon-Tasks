@@ -232,6 +232,10 @@ class FailureClassifier:
                 suggested_backoff_seconds=backoff,
             )
 
+        if "write denied" in lower:
+            return _make(FailureCategory.UNSAFE_OPERATION, "critical", "sandbox", False)
+        if "invalid patch" in lower:
+            return _make(FailureCategory.VERIFICATION_MISMATCH, "medium", "patch", True)
         if budget_reason or "budget" in lower or "limit exceeded" in lower:
             return _make(FailureCategory.RESOURCE_EXHAUSTION, "high", "budget", False)
         if "unknown_outcome" in lower or "unknown side effect" in lower or "irreversible" in lower:

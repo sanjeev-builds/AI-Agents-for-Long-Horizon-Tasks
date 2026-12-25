@@ -1,0 +1,742 @@
+{
+  "task_id": "L-discount",
+  "user_goal": "A percentage discount must decrease the order price. Fix the calculation.",
+  "acceptance_contract": {
+    "kind": "repository_maintenance_v1",
+    "issue": "A percentage discount must decrease the order price. Fix the calculation.",
+    "allowed": [
+      "rules.py",
+      "service.py",
+      "notes.py"
+    ],
+    "target": "test_issue.py",
+    "acceptance": "reproduce+target+regression+private",
+    "image": "sha256:0be92e3d24f37b7c603e3021cbf2e83edb5a7c2af0665eb17775295d0590291c",
+    "suite": "55c69c6a732ae529ab42c7f47c8adfcfe6cd29466571105aeda9c48ee14a8d5b",
+    "max_seconds": 300,
+    "max_tools": 40,
+    "output_json": "candidate.json",
+    "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\phase3\\loop\\L-discount\\workspace",
+    "source_sha256": "1ad7523832220ce64254cc713b06e2120bf6c9aedbd83053a51e5d0a7db58eb8",
+    "source_path": "baseline.json"
+  },
+  "goal_verification": {
+    "contract_sha256": "2e30f390217d60cf34579521894679f035dc51bcc9cba5ae72d824d638084f38",
+    "source_sha256": "1ad7523832220ce64254cc713b06e2120bf6c9aedbd83053a51e5d0a7db58eb8",
+    "output_sha256": "cdf855f49f7e8c92f6e3c3d4071e7ecb9b8057ad9966e1d7c1c3c6c9876b82e9",
+    "verification": {
+      "subtask_id": "__goal_contract__",
+      "verified_at": "2026-12-25T06:39:20.172631Z",
+      "passed": true,
+      "check_results": [
+        {
+          "check_type": "json_valid",
+          "target_path": "candidate.json",
+          "passed": true,
+          "observed_value": null,
+          "details": "reproduced"
+        },
+        {
+          "check_type": "json_valid",
+          "target_path": "candidate.json",
+          "passed": true,
+          "observed_value": null,
+          "details": "target"
+        },
+        {
+          "check_type": "json_valid",
+          "target_path": "candidate.json",
+          "passed": true,
+          "observed_value": null,
+          "details": "regression"
+        },
+        {
+          "check_type": "json_valid",
+          "target_path": "candidate.json",
+          "passed": true,
+          "observed_value": null,
+          "details": "private"
+        },
+        {
+          "check_type": "json_valid",
+          "target_path": "candidate.json",
+          "passed": true,
+          "observed_value": null,
+          "details": "snapshot"
+        }
+      ],
+      "summary": "PASS reproduced, target, regression, private, snapshot"
+    }
+  },
+  "overall_status": "completed",
+  "plan_version": 1,
+  "replan_count": 0,
+  "total_rounds": 4,
+  "total_tool_calls": 11,
+  "milestones": {
+    "m_explore": {
+      "milestone_id": "m_explore",
+      "title": "Map Python imports and public tests",
+      "description": "Map Python imports and public tests",
+      "depends_on": [],
+      "required": true,
+      "expected_deliverables": [],
+      "status": "completed",
+      "subtask_ids": [
+        "explore"
+      ],
+      "refined": true,
+      "plan_version": 1,
+      "updated_at": "2026-12-25T06:39:20.189513Z"
+    },
+    "m_reproduce": {
+      "milestone_id": "m_reproduce",
+      "title": "Reproduce the reported failure",
+      "description": "Reproduce the reported failure",
+      "depends_on": [
+        "m_explore"
+      ],
+      "required": true,
+      "expected_deliverables": [],
+      "status": "completed",
+      "subtask_ids": [
+        "reproduce"
+      ],
+      "refined": true,
+      "plan_version": 1,
+      "updated_at": "2026-12-25T06:39:20.189513Z"
+    },
+    "m_investigate": {
+      "milestone_id": "m_investigate",
+      "title": "Locate the affected functions",
+      "description": "Locate the affected functions",
+      "depends_on": [
+        "m_reproduce"
+      ],
+      "required": true,
+      "expected_deliverables": [],
+      "status": "completed",
+      "subtask_ids": [
+        "investigate"
+      ],
+      "refined": true,
+      "plan_version": 1,
+      "updated_at": "2026-12-25T06:39:20.189513Z"
+    },
+    "m_repair": {
+      "milestone_id": "m_repair",
+      "title": "Edit source and verify the candidate",
+      "description": "Edit source and verify the candidate",
+      "depends_on": [
+        "m_investigate"
+      ],
+      "required": true,
+      "expected_deliverables": [],
+      "status": "completed",
+      "subtask_ids": [
+        "repair"
+      ],
+      "refined": true,
+      "plan_version": 1,
+      "updated_at": "2026-12-25T06:39:20.189513Z"
+    }
+  },
+  "requirements": {
+    "explore": {
+      "subtask_id": "explore",
+      "requirement_id": "req_9f67c80854283209",
+      "milestone_id": "m_explore",
+      "depends_on": [],
+      "artifact_dependencies": [],
+      "required": true,
+      "max_attempts": null,
+      "plan_version": 1,
+      "title": "Map Python imports and public tests",
+      "description": "Map Python imports and public tests for test_issue.py",
+      "status": "completed",
+      "acceptance_criteria": [
+        {
+          "check_type": "json_valid",
+          "target_path": "baseline.json",
+          "expected_value": null,
+          "description": "Map Python imports and public tests for test_issue.py"
+        }
+      ],
+      "attempts": 1,
+      "last_execution_report": {
+        "budget_exceeded_reason": null,
+        "subtask_id": "explore",
+        "claimed_success": true,
+        "tool_calls": [
+          {
+            "tool_name": "list_repository",
+            "arguments": {},
+            "output": "['notes.py', 'rules.py', 'service.py', 'test_existing.py', 'test_issue.py']",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:39:06.741679Z"
+          },
+          {
+            "tool_name": "inspect_imports",
+            "arguments": {},
+            "output": "{'notes.py': {'module': 'notes', 'definitions': {'normalize_note': 1}, 'references': ['s'], 'imports': [], 'dependencies': [], 'test': False}, 'rules.py': {'module': 'rules', 'definitions': {'discount': 1}, 'references': ['percent', 'price'], 'imports': [], 'dependencies': [], 'test': False}, 'service.py': {'module': 'service', 'definitions': {'submit': 3}, 'references': ['args', 'discount'], 'imp",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:39:06.742681Z"
+          },
+          {
+            "tool_name": "rank_files",
+            "arguments": {},
+            "output": "['rules.py', 'test_existing.py', 'test_issue.py', 'service.py', 'notes.py']",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:39:06.743191Z"
+          }
+        ],
+        "output_summary": "Map Python imports and public tests",
+        "blocker_reason": null,
+        "discovered_facts": {},
+        "produced_artifacts": [],
+        "completed_at": "2026-12-25T06:39:06.744197Z"
+      },
+      "attempt_history": [
+        {
+          "budget_exceeded_reason": null,
+          "subtask_id": "explore",
+          "claimed_success": true,
+          "tool_calls": [
+            {
+              "tool_name": "list_repository",
+              "arguments": {},
+              "output": "['notes.py', 'rules.py', 'service.py', 'test_existing.py', 'test_issue.py']",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:39:06.741679Z"
+            },
+            {
+              "tool_name": "inspect_imports",
+              "arguments": {},
+              "output": "{'notes.py': {'module': 'notes', 'definitions': {'normalize_note': 1}, 'references': ['s'], 'imports': [], 'dependencies': [], 'test': False}, 'rules.py': {'module': 'rules', 'definitions': {'discount': 1}, 'references': ['percent', 'price'], 'imports': [], 'dependencies': [], 'test': False}, 'service.py': {'module': 'service', 'definitions': {'submit': 3}, 'references': ['args', 'discount'], 'imp",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:39:06.742681Z"
+            },
+            {
+              "tool_name": "rank_files",
+              "arguments": {},
+              "output": "['rules.py', 'test_existing.py', 'test_issue.py', 'service.py', 'notes.py']",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:39:06.743191Z"
+            }
+          ],
+          "output_summary": "Map Python imports and public tests",
+          "blocker_reason": null,
+          "discovered_facts": {},
+          "produced_artifacts": [],
+          "completed_at": "2026-12-25T06:39:06.744197Z"
+        }
+      ],
+      "verification_evidence": {
+        "subtask_id": "explore",
+        "verified_at": "2026-12-25T06:39:06.756318Z",
+        "passed": true,
+        "check_results": [
+          {
+            "check_type": "file_unchanged",
+            "target_path": "baseline.json",
+            "passed": true,
+            "observed_value": null,
+            "details": "Indexed rules.py, test_existing.py, test_issue.py, service.py, notes.py"
+          }
+        ],
+        "summary": "PASS Indexed rules.py, test_existing.py, test_issue.py, service.py, notes.py"
+      },
+      "verification_history": [
+        {
+          "subtask_id": "explore",
+          "verified_at": "2026-12-25T06:39:06.756318Z",
+          "passed": true,
+          "check_results": [
+            {
+              "check_type": "file_unchanged",
+              "target_path": "baseline.json",
+              "passed": true,
+              "observed_value": null,
+              "details": "Indexed rules.py, test_existing.py, test_issue.py, service.py, notes.py"
+            }
+          ],
+          "summary": "PASS Indexed rules.py, test_existing.py, test_issue.py, service.py, notes.py"
+        }
+      ],
+      "blocker_reason": null,
+      "updated_at": "2026-12-25T06:39:06.774415Z"
+    },
+    "reproduce": {
+      "subtask_id": "reproduce",
+      "requirement_id": "req_9f67c80854283209",
+      "milestone_id": "m_reproduce",
+      "depends_on": [
+        "explore"
+      ],
+      "artifact_dependencies": [],
+      "required": true,
+      "max_attempts": null,
+      "plan_version": 1,
+      "title": "Reproduce the reported failure",
+      "description": "Reproduce the reported failure for test_issue.py",
+      "status": "completed",
+      "acceptance_criteria": [
+        {
+          "check_type": "json_valid",
+          "target_path": "baseline.json",
+          "expected_value": null,
+          "description": "Reproduce the reported failure for test_issue.py"
+        }
+      ],
+      "attempts": 1,
+      "last_execution_report": {
+        "budget_exceeded_reason": null,
+        "subtask_id": "reproduce",
+        "claimed_success": true,
+        "tool_calls": [
+          {
+            "tool_name": "read_test",
+            "arguments": {
+              "path": "test_issue.py"
+            },
+            "output": "from service import submit\n\ndef test_discount_issue():\n    assert submit(*[200, 10]) == 180",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:39:06.843871Z"
+          }
+        ],
+        "output_summary": "Reproduce the reported failure",
+        "blocker_reason": null,
+        "discovered_facts": {},
+        "produced_artifacts": [],
+        "completed_at": "2026-12-25T06:39:06.843871Z"
+      },
+      "attempt_history": [
+        {
+          "budget_exceeded_reason": null,
+          "subtask_id": "reproduce",
+          "claimed_success": true,
+          "tool_calls": [
+            {
+              "tool_name": "read_test",
+              "arguments": {
+                "path": "test_issue.py"
+              },
+              "output": "from service import submit\n\ndef test_discount_issue():\n    assert submit(*[200, 10]) == 180",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:39:06.843871Z"
+            }
+          ],
+          "output_summary": "Reproduce the reported failure",
+          "blocker_reason": null,
+          "discovered_facts": {},
+          "produced_artifacts": [],
+          "completed_at": "2026-12-25T06:39:06.843871Z"
+        }
+      ],
+      "verification_evidence": {
+        "subtask_id": "reproduce",
+        "verified_at": "2026-12-25T06:39:08.758554Z",
+        "passed": true,
+        "check_results": [
+          {
+            "check_type": "file_unchanged",
+            "target_path": "baseline.json",
+            "passed": true,
+            "observed_value": null,
+            "details": "assertion failure"
+          }
+        ],
+        "summary": "PASS assertion failure"
+      },
+      "verification_history": [
+        {
+          "subtask_id": "reproduce",
+          "verified_at": "2026-12-25T06:39:08.758554Z",
+          "passed": true,
+          "check_results": [
+            {
+              "check_type": "file_unchanged",
+              "target_path": "baseline.json",
+              "passed": true,
+              "observed_value": null,
+              "details": "assertion failure"
+            }
+          ],
+          "summary": "PASS assertion failure"
+        }
+      ],
+      "blocker_reason": null,
+      "updated_at": "2026-12-25T06:39:08.779003Z"
+    },
+    "investigate": {
+      "subtask_id": "investigate",
+      "requirement_id": "req_9f67c80854283209",
+      "milestone_id": "m_investigate",
+      "depends_on": [
+        "reproduce"
+      ],
+      "artifact_dependencies": [],
+      "required": true,
+      "max_attempts": null,
+      "plan_version": 1,
+      "title": "Locate the affected functions",
+      "description": "Locate the affected functions for test_issue.py",
+      "status": "completed",
+      "acceptance_criteria": [
+        {
+          "check_type": "json_valid",
+          "target_path": "baseline.json",
+          "expected_value": null,
+          "description": "Locate the affected functions for test_issue.py"
+        }
+      ],
+      "attempts": 1,
+      "last_execution_report": {
+        "budget_exceeded_reason": null,
+        "subtask_id": "investigate",
+        "claimed_success": true,
+        "tool_calls": [
+          {
+            "tool_name": "locate_definitions",
+            "arguments": {
+              "path": "rules.py"
+            },
+            "output": "{'discount': 1}",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:39:08.870142Z"
+          },
+          {
+            "tool_name": "read_source",
+            "arguments": {
+              "path": "rules.py"
+            },
+            "output": "def discount(price, percent):\n    return price + price * percent // 100",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:39:08.871145Z"
+          },
+          {
+            "tool_name": "locate_definitions",
+            "arguments": {
+              "path": "service.py"
+            },
+            "output": "{'submit': 3}",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:39:08.872142Z"
+          },
+          {
+            "tool_name": "read_source",
+            "arguments": {
+              "path": "service.py"
+            },
+            "output": "from rules import discount\n\ndef submit(*args):\n    return discount(*args)",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:39:08.873198Z"
+          },
+          {
+            "tool_name": "locate_definitions",
+            "arguments": {
+              "path": "notes.py"
+            },
+            "output": "{'normalize_note': 1}",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:39:08.875198Z"
+          },
+          {
+            "tool_name": "read_source",
+            "arguments": {
+              "path": "notes.py"
+            },
+            "output": "def normalize_note(s):\n    return s.strip()",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:39:08.875828Z"
+          }
+        ],
+        "output_summary": "Locate the affected functions",
+        "blocker_reason": null,
+        "discovered_facts": {},
+        "produced_artifacts": [],
+        "completed_at": "2026-12-25T06:39:08.876838Z"
+      },
+      "attempt_history": [
+        {
+          "budget_exceeded_reason": null,
+          "subtask_id": "investigate",
+          "claimed_success": true,
+          "tool_calls": [
+            {
+              "tool_name": "locate_definitions",
+              "arguments": {
+                "path": "rules.py"
+              },
+              "output": "{'discount': 1}",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:39:08.870142Z"
+            },
+            {
+              "tool_name": "read_source",
+              "arguments": {
+                "path": "rules.py"
+              },
+              "output": "def discount(price, percent):\n    return price + price * percent // 100",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:39:08.871145Z"
+            },
+            {
+              "tool_name": "locate_definitions",
+              "arguments": {
+                "path": "service.py"
+              },
+              "output": "{'submit': 3}",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:39:08.872142Z"
+            },
+            {
+              "tool_name": "read_source",
+              "arguments": {
+                "path": "service.py"
+              },
+              "output": "from rules import discount\n\ndef submit(*args):\n    return discount(*args)",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:39:08.873198Z"
+            },
+            {
+              "tool_name": "locate_definitions",
+              "arguments": {
+                "path": "notes.py"
+              },
+              "output": "{'normalize_note': 1}",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:39:08.875198Z"
+            },
+            {
+              "tool_name": "read_source",
+              "arguments": {
+                "path": "notes.py"
+              },
+              "output": "def normalize_note(s):\n    return s.strip()",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:39:08.875828Z"
+            }
+          ],
+          "output_summary": "Locate the affected functions",
+          "blocker_reason": null,
+          "discovered_facts": {},
+          "produced_artifacts": [],
+          "completed_at": "2026-12-25T06:39:08.876838Z"
+        }
+      ],
+      "verification_evidence": {
+        "subtask_id": "investigate",
+        "verified_at": "2026-12-25T06:39:08.894489Z",
+        "passed": true,
+        "check_results": [
+          {
+            "check_type": "file_unchanged",
+            "target_path": "baseline.json",
+            "passed": true,
+            "observed_value": null,
+            "details": "Indexed rules.py, test_existing.py, test_issue.py, service.py, notes.py"
+          }
+        ],
+        "summary": "PASS Indexed rules.py, test_existing.py, test_issue.py, service.py, notes.py"
+      },
+      "verification_history": [
+        {
+          "subtask_id": "investigate",
+          "verified_at": "2026-12-25T06:39:08.894489Z",
+          "passed": true,
+          "check_results": [
+            {
+              "check_type": "file_unchanged",
+              "target_path": "baseline.json",
+              "passed": true,
+              "observed_value": null,
+              "details": "Indexed rules.py, test_existing.py, test_issue.py, service.py, notes.py"
+            }
+          ],
+          "summary": "PASS Indexed rules.py, test_existing.py, test_issue.py, service.py, notes.py"
+        }
+      ],
+      "blocker_reason": null,
+      "updated_at": "2026-12-25T06:39:08.915204Z"
+    },
+    "repair": {
+      "subtask_id": "repair",
+      "requirement_id": "req_9b818e004faecd56",
+      "milestone_id": "m_repair",
+      "depends_on": [
+        "investigate"
+      ],
+      "artifact_dependencies": [],
+      "required": true,
+      "max_attempts": null,
+      "plan_version": 1,
+      "title": "Edit source and verify the candidate",
+      "description": "Edit source and verify the candidate for test_issue.py. Authorized files rules.py, service.py, notes.py",
+      "status": "completed",
+      "acceptance_criteria": [
+        {
+          "check_type": "json_valid",
+          "target_path": "candidate.json",
+          "expected_value": null,
+          "description": "Edit source and verify the candidate for test_issue.py. Authorized files rules.py, service.py, notes.py"
+        }
+      ],
+      "attempts": 1,
+      "last_execution_report": {
+        "budget_exceeded_reason": null,
+        "subtask_id": "repair",
+        "claimed_success": true,
+        "tool_calls": [
+          {
+            "tool_name": "apply_edits",
+            "arguments": {
+              "paths": [
+                "rules.py"
+              ]
+            },
+            "output": "--- a/rules.py\n+++ b/rules.py\n@@ -1,2 +1,2 @@\n def discount(price, percent):\n-    return price + price * percent // 100\n+    return price - price * percent // 100\n",
+            "succeeded": true,
+            "executed_at": "2026-12-25T06:39:13.587854Z"
+          }
+        ],
+        "output_summary": "Edit source and verify the candidate",
+        "blocker_reason": null,
+        "discovered_facts": {},
+        "produced_artifacts": [
+          "candidate.json"
+        ],
+        "completed_at": "2026-12-25T06:39:13.598791Z"
+      },
+      "attempt_history": [
+        {
+          "budget_exceeded_reason": null,
+          "subtask_id": "repair",
+          "claimed_success": true,
+          "tool_calls": [
+            {
+              "tool_name": "apply_edits",
+              "arguments": {
+                "paths": [
+                  "rules.py"
+                ]
+              },
+              "output": "--- a/rules.py\n+++ b/rules.py\n@@ -1,2 +1,2 @@\n def discount(price, percent):\n-    return price + price * percent // 100\n+    return price - price * percent // 100\n",
+              "succeeded": true,
+              "executed_at": "2026-12-25T06:39:13.587854Z"
+            }
+          ],
+          "output_summary": "Edit source and verify the candidate",
+          "blocker_reason": null,
+          "discovered_facts": {},
+          "produced_artifacts": [
+            "candidate.json"
+          ],
+          "completed_at": "2026-12-25T06:39:13.598791Z"
+        }
+      ],
+      "verification_evidence": {
+        "subtask_id": "repair",
+        "verified_at": "2026-12-25T06:39:15.493277Z",
+        "passed": true,
+        "check_results": [
+          {
+            "check_type": "json_valid",
+            "target_path": "candidate.json",
+            "passed": true,
+            "observed_value": null,
+            "details": "target pass"
+          }
+        ],
+        "summary": "PASS target pass"
+      },
+      "verification_history": [
+        {
+          "subtask_id": "repair",
+          "verified_at": "2026-12-25T06:39:15.493277Z",
+          "passed": true,
+          "check_results": [
+            {
+              "check_type": "json_valid",
+              "target_path": "candidate.json",
+              "passed": true,
+              "observed_value": null,
+              "details": "target pass"
+            }
+          ],
+          "summary": "PASS target pass"
+        }
+      ],
+      "blocker_reason": null,
+      "updated_at": "2026-12-25T06:39:15.522867Z"
+    }
+  },
+  "artifacts": {
+    "baseline.json": {
+      "path": "baseline.json",
+      "description": "File checked by independent verification",
+      "produced_by_subtask": "explore",
+      "verified": true,
+      "sha256_hash": "1ad7523832220ce64254cc713b06e2120bf6c9aedbd83053a51e5d0a7db58eb8",
+      "updated_at": "2026-12-25T06:39:08.917201Z"
+    },
+    "candidate.json": {
+      "path": "candidate.json",
+      "description": "Output verified against original task contract",
+      "produced_by_subtask": "repair",
+      "verified": true,
+      "sha256_hash": "cdf855f49f7e8c92f6e3c3d4071e7ecb9b8057ad9966e1d7c1c3c6c9876b82e9",
+      "updated_at": "2026-12-25T06:39:20.200684Z"
+    }
+  },
+  "verified_facts": {
+    "csv_headers": {},
+    "task_acceptance_contract": {
+      "kind": "repository_maintenance_v1",
+      "issue": "A percentage discount must decrease the order price. Fix the calculation.",
+      "allowed": [
+        "rules.py",
+        "service.py",
+        "notes.py"
+      ],
+      "target": "test_issue.py",
+      "acceptance": "reproduce+target+regression+private",
+      "image": "sha256:0be92e3d24f37b7c603e3021cbf2e83edb5a7c2af0665eb17775295d0590291c",
+      "suite": "55c69c6a732ae529ab42c7f47c8adfcfe6cd29466571105aeda9c48ee14a8d5b",
+      "max_seconds": 300,
+      "max_tools": 40,
+      "output_json": "candidate.json",
+      "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\phase3\\loop\\L-discount\\workspace",
+      "source_sha256": "1ad7523832220ce64254cc713b06e2120bf6c9aedbd83053a51e5d0a7db58eb8",
+      "source_path": "baseline.json"
+    }
+  },
+  "facts": {
+    "csv_headers": {},
+    "task_acceptance_contract": {
+      "kind": "repository_maintenance_v1",
+      "issue": "A percentage discount must decrease the order price. Fix the calculation.",
+      "allowed": [
+        "rules.py",
+        "service.py",
+        "notes.py"
+      ],
+      "target": "test_issue.py",
+      "acceptance": "reproduce+target+regression+private",
+      "image": "sha256:0be92e3d24f37b7c603e3021cbf2e83edb5a7c2af0665eb17775295d0590291c",
+      "suite": "55c69c6a732ae529ab42c7f47c8adfcfe6cd29466571105aeda9c48ee14a8d5b",
+      "max_seconds": 300,
+      "max_tools": 40,
+      "output_json": "candidate.json",
+      "workspace_root": "C:\\Users\\Sanjeev\\Desktop\\STACK\\AAFLHT\\artifacts\\phase3\\loop\\L-discount\\workspace",
+      "source_sha256": "1ad7523832220ce64254cc713b06e2120bf6c9aedbd83053a51e5d0a7db58eb8",
+      "source_path": "baseline.json"
+    }
+  },
+  "contract_version": 1,
+  "contract_revisions": [],
+  "pending_intervention": null,
+  "human_decisions": [],
+  "created_at": "2026-12-25T06:39:06.622898Z",
+  "updated_at": "2026-12-25T06:39:20.201190Z"
+}

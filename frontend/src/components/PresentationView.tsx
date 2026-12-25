@@ -14,7 +14,7 @@ export function PresentationView({
   runDetail: RunDetailResponse;
   verification: VerificationReportResponse | null;
   projection: DerivedRunProjection;
-  onOpen: (page: 'workflows' | 'recovery' | 'research') => void;
+  onOpen: (page: 'repository' | 'workflows' | 'recovery' | 'research') => void;
 }) {
   const { meta } = runDetail;
   const checks = projection.events.filter((e) => e.event_type === 'verification_completed');
@@ -29,6 +29,13 @@ export function PresentationView({
         </span>
       </div>
       <p>{meta.user_goal}</p>
+      {meta.domain==='repository_maintenance_v1' && <>
+        <div className="repoFlow">{['baseline','target','regression','private'].map(phase=>{
+          const evidence=projection.events.filter(e=>e.event_type==='repository_check' && e.payload.phase===phase).at(-1);
+          return <div key={phase}><span>{phase}<strong>{String(evidence?.payload.outcome??'Pending')}</strong></span></div>
+        })}</div>
+        <button className="link" onClick={()=>onOpen('repository')}>Inspect source and changes <ArrowRight/></button>
+      </>}
       <div className="figures">
         <div>
           <small>Verified requirements</small>

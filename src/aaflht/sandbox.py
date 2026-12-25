@@ -16,6 +16,9 @@ Fail-Closed OS Container Isolation Policy:
 from __future__ import annotations
 
 import ast
+import json
+import re
+import threading
 import os
 import shutil
 import subprocess
@@ -223,6 +226,7 @@ def build_hardened_docker_command(
     return [
         "docker",
         "run",
+        "--pull=never",
         "--name",
         container_name,
         "--rm",
@@ -315,7 +319,7 @@ class ExecutionSandbox:
             )
 
         started = time.monotonic()
-        if docker_ok:
+        if docker_ok and must_use_container:
             return self._run_in_docker(ws, trusted_test_file.resolve(), execution_trust, started)
 
         # Only reachable for explicitly declared trusted_fixture with require_container=False
@@ -369,6 +373,40 @@ class ExecutionSandbox:
             started=started,
         )
 
+    def repository_check(self, tree, operation, *, target="", inputs=None, cancel=None):
+        """A fresh read-only container. The private oracle never enters it."""
+        from aaflht.repository import scan, is_test
+        files = scan(tree, strict=True)
+        if not re.fullmatch(r"sha256:[0-9a-f]{64}", self.docker_image):
+            raise SandboxSecurityError("Pinned Docker image required")
+        if operation == "target" and (target not in files or not is_test(target)):
+            raise SandboxSecurityError("Unauthorized test")
+        if operation not in {"target", "regression", "private", "imports"}:
+            raise SandboxSecurityError("Unsupported operation")
+        if any(c in str(tree.resolve()) for c in (",", '"', "\n")):
+            raise SandboxSecurityError("Unsafe mount path")
+        name = "aaflht_repo_" + uuid.uuid4().hex
+        flags = ["docker", "run", "--pull=never", "--rm", "--name", name,
+                 "--user", "65534:65534", "--network", "none", "--read-only",
+                 "--cap-drop=ALL", "--security-opt=no-new-privileges:true",
+                 "--memory=256m", "--memory-swap=256m", "--cpus=1", "--pids-limit=48",
+                 "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=16m", "--log-driver=none",
+                 "--mount", f"type=bind,source={tree.resolve()},target=/work,readonly",
+                 "--workdir", "/work", "--entrypoint", "python", self.docker_image, "-I", "-B", "-c"]
+        if operation in {"target", "regression"}:
+            code = ("import os,sys;os.environ['PYTEST_DISABLE_PLUGIN_AUTOLOAD']='1';"
+                    "import pytest;sys.path.insert(0,'/work');sys.exit(pytest.main(sys.argv[1:]))")
+            args = [code, "-q", "--tb=short", "-c", "/dev/null", "--rootdir=/work",
+                    "--noconftest", "-p", "no:cacheprovider", target if operation == "target" else "."]
+        else:
+            code = ("import importlib,json,sys;sys.path.insert(0,'/work');"
+                    "m,f,rows=json.loads(sys.argv[1]);fn=getattr(importlib.import_module(m),f);"
+                    "print(json.dumps([fn(*a) for a in rows],allow_nan=False))")
+            args = [code, json.dumps(inputs, allow_nan=False)]
+        return self._exec_bounded(flags + args, env=None, cwd=None, isolation="os_container",
+                                  execution_trust="untrusted_generated", started=time.monotonic(),
+                                  docker_container_name=name, cancel=cancel)
+
     def _exec_bounded(
         self,
         cmd: list[str],
@@ -379,6 +417,7 @@ class ExecutionSandbox:
         execution_trust: ExecutionTrust,
         started: float,
         docker_container_name: str | None = None,
+        cancel=None,
     ) -> SandboxExecutionResult:
         proc = subprocess.Popen(
             cmd,
@@ -387,22 +426,37 @@ class ExecutionSandbox:
             env=env,
             cwd=cwd,
         )
+        # Drain both pipes continuously without retaining arbitrary output in RAM.
+        buffers = (bytearray(), bytearray())
+
+        def drain(pipe, buf):
+            with pipe:
+                while chunk := pipe.read(8192):
+                    buf.extend(chunk[:max(0, self.max_output_bytes + 1 - len(buf))])
+
+        readers = [threading.Thread(target=drain, args=(pipe, buf), daemon=True)
+                   for pipe, buf in zip((proc.stdout, proc.stderr), buffers)]
+        for reader in readers:
+            reader.start()
         timed_out = False
         try:
-            out_b, err_b = proc.communicate(timeout=self.timeout_seconds)
-        except subprocess.TimeoutExpired:
-            timed_out = True
-            proc.kill()
-            if docker_container_name:
-                # Explicitly force-remove container on timeout so orphan containers never linger
-                subprocess.run(
-                    ["docker", "rm", "-f", docker_container_name],
-                    capture_output=True,
-                    timeout=5.0,
-                    check=False,
-                )
-            out_b, err_b = proc.communicate()
-
+            while proc.poll() is None:
+                if time.monotonic() - started >= self.timeout_seconds or (cancel and cancel()):
+                    timed_out = True
+                    break
+                time.sleep(0.025)
+        finally:
+            if proc.poll() is None or timed_out:
+                proc.kill()
+                if docker_container_name:
+                    subprocess.run(["docker", "rm", "-f", docker_container_name],
+                                   capture_output=True, timeout=8.0, check=False)
+            proc.wait(timeout=5)
+            for reader in readers:
+                reader.join(timeout=2)
+            if any(reader.is_alive() for reader in readers):
+                raise SandboxSecurityError("Output drain did not finish")
+        out_b, err_b = buffers
         dur = round(time.monotonic() - started, 4)
         truncated = len(out_b) > self.max_output_bytes or len(err_b) > self.max_output_bytes
         stdout = out_b[: self.max_output_bytes].decode("utf-8", errors="replace")

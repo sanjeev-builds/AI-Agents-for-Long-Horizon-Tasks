@@ -138,6 +138,12 @@ class Orchestrator:
         if deadline is not None and time.monotonic() >= deadline:
             raise RuntimeBudgetExceeded("Runtime limit exceeded during goal verification")
         state = self.state_store.record_goal_verification(goal, caller_role=self.ROLE)
+        if goal.verification.passed and state.acceptance_contract.kind == "repository_maintenance_v1":
+            from pathlib import Path
+            from aaflht.repository import Repository, atomic
+            root = Path(state.acceptance_contract.workspace_root)
+            _, _, patch = Repository(root).validate(state.acceptance_contract)
+            atomic(root.parent / "verified.patch", patch)
         self.logger.log_event(
             "goal_verification_completed",
             {
@@ -725,9 +731,32 @@ class Orchestrator:
                     continue
 
                 # Idempotent operation crashed after execution or verification -> read-only verify first!
-                if entry.status in (JournalStatus.EXECUTED, JournalStatus.VERIFIED) and entry.subtask_id in state.requirements:
+                published = (state.acceptance_contract.kind == "repository_maintenance_v1"
+                             and entry.subtask_id == "repair" and entry.status == JournalStatus.STARTED)
+                if (published or entry.status in (JournalStatus.EXECUTED, JournalStatus.VERIFIED)) and entry.subtask_id in state.requirements:
                     req = state.requirements[entry.subtask_id]
                     if req.status != RequirementStatus.COMPLETED:
+                        if (state.acceptance_contract.kind == "repository_maintenance_v1"
+                                and entry.subtask_id == "repair" and req.attempts < entry.attempt):
+                            # The worker may exit after atomic publication and before report persistence.
+                            # Count only completed calls recorded within this journal attempt.
+                            from aaflht.schemas import ExecutionReport, ToolCallRecord
+                            calls = [
+                                ToolCallRecord(tool_name=e.payload["tool_name"], arguments=e.payload["arguments"],
+                                               succeeded=e.payload["succeeded"], executed_at=e.timestamp,
+                                               output=e.payload.get("output_preview", ""))
+                                for e in self.logger.read_events()
+                                if e.event_type == "tool_call_completed" and e.run_id == task_id
+                                and e.subtask_id == "repair" and e.attempt == entry.attempt
+                                and e.plan_version == state.plan_version and e.timestamp >= entry.created_at
+                            ]
+                            if calls:
+                                self.state_store.record_execution_report(ExecutionReport(
+                                    subtask_id="repair", claimed_success=False, tool_calls=calls,
+                                    output_summary="Interrupted worker. Recovered calls from the journal event window."
+                                ), caller_role=self.ROLE)
+                                self.logger.log_event("interrupted_calls_recovered", {"count": len(calls)},
+                                                      subtask_id="repair", component="recovery")
                         evidence = self.verifier.verify_subtask(self._to_subtask_spec(req))
                         if evidence.passed:
                             self.state_store.record_verification_outcome(evidence, caller_role=self.ROLE)
@@ -1406,6 +1435,8 @@ class Orchestrator:
             ):
                 return self._finalize_goal()
 
+            if self.checkpoint_manager is not None and state.acceptance_contract.kind == "repository_maintenance_v1":
+                self.checkpoint_manager.save_checkpoint(run_id=state.task_id, state=state)
             # 7. POLICY & REPLAN: Decide next recovery action (Phase I or Phase II-D Adaptive)
             if self.use_adaptive_recovery:
                 decision = self.policy.evaluate_adaptive(

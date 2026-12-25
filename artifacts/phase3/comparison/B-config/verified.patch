@@ -1,0 +1,6 @@
+--- a/rules.py
++++ b/rules.py
+@@ -1,2 +1,2 @@
+ def config(explicit, env, default):
+-    return explicit or env or default
++    return explicit if explicit is not None else (env if env is not None else default)
