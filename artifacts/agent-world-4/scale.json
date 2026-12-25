@@ -1,0 +1,11 @@
+{
+  "source": "Synthetic browser-only fixtures",
+  "events": 50000,
+  "tasks": 10000,
+  "runs": 120,
+  "memory": 400,
+  "mountedNodes": 3,
+  "mountedEvents": 7,
+  "recoveryRequests": 22,
+  "elapsedMs": 5400
+}

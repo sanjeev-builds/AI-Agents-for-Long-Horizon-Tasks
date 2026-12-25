@@ -71,4 +71,17 @@ describe('eventReducer (authoritative backend projection)', () => {
     expect(unknownStep.toStation).toBe('audit_log');
     expect(unknownStep.eventType).toBe('custom_future_event');
   });
+
+  it('maps Phase II hierarchical, checkpoint resume, parallel, and HITL events cleanly', () => {
+    const mStep = mapEventToAnimationStep(mkEv(1, 'milestone_plan_created', { milestone_ids: ['m1', 'm2'] }));
+    expect(mStep.fromStation).toBe('planner');
+    expect(mStep.toStation).toBe('orchestrator');
+
+    const resStep = mapEventToAnimationStep(mkEv(2, 'task_resuming', { restored_from_checkpoint: true }));
+    expect(resStep.packageKind).toBe('preserved_archive');
+
+    const hitlStep = mapEventToAnimationStep(mkEv(3, 'human_intervention_requested', { prompt: 'Approve?' }));
+    expect(hitlStep.statusTone).toBe('warning');
+    expect(hitlStep.packageLabel).toBe('AWAITING HUMAN');
+  });
 });

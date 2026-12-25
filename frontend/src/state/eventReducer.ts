@@ -31,7 +31,14 @@ export interface DerivedRunProjection {
   events: LogEntryEvent[];
   lastSeq: number;
   activeStation: WorkstationId;
-  terminalStatus: 'running' | 'completed' | 'blocked' | 'budget_exceeded' | 'failed';
+  terminalStatus:
+    | 'running'
+    | 'completed'
+    | 'blocked'
+    | 'budget_exceeded'
+    | 'failed'
+    | 'cancelled'
+    | 'awaiting_input';
   planVersion: number;
   retryCount: number;
   replanCount: number;
@@ -108,7 +115,7 @@ export function mapEventToAnimationStep(ev: LogEntryEvent): AnimationStep {
         seq: ev.seq,
         eventType: ev.event_type,
         fromStation: 'planner',
-        toStation: 'orchestrator',
+        toStation: 'executor',
         activeStation: 'planner',
         packageKind: 'plan_doc',
         packageLabel: `Plan v${String(p.plan_version ?? pv ?? 1)}`,
@@ -151,7 +158,7 @@ export function mapEventToAnimationStep(ev: LogEntryEvent): AnimationStep {
         statusTone: ok ? 'info' : 'warning',
         caption:
           ev.event_type === 'tool_call_started'
-            ? `Running sandboxed tool: ${String(p.tool_name ?? '')}`
+            ? `Running tool: ${String(p.tool_name ?? '')}`
             : `Tool ${String(p.tool_name ?? '')}: ${ok ? 'OK' : 'BLOCKED/ERROR'}`,
         isRetry: false,
         isReplan: false,
@@ -182,8 +189,8 @@ export function mapEventToAnimationStep(ev: LogEntryEvent): AnimationStep {
         seq: ev.seq,
         eventType: ev.event_type,
         fromStation: 'executor',
-        toStation: 'state_store',
-        activeStation: 'state_store',
+        toStation: 'verifier',
+        activeStation: 'executor',
         packageKind: 'untrusted_folder',
         packageLabel: `${sub} [UNTRUSTED]`,
         statusTone: 'warning',
@@ -198,7 +205,7 @@ export function mapEventToAnimationStep(ev: LogEntryEvent): AnimationStep {
       return {
         seq: ev.seq,
         eventType: ev.event_type,
-        fromStation: 'state_store',
+        fromStation: 'verifier',
         toStation: 'verifier',
         activeStation: 'verifier',
         packageKind: 'untrusted_folder',
@@ -239,7 +246,7 @@ export function mapEventToAnimationStep(ev: LogEntryEvent): AnimationStep {
         eventType: ev.event_type,
         fromStation: 'verifier',
         toStation: isRetry || isReplan || action === 'abort_blocked' ? 'recovery' : 'orchestrator',
-        activeStation: 'recovery',
+        activeStation: action.startsWith('proceed') ? 'orchestrator' : 'recovery',
         packageKind: isReplan ? 'revised_blueprint' : isRetry ? 'rejected_folder' : 'evidence_file',
         packageLabel: action.toUpperCase(),
         statusTone: isReplan ? 'replan' : isRetry ? 'warning' : action === 'abort_blocked' ? 'error' : 'info',
@@ -329,7 +336,7 @@ export function mapEventToAnimationStep(ev: LogEntryEvent): AnimationStep {
         packageKind: 'evidence_file',
         packageLabel: 'Goal Contract',
         statusTone: 'info',
-        caption: `Final immutable goal contract check (${String(p.contract_kind ?? 'revenue_v1')})`,
+        caption: `Final immutable goal contract check (${String(p.contract_kind ?? 'goal')})`,
         isRetry: false,
         isReplan: false,
         subtaskId: '__goal_contract__',
@@ -389,6 +396,142 @@ export function mapEventToAnimationStep(ev: LogEntryEvent): AnimationStep {
         planVersion: pv,
         attempt: att,
       };
+    case 'milestone_plan_created':
+    case 'milestone_refined':
+      return {
+        seq: ev.seq,
+        eventType: ev.event_type,
+        fromStation: 'planner',
+        toStation: 'orchestrator',
+        activeStation: 'planner',
+        packageKind: 'plan_doc',
+        packageLabel:
+          ev.event_type === 'milestone_plan_created'
+            ? 'Milestones'
+            : `Refine ${String(p.milestone_id ?? '')}`,
+        statusTone: 'info',
+        caption:
+          ev.event_type === 'milestone_plan_created'
+            ? `Hierarchical milestones established (${Array.isArray(p.milestone_ids) ? p.milestone_ids.length : '?'})`
+            : `Progressively refined milestone ${String(p.milestone_id ?? '')}`,
+        isRetry: false,
+        isReplan: false,
+        subtaskId: sub,
+        planVersion: pv,
+        attempt: att,
+      };
+    case 'parallel_batch_started':
+    case 'parallel_batch_completed':
+      return {
+        seq: ev.seq,
+        eventType: ev.event_type,
+        fromStation: 'orchestrator',
+        toStation: 'executor',
+        activeStation: 'executor',
+        packageKind: 'dataset_crate',
+        packageLabel: `Parallel batch · ${String(p.concurrency ?? (Array.isArray(p.subtask_ids) ? p.subtask_ids.length : 'size unavailable'))}`,
+        statusTone: 'info',
+        caption:
+          ev.event_type === 'parallel_batch_started'
+            ? `Executing disjoint parallel batch: ${Array.isArray(p.subtask_ids) ? p.subtask_ids.join(', ') : ''}`
+            : `Parallel batch completed (${String(p.duration_ms ?? '?')} ms)`,
+        isRetry: false,
+        isReplan: false,
+        subtaskId: sub,
+        planVersion: pv,
+        attempt: att,
+      };
+    case 'checkpoint_saved':
+    case 'checkpoint_restored':
+    case 'memory_promoted':
+    case 'memory_invalidated':
+    case 'experience_recorded':
+    case 'adaptive_recovery_decision':
+    case 'contract_revised': {
+      const restoring = ev.event_type === 'checkpoint_restored';
+      const decision = ev.event_type === 'adaptive_recovery_decision';
+      const label = ev.event_type.replaceAll('_', ' ');
+      return {
+        seq: ev.seq,
+        eventType: ev.event_type,
+        fromStation: restoring ? 'state_store' : decision ? 'recovery' : 'orchestrator',
+        toStation: restoring || decision ? 'executor' : 'state_store',
+        activeStation: decision ? 'recovery' : 'state_store',
+        packageKind: decision ? 'revised_blueprint' : 'preserved_archive',
+        packageLabel: label,
+        statusTone: ev.event_type === 'memory_invalidated' ? 'error' : 'info',
+        caption: String(p.reason ?? p.checkpoint_id ?? label),
+        isRetry: false,
+        isReplan: false,
+        subtaskId: sub,
+        planVersion: pv,
+        attempt: att,
+      };
+    }
+    case 'task_resuming':
+    case 'journal_reconciled_verified':
+      return {
+        seq: ev.seq,
+        eventType: ev.event_type,
+        fromStation: 'state_store',
+        toStation: 'orchestrator',
+        activeStation: 'recovery',
+        packageKind: 'preserved_archive',
+        packageLabel:
+          ev.event_type === 'task_resuming'
+            ? p.restored_from_checkpoint
+              ? 'Checkpoint'
+              : 'Saved state'
+            : 'RECONCILED',
+        statusTone: 'replan',
+        caption:
+          ev.event_type === 'task_resuming'
+            ? p.restored_from_checkpoint
+              ? 'Restored from durable checkpoint'
+              : 'Resuming saved state'
+            : `Reconciled interrupted subtask ${sub} without duplicate tool run`,
+        isRetry: false,
+        isReplan: false,
+        subtaskId: sub,
+        planVersion: pv,
+        attempt: att,
+      };
+    case 'human_intervention_requested':
+    case 'human_approval_required':
+    case 'human_decision_recorded':
+      return {
+        seq: ev.seq,
+        eventType: ev.event_type,
+        fromStation: 'recovery',
+        toStation: 'orchestrator',
+        activeStation: 'orchestrator',
+        packageKind: ev.event_type === 'human_decision_recorded' ? 'verified_seal' : 'untrusted_folder',
+        packageLabel: ev.event_type === 'human_decision_recorded' ? 'HUMAN DECISION' : 'AWAITING HUMAN',
+        statusTone: ev.event_type === 'human_decision_recorded' ? 'success' : 'warning',
+        caption: String(p.prompt ?? p.reason ?? `Human oversight event: ${ev.event_type}`),
+        isRetry: false,
+        isReplan: false,
+        subtaskId: sub,
+        planVersion: pv,
+        attempt: att,
+      };
+    case 'task_cancelled':
+      return {
+        seq: ev.seq,
+        eventType: ev.event_type,
+        fromStation: 'orchestrator',
+        toStation: 'recovery',
+        activeStation: 'recovery',
+        packageKind: 'rejected_folder',
+        packageLabel: 'CANCELLED',
+        statusTone: 'error',
+        caption: String(p.reason ?? 'Task cancelled safely by user'),
+        isRetry: false,
+        isReplan: false,
+        subtaskId: sub,
+        planVersion: pv,
+        attempt: att,
+      };
     case 'task_blocked':
     case 'task_failed':
       return {
@@ -431,37 +574,37 @@ export function mapEventToAnimationStep(ev: LogEntryEvent): AnimationStep {
  * Deduplicating, sequence-ordered reducer for backend execution events.
  * Handles duplicates, reconnection replays, and out-of-order arrivals safely.
  */
-export function reduceRunEvents(
-  prev: DerivedRunProjection,
-  incoming: LogEntryEvent[]
-): DerivedRunProjection {
+export function reduceRunEvents(prev: DerivedRunProjection, incoming: LogEntryEvent[]): DerivedRunProjection {
   if (!incoming.length) return prev;
-  const bySeq = new Map<number, LogEntryEvent>();
-  for (const e of prev.events) bySeq.set(e.seq, e);
-  let changed = false;
-  for (const e of incoming) {
-    if (typeof e.seq !== 'number' || e.seq < 1) continue;
-    if (!bySeq.has(e.seq)) {
-      bySeq.set(e.seq, e);
-      changed = true;
-    }
+  // Normal SSE batches are monotonic. Only rebuild the projection after an
+  // out-of-order insertion, never for a retransmitted event.
+  let previous = prev.lastSeq;
+  const append = incoming.every((e) => {
+    if (!Number.isSafeInteger(e.seq) || e.seq <= previous) return false;
+    previous = e.seq;
+    return true;
+  });
+  let fresh = incoming;
+  if (!append) {
+    const bySeq = new Map(prev.events.map((e) => [e.seq, e]));
+    for (const e of incoming)
+      if (Number.isSafeInteger(e.seq) && e.seq > 0 && !bySeq.has(e.seq)) bySeq.set(e.seq, e);
+    if (bySeq.size === prev.events.length) return prev;
+    fresh = Array.from(bySeq.values()).sort((a, b) => a.seq - b.seq);
+    prev = INITIAL_PROJECTION;
   }
-  if (!changed) return prev;
-
-  const sorted = Array.from(bySeq.values()).sort((a, b) => a.seq - b.seq);
-  let planVersion = 0;
-  let retryCount = 0;
-  let replanCount = 0;
-  let preservedSubtasks: string[] = [];
-  let terminalStatus: DerivedRunProjection['terminalStatus'] = 'running';
-  const planHistory: DerivedRunProjection['planHistory'] = [];
-  const animationSteps: AnimationStep[] = [];
-
-  for (const ev of sorted) {
+  const sorted = prev.events.concat(fresh);
+  let { planVersion, retryCount, replanCount, preservedSubtasks, terminalStatus } = prev;
+  const planHistory = prev.planHistory.slice();
+  const animationSteps = prev.animationSteps.slice();
+  for (const ev of fresh) {
     const step = mapEventToAnimationStep(ev);
     animationSteps.push(step);
     const p = ev.payload || {};
 
+    if (['human_intervention_requested', 'human_approval_required'].includes(ev.event_type))
+      terminalStatus = 'awaiting_input';
+    if (['human_decision_recorded', 'task_resuming'].includes(ev.event_type)) terminalStatus = 'running';
     if (ev.event_type === 'plan_created') {
       const v = Number(p.plan_version ?? ev.plan_version ?? 1);
       planVersion = Math.max(planVersion, v);
@@ -481,7 +624,9 @@ export function reduceRunEvents(
       const v = Number(p.plan_version ?? ev.plan_version ?? planVersion + 1);
       planVersion = Math.max(planVersion, v);
       replanCount = Math.max(replanCount + 1, Number(p.replan_count ?? replanCount + 1));
-      const pres = Array.isArray(p.preserved_subtask_ids) ? (p.preserved_subtask_ids as string[]) : preservedSubtasks;
+      const pres = Array.isArray(p.preserved_subtask_ids)
+        ? (p.preserved_subtask_ids as string[])
+        : preservedSubtasks;
       preservedSubtasks = pres;
       planHistory.push({
         version: v,
@@ -495,6 +640,8 @@ export function reduceRunEvents(
       terminalStatus = 'blocked';
     } else if (ev.event_type === 'budget_exceeded') {
       terminalStatus = 'budget_exceeded';
+    } else if (ev.event_type === 'task_cancelled') {
+      terminalStatus = 'cancelled';
     } else if (ev.event_type === 'task_failed') {
       terminalStatus = 'failed';
     }

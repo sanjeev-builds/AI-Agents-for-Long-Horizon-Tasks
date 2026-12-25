@@ -1,43 +1,134 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Activity,
-  BarChart3,
+  ArrowUpRight,
+  Bell,
+  Boxes,
   Cpu,
+  Database,
+  FlaskConical,
+  GitBranch,
   History,
-  Info,
   LayoutDashboard,
-  Maximize2,
-  Minimize2,
-  PlayCircle,
-  PlusCircle,
+  Menu,
+  PanelLeft,
+  Plus,
+  Presentation,
   RefreshCw,
+  Search,
   Settings,
-  ShieldCheck,
+  ShieldAlert,
+  TerminalSquare,
+  X,
 } from 'lucide-react';
+import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './api';
-import { AgentWorldCanvas } from './components/AgentWorldCanvas';
+import { CommandCentreView } from './components/CommandCentreView';
 import { EngineeringInspector } from './components/EngineeringInspector';
+import { MemoryExplorerView } from './components/MemoryExplorerView';
 import { NewRunPanel } from './components/NewRunPanel';
+import { PresentationView } from './components/PresentationView';
+import { RecoveryCentreView } from './components/RecoveryCentreView';
 import { ResearchAnalyticsView } from './components/ResearchAnalyticsView';
+import { RunHistoryView } from './components/RunHistoryView';
+import { SettingsView } from './components/SettingsView';
+import { WorkflowStudioView } from './components/WorkflowStudioView';
+import { date, mode, title } from './components/common';
+import { ConfirmDialog, ToastContainer, type ToastMessage } from './components/ui/Primitives';
+import {
+  clearStoredRunId,
+  loadStoredRunId,
+  reconcileRunFetchError,
+  saveStoredRunId,
+} from './state/activeRunStorage';
 import { INITIAL_PROJECTION, reduceRunEvents, type DerivedRunProjection } from './state/eventReducer';
+import { loadStoredTheme, saveStoredTheme, type ThemeMode } from './state/metrics';
 import type {
   BenchmarkResponse,
+  CheckpointsSnapshotResponse,
   DomainInfo,
   HealthResponse,
+  HierarchyResponse,
   LogEntryEvent,
+  MemorySnapshotResponse,
   ModelStatusResponse,
+  Phase2BenchmarkResponse,
+  RecoveryAndRoutingResponse,
   RunDetailResponse,
   RunSummary,
   ScenarioInfo,
+  SystemCapabilitiesResponse,
   VerificationReportResponse,
   WorkstationId,
 } from './types';
 
-type PageId = 'world' | 'new_run' | 'dashboard' | 'runs' | 'research' | 'settings' | 'about';
+const AgentWorldCanvas = React.lazy(() => import('./components/AgentWorldCanvas'));
+
+type PageId =
+  | 'overview'
+  | 'world'
+  | 'workflows'
+  | 'memory'
+  | 'recovery'
+  | 'research'
+  | 'runs'
+  | 'settings'
+  | 'new_run';
+
+const NAV_ITEMS: Array<{
+  id: Exclude<PageId, 'new_run'>;
+  label: string;
+  icon: React.FC<{ className?: string }>;
+}> = [
+  { id: 'overview', label: 'Command Centre', icon: LayoutDashboard },
+  { id: 'world', label: 'Agent World', icon: Boxes },
+  { id: 'workflows', label: 'Workflows', icon: GitBranch },
+  { id: 'memory', label: 'Memory', icon: Database },
+  { id: 'recovery', label: 'Recovery', icon: RefreshCw },
+  { id: 'research', label: 'Research Lab', icon: FlaskConical },
+  { id: 'runs', label: 'Run History', icon: History },
+  { id: 'settings', label: 'Settings', icon: Settings },
+];
+
+const PAGE_TITLES: Record<PageId, { title: string }> = {
+  overview: {
+    title: 'Command Centre',
+  },
+  world: {
+    title: 'Agent World 4.0',
+  },
+  workflows: {
+    title: 'Workflow Studio',
+  },
+  memory: {
+    title: 'Memory Explorer',
+  },
+  recovery: {
+    title: 'Recovery Centre',
+  },
+  research: {
+    title: 'Research Lab',
+  },
+  runs: {
+    title: 'Run History',
+  },
+  settings: {
+    title: 'Settings & Diagnostics',
+  },
+  new_run: {
+    title: 'Create Workflow',
+  },
+};
 
 export const App: React.FC = () => {
-  const [page, setPage] = useState<PageId>('world');
+  const [page, setPage] = useState<PageId>('overview');
+  const [jump, jumpTo] = useState<{ run: string | null; event: number }>();
   const [presentationMode, setPresentationMode] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => innerWidth >= 961 && innerWidth < 1140);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [inspectorOpen, setInspectorOpen] = useState(false);
+
+  const [theme, setTheme] = useState<ThemeMode>(() =>
+    loadStoredTheme(typeof window !== 'undefined' ? window.localStorage : null),
+  );
 
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [modelStatus, setModelStatus] = useState<ModelStatusResponse | null>(null);
@@ -45,63 +136,220 @@ export const App: React.FC = () => {
   const [scenarios, setScenarios] = useState<ScenarioInfo[]>([]);
   const [runs, setRuns] = useState<RunSummary[]>([]);
   const [benchmarks, setBenchmarks] = useState<BenchmarkResponse | null>(null);
+  const [phase2Benchmarks, setPhase2Benchmarks] = useState<Phase2BenchmarkResponse | null>(null);
+  const [capabilities, setCapabilities] = useState<SystemCapabilitiesResponse | null>(null);
 
-  const [selectedRunId, setSelectedRunId] = useState<string | null>(() => {
-    try {
-      return window.localStorage.getItem('aaflht_active_run_id');
-    } catch {
-      return null;
-    }
-  });
+  const [selectedRunId, setSelectedRunId] = useState<string | null>(() =>
+    loadStoredRunId(typeof window !== 'undefined' ? window.localStorage : null),
+  );
+  const selectedRunIdRef = useRef<string | null>(selectedRunId);
+  selectedRunIdRef.current = selectedRunId;
+  const runsRef = useRef<RunSummary[]>([]);
+  runsRef.current = runs;
+
   const [runDetail, setRunDetail] = useState<RunDetailResponse | null>(null);
   const [verification, setVerification] = useState<VerificationReportResponse | null>(null);
+  const [hierarchy, setHierarchy] = useState<HierarchyResponse | null>(null);
+  const [memorySnapshot, setMemorySnapshot] = useState<MemorySnapshotResponse | null>(null);
+  const [checkpointsSnapshot, setCheckpointsSnapshot] = useState<CheckpointsSnapshotResponse | null>(null);
+  const [recoveryRouting, setRecoveryRouting] = useState<RecoveryAndRoutingResponse | null>(null);
   const [projection, setProjection] = useState<DerivedRunProjection>(INITIAL_PROJECTION);
   const [selectedStation, setSelectedStation] = useState<WorkstationId>('orchestrator');
   const [sseConnected, setSseConnected] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
+  const [loadingBootstrap, setLoadingBootstrap] = useState(true);
+
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const [confirmState, setConfirmState] = useState<{
+    open: boolean;
+    action: 'cancel' | 'resume' | null;
+  }>({ open: false, action: null });
 
   const sseRef = useRef<EventSource | null>(null);
 
+  // Apply theme attribute to document root
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.dataset.theme = theme;
+    }
+    saveStoredTheme(typeof window !== 'undefined' ? window.localStorage : null, theme);
+  }, [theme]);
+
+  // Close mobile drawer on Escape
+  useEffect(() => {
+    if (!mobileNavOpen && !presentationMode && !inspectorOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !document.fullscreenElement && !palette.current?.open) {
+        if (inspectorOpen) setInspectorOpen(false);
+        else if (mobileNavOpen) setMobileNavOpen(false);
+        else setPresentationMode(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileNavOpen, presentationMode, inspectorOpen]);
+
+  const pushToast = useCallback((tone: ToastMessage['tone'], title: string, detail?: string) => {
+    const id = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    setToasts((prev) => [...prev.slice(-3), { id, tone, title, detail }]);
+    window.setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 4500);
+  }, []);
+
+  const dismissToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  const [cycle, reload] = React.useReducer((n) => n + 1, 0);
+  const [memoryRun, setMemoryRun] = useState<RunSummary>();
+  const [motion, setMotion] = useState(() => {
+    try {
+      return localStorage.getItem('aw-motion') === 'reduce';
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    document.documentElement.dataset.reduce = String(motion);
+    try {
+      localStorage.setItem('aw-motion', motion ? 'reduce' : 'auto');
+    } catch {
+      /* Use in-memory preference when storage is unavailable. */
+    }
+  }, [motion]);
+  useEffect(() => {
+    let stale = false;
+    async function find() {
+      for (const run of runs) {
+        if (stale) return;
+        const mem = await api.getRunMemory(run.run_id).catch(() => null);
+        if (mem?.records.length) {
+          if (!stale) {
+            setMemoryRun(run);
+            if (!selectedRunIdRef.current) setSelectedRunId(run.run_id);
+          }
+          return;
+        }
+      }
+      if (!stale && !selectedRunIdRef.current) setSelectedRunId(runs[0]?.run_id ?? null);
+    }
+    if (
+      runs.length &&
+      !memoryRun &&
+      (!selectedRunId || memorySnapshot?.count === 0 || checkpointsSnapshot?.checkpoints.length === 0)
+    )
+      void find();
+    return () => {
+      stale = true;
+    };
+  }, [runs, selectedRunId, memorySnapshot, memoryRun, checkpointsSnapshot]);
   const refreshBootstrap = useCallback(async () => {
     try {
+      setLoadingBootstrap(true);
       setApiError(null);
-      const [h, m, d, r, b] = await Promise.all([
+      const [h, d, r, b, b2, cap] = await Promise.all([
         api.getHealth(),
-        api.getModelStatus(),
         api.getDomains(),
         api.listRuns(),
-        api.getBenchmarks(),
+        api.getBenchmarks().catch(() => null),
+        api.getPhase2Benchmarks().catch(() => null),
+        api.getSystemCapabilities().catch(() => null),
       ]);
       setHealth(h);
-      setModelStatus(m);
       setDomains(d.domains);
       setScenarios(d.scenarios);
       setRuns(r);
       setBenchmarks(b);
-      if (!selectedRunId && r.length > 0) {
-        setSelectedRunId(r[0].run_id);
+      setPhase2Benchmarks(b2);
+      setCapabilities(cap);
+      api
+        .getModelStatus()
+        .then(setModelStatus)
+        .catch(() => setModelStatus(null));
+
+      const curSelected = selectedRunIdRef.current;
+      if (!curSelected && r.length > 0) {
+        const active = r.find((x) =>
+          ['running', 'queued', 'approval_required', 'clarification_required'].includes(x.run_status),
+        );
+        if (active) setSelectedRunId(active.run_id);
+      } else if (
+        curSelected &&
+        !runsRef.current.some((x) => x.run_id === curSelected) &&
+        !r.some((item) => item.run_id === curSelected)
+      ) {
+        const fallback = r.length > 0 ? r[0].run_id : null;
+        if (fallback) {
+          saveStoredRunId(typeof window !== 'undefined' ? window.localStorage : null, fallback);
+        } else {
+          clearStoredRunId(typeof window !== 'undefined' ? window.localStorage : null);
+        }
+        setSelectedRunId(fallback);
+        pushToast('info', 'Saved workflow unavailable', 'Showing the most recent available run.');
       }
     } catch (err) {
       setApiError(err instanceof Error ? err.message : 'Backend API unreachable on http://127.0.0.1:8000');
+    } finally {
+      setLoadingBootstrap(false);
     }
-  }, [selectedRunId]);
+  }, []);
 
   useEffect(() => {
     refreshBootstrap();
   }, [refreshBootstrap]);
 
-  const refreshRunAuthoritativeState = useCallback(async (runId: string) => {
-    try {
-      const [det, ver] = await Promise.all([
-        api.getRunDetail(runId),
-        api.getRunVerification(runId),
-      ]);
-      setRunDetail(det);
-      setVerification(ver);
-    } catch (err) {
-      setApiError(err instanceof Error ? err.message : 'Failed to load run details');
+  const handleRunFetchFailure = useCallback((runId: string, err: unknown): boolean => {
+    const res = reconcileRunFetchError(
+      err,
+      runId,
+      runsRef.current,
+      typeof window !== 'undefined' ? window.localStorage : null,
+    );
+    if (res.handledAsMissing) {
+      setApiError(null);
+      pushToast(
+        'info',
+        'Saved workflow unavailable',
+        res.nextRunId ? 'Showing another recorded run.' : 'No selected workflow.',
+      );
+      setSelectedRunId(res.nextRunId);
+      return true;
     }
+    setApiError(res.errorMessage);
+    return false;
   }, []);
+
+  const revision = useRef(0);
+  const refreshRunAuthoritativeState = useCallback(
+    async (runId: string): Promise<boolean> => {
+      const token = ++revision.current;
+      try {
+        const [det, ver, hier, mem, cp, rec] = await Promise.all([
+          api.getRunDetail(runId),
+          api.getRunVerification(runId),
+          api.getRunHierarchy(runId).catch(() => null),
+          api.getRunMemory(runId).catch(() => null),
+          api.getRunCheckpoints(runId).catch(() => null),
+          api.getRunRecovery(runId).catch(() => null),
+        ]);
+        if (selectedRunIdRef.current !== runId || revision.current !== token) return false;
+        setApiError(null);
+        setRunDetail(det);
+        setVerification(ver);
+        setHierarchy(hier);
+        setMemorySnapshot(mem);
+        setCheckpointsSnapshot(cp);
+        setRecoveryRouting(rec);
+        return true;
+      } catch (err) {
+        if (selectedRunIdRef.current === runId && revision.current === token)
+          handleRunFetchFailure(runId, err);
+        return false;
+      }
+    },
+    [handleRunFetchFailure],
+  );
 
   // Subscribe to SSE stream & catch-up persisted events whenever selectedRunId changes
   useEffect(() => {
@@ -110,30 +358,71 @@ export const App: React.FC = () => {
       sseRef.current = null;
     }
     setSseConnected(false);
-    if (!selectedRunId) {
-      setRunDetail(null);
-      setVerification(null);
-      setProjection(INITIAL_PROJECTION);
-      return;
-    }
+    setRunDetail(null);
+    setVerification(null);
+    setHierarchy(null);
+    setMemorySnapshot(null);
+    setCheckpointsSnapshot(null);
+    setRecoveryRouting(null);
+    setProjection(INITIAL_PROJECTION);
+    if (!selectedRunId) return;
 
-    try {
-      window.localStorage.setItem('aaflht_active_run_id', selectedRunId);
-    } catch {
-      // ignore storage failure
-    }
+    saveStoredRunId(typeof window !== 'undefined' ? window.localStorage : null, selectedRunId);
 
     let cancelled = false;
-    setProjection(INITIAL_PROJECTION);
 
+    let refreshTimer: number | undefined;
+    const scheduleSnapshot = () => {
+      window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => {
+        if (!cancelled) {
+          void refreshRunAuthoritativeState(selectedRunId);
+          api
+            .listRuns()
+            .then((list) => {
+              if (!cancelled) setRuns(list);
+            })
+            .catch(() => {});
+        }
+      }, 120);
+    };
+    const pendingEvents: LogEntryEvent[] = [];
+    let flushTimer: number | undefined;
     const connect = async () => {
-      await refreshRunAuthoritativeState(selectedRunId);
+      const loaded = await refreshRunAuthoritativeState(selectedRunId);
+      if (cancelled || !loaded) return;
       const evResp = await api.getRunEvents(selectedRunId, 0);
       if (cancelled) return;
       setProjection((prev) => reduceRunEvents(prev, evResp.events));
       const lastSeq = evResp.events.length ? evResp.events[evResp.events.length - 1].seq : 0;
 
-      const src = new EventSource(`/api/v1/runs/${encodeURIComponent(selectedRunId)}/stream?after_seq=${lastSeq}`);
+      if (
+        ['task_completed', 'task_failed', 'task_blocked', 'task_cancelled', 'budget_exceeded'].includes(
+          evResp.events.at(-1)?.event_type || '',
+        )
+      ) {
+        if (
+          ['running', 'queued'].includes(
+            runsRef.current.find((x) => x.run_id === selectedRunId)?.run_status || '',
+          )
+        ) {
+          void refreshRunAuthoritativeState(selectedRunId);
+          api
+            .listRuns()
+            .then(setRuns)
+            .catch(() => {});
+        }
+        return;
+      }
+      if (
+        !['queued', 'running'].includes(
+          runsRef.current.find((x) => x.run_id === selectedRunId)?.run_status ?? 'running',
+        )
+      )
+        return;
+      const src = new EventSource(
+        `/api/v1/runs/${encodeURIComponent(selectedRunId)}/stream?after_seq=${lastSeq}`,
+      );
       sseRef.current = src;
       src.onopen = () => setSseConnected(true);
       src.onerror = () => setSseConnected(false);
@@ -141,24 +430,41 @@ export const App: React.FC = () => {
       const handleEvent = (raw: MessageEvent) => {
         try {
           const parsed = JSON.parse(raw.data) as LogEntryEvent;
-          setProjection((prev) => reduceRunEvents(prev, [parsed]));
+          pendingEvents.push(parsed);
+          if (flushTimer === undefined)
+            flushTimer = window.setTimeout(() => {
+              flushTimer = undefined;
+              const batch = pendingEvents.splice(0);
+              if (!cancelled) setProjection((prev) => reduceRunEvents(prev, batch));
+            }, 32);
           if (
             [
               'plan_created',
+              'milestone_plan_created',
+              'milestone_refined',
+              'checkpoint_saved',
+              'checkpoint_restored',
+              'human_intervention_requested',
+              'human_decision_recorded',
+              'contract_revised',
               'execution_reported',
               'verification_completed',
               'replan_applied',
               'goal_verification_completed',
               'task_completed',
               'task_blocked',
+              'task_cancelled',
               'budget_exceeded',
               'task_failed',
             ].includes(parsed.event_type)
           ) {
-            refreshRunAuthoritativeState(selectedRunId);
-            api.listRuns().then(setRuns).catch(() => {});
+            scheduleSnapshot();
           }
-          if (['task_completed', 'task_blocked', 'budget_exceeded', 'task_failed'].includes(parsed.event_type)) {
+          if (
+            ['task_completed', 'task_blocked', 'task_cancelled', 'budget_exceeded', 'task_failed'].includes(
+              parsed.event_type,
+            )
+          ) {
             src.close();
             setSseConnected(false);
           }
@@ -168,10 +474,16 @@ export const App: React.FC = () => {
       };
 
       const knownTypes = [
+        'journal_reconciled_verified',
+        'human_approval_required',
         'task_initialized',
         'planning_started',
         'plan_created',
+        'milestone_plan_created',
+        'milestone_refined',
         'subtask_started',
+        'parallel_batch_started',
+        'parallel_batch_completed',
         'tool_call_started',
         'tool_call_completed',
         'artifact_created',
@@ -179,14 +491,25 @@ export const App: React.FC = () => {
         'verification_started',
         'verification_completed',
         'policy_decision',
+        'adaptive_recovery_decision',
         'subtask_queued_for_retry',
         'replanning_started',
         'verified_progress_preserved',
         'replan_applied',
+        'checkpoint_saved',
+        'task_resuming',
+        'checkpoint_restored',
+        'memory_promoted',
+        'memory_invalidated',
+        'experience_recorded',
+        'human_intervention_requested',
+        'human_decision_recorded',
+        'contract_revised',
         'goal_verification_started',
         'goal_verification_completed',
         'task_completed',
         'task_blocked',
+        'task_cancelled',
         'budget_exceeded',
         'task_failed',
       ];
@@ -195,428 +518,630 @@ export const App: React.FC = () => {
       }
     };
 
-    connect().catch((err) => setApiError(err instanceof Error ? err.message : 'SSE connection failed'));
+    connect().catch((err) => {
+      if (!cancelled) {
+        handleRunFetchFailure(selectedRunId, err);
+      }
+    });
 
     return () => {
+      window.clearTimeout(refreshTimer);
+      window.clearTimeout(flushTimer);
       cancelled = true;
       if (sseRef.current) {
         sseRef.current.close();
         sseRef.current = null;
       }
     };
-  }, [selectedRunId, refreshRunAuthoritativeState]);
+  }, [selectedRunId, refreshRunAuthoritativeState, handleRunFetchFailure, cycle]);
 
   const handleRunStarted = (created: RunSummary) => {
     setRuns((prev) => [created, ...prev.filter((r) => r.run_id !== created.run_id)]);
+    jumpTo(undefined);
     setSelectedRunId(created.run_id);
-    setPage('world');
+    navigateTo('world');
+    pushToast('success', 'Workflow Started', `${created.run_id} (${created.domain})`);
   };
 
+  const executeResumeRun = async () => {
+    if (!selectedRunId) return;
+    try {
+      await api.resumeRun(selectedRunId);
+      await refreshRunAuthoritativeState(selectedRunId);
+      reload();
+      const updated = await api.listRuns();
+      setRuns(updated);
+      pushToast('success', 'Resume request processed');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to resume run';
+      setApiError(msg);
+      pushToast('error', 'Resume Failed', msg);
+    }
+  };
+
+  const executeCancelRun = async () => {
+    if (!selectedRunId) return;
+    try {
+      await api.cancelRun(selectedRunId);
+      await refreshRunAuthoritativeState(selectedRunId);
+      reload();
+      const updated = await api.listRuns();
+      setRuns(updated);
+      pushToast('warning', 'Run Cancelled', `${selectedRunId} marked cancelled in authoritative store.`);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to cancel run';
+      setApiError(msg);
+      pushToast('error', 'Cancel Failed', msg);
+    }
+  };
+
+  const handleSubmitIntervention = async (payload: {
+    intervention_id: string;
+    decision: 'approve' | 'reject' | 'clarify' | 'cancel';
+    response_text?: string;
+  }) => {
+    if (!selectedRunId) return;
+    try {
+      await api.submitIntervention(selectedRunId, payload);
+      await refreshRunAuthoritativeState(selectedRunId);
+      reload();
+      const updated = await api.listRuns();
+      setRuns(updated);
+      pushToast('success', 'Human Decision Recorded', `Decision "${payload.decision}" saved to audit log.`);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to submit intervention decision';
+      setApiError(msg);
+      pushToast('error', 'Intervention Error', msg);
+    }
+  };
+
+  const [scenario, setScenario] = useState('');
+  const [launching, setLaunching] = useState(false);
   const quickLaunchScenario = async (scenarioId: string) => {
     const sc = scenarios.find((s) => s.id === scenarioId);
-    if (!sc) return;
+    if (!sc || launching) return;
+    setLaunching(true);
     const fd = new FormData();
     fd.append('domain', sc.domain);
     fd.append('execution_mode', sc.mode);
     fd.append('scenario_id', sc.id);
     fd.append('user_goal', sc.description);
-    const created = await api.createRun(fd);
-    handleRunStarted(created);
+    try {
+      const created = await api.createRun(fd);
+      setRuns((prev) => [created, ...prev.filter((r) => r.run_id !== created.run_id)]);
+      setSelectedRunId(created.run_id);
+      if (!presentationMode) setPage('world');
+      pushToast('success', 'Scenario Launched', `${sc.name} → ${created.run_id}`);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to launch scenario';
+      setApiError(msg);
+      pushToast('error', 'Launch Failed', msg);
+    } finally {
+      setLaunching(false);
+    }
   };
 
-  const navItems: Array<{ id: PageId; label: string; icon: React.FC<{ className?: string }> }> = [
-    { id: 'world', label: 'Agent World', icon: PlayCircle },
-    { id: 'new_run', label: 'New Task', icon: PlusCircle },
-    { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
-    { id: 'runs', label: `Run History (${runs.length})`, icon: History },
-    { id: 'research', label: 'Research Benchmarks', icon: BarChart3 },
-    { id: 'settings', label: 'System Status', icon: Settings },
-    { id: 'about', label: 'Architecture', icon: Info },
-  ];
+  const navigateTo = (target: PageId) => {
+    window.scrollTo(0, 0);
+    jumpTo(undefined);
+    setPage(target);
+    setInspectorOpen(false);
+    if (target !== 'world') setPresentationMode(false);
+    setMobileNavOpen(false);
+  };
 
-  const meta = runDetail?.meta ?? null;
+  const handleSelectRunAndOpen = (
+    runId: string,
+    targetPage?: 'world' | 'workflows' | 'memory' | 'recovery',
+  ) => {
+    setSelectedRunId(runId);
+    if (targetPage) navigateTo(targetPage);
+  };
 
-  return (
-    <div className="min-h-screen flex flex-col bg-[#0B1020] text-[#E5E7EB]">
-      {/* Top Bar */}
-      <header className="h-14 border-b border-[#293548] bg-[#111827] px-4 flex items-center justify-between gap-3 shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-400/40 flex items-center justify-center">
-            <ShieldCheck className="w-5 h-5 text-[#38BDF8]" />
-          </div>
-          <div>
-            <div className="text-sm font-bold tracking-tight text-slate-100 leading-tight">
-              AAFLHT — Agent World
-            </div>
-            <div className="text-[10px] text-slate-400">
-              An Evidence-Gated Agentic AI Execution and Reliability Platform
-            </div>
-          </div>
+  const activeMeta = runDetail?.meta ?? null;
+  const pageHeader = PAGE_TITLES[page];
+
+  const palette = useRef<HTMLDialogElement>(null);
+  const [query, setQuery] = useState('');
+  const show = () => {
+    setQuery('');
+    palette.current?.showModal();
+  };
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        show();
+      }
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, []);
+  const commands = [
+    { label: 'New Workflow', action: () => navigateTo('new_run') },
+    ...NAV_ITEMS.map((n) => ({ label: n.label, action: () => navigateTo(n.id) })),
+    ...runs.map((r) => ({
+      label: r.user_goal + ' · ' + r.run_id,
+      action: () => handleSelectRunAndOpen(r.run_id, 'world'),
+    })),
+  ].filter((c) => c.label.toLowerCase().includes(query.toLowerCase()));
+  const groups: Record<string, string> = {
+    overview: 'Workspace',
+    memory: 'Intelligence',
+    research: 'Research',
+    settings: 'System',
+  };
+  const pending = recoveryRouting?.pending_intervention?.status === 'pending';
+  const choose = navigateTo;
+  const nav = (
+    <aside className={'side ' + (sidebarCollapsed ? 'rail ' : '') + (mobileNavOpen ? 'visible-nav' : '')}>
+      <div className="brand">
+        <svg width="34" height="36" viewBox="0 0 34 36" fill="currentColor">
+          <path d="M1 25 14 3h6L7 25zM10 25 22 5l11 20h-7l-4-8-5 8zM8 28h25l-3 5H5z" />
+        </svg>
+        <div>
+          <strong>AAFLHT</strong>
+          <small>Agent World 4.0</small>
         </div>
-
-        <div className="flex items-center gap-2.5 text-xs">
-          {/* Truthful Ollama Model Status Pill */}
-          <div
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-mono text-[11px] ${
-              modelStatus?.model_available
-                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                : 'bg-amber-500/15 border-amber-500/40 text-amber-300'
-            }`}
-          >
-            <Cpu className="w-3.5 h-3.5" />
-            <span>
-              {modelStatus?.model_available
-                ? `Ollama: ${modelStatus.configured_model}`
-                : 'Ollama: Offline / Unavailable'}
-            </span>
-          </div>
-
-          {meta && (
-            <div className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[#293548] bg-[#0B1020] font-mono text-[11px]">
-              <Activity className={`w-3.5 h-3.5 ${sseConnected ? 'text-sky-400 animate-pulse' : 'text-slate-500'}`} />
-              <span className="text-slate-300">{meta.execution_mode.toUpperCase()}</span>
-              <span className="text-slate-600">|</span>
-              <span
-                className={
-                  meta.run_status === 'completed'
-                    ? 'text-emerald-400 font-semibold'
-                    : meta.run_status === 'blocked' || meta.run_status === 'failed'
-                    ? 'text-red-400 font-semibold'
-                    : 'text-sky-300 font-semibold'
-                }
+      </div>
+      <button className="btn primary" title="New Workflow" onClick={() => choose('new_run')}>
+        <Plus />
+        <span>New Workflow</span>
+      </button>
+      <nav>
+        {NAV_ITEMS.map((n) => (
+          <React.Fragment key={n.id}>
+            {groups[n.id] && <small className="kicker">{groups[n.id]}</small>}
+            <button
+              title={n.label}
+              aria-current={page === n.id ? 'page' : undefined}
+              onClick={() => choose(n.id)}
+            >
+              <n.icon />
+              <span>{n.label}</span>
+              {pending && n.id === 'recovery' && <i className="warn" />}
+            </button>
+          </React.Fragment>
+        ))}
+      </nav>
+      <button
+        className="machine"
+        onClick={() => choose('settings')}
+        title={modelStatus?.configured_model || 'Model status'}
+      >
+        <Cpu />
+        <div>
+          {modelStatus?.configured_model || 'Local model'}
+          <small>
+            <i className={modelStatus?.model_available ? 'good' : 'warn'} />
+            {modelStatus?.model_available ? 'Available' : modelStatus ? 'Unavailable' : 'Unknown'}
+          </small>
+        </div>
+      </button>
+    </aside>
+  );
+  const ready = runDetail?.meta.run_id === selectedRunId;
+  return (
+    <div className={'shell ' + (presentationMode ? 'present' : '')}>
+      {!presentationMode && nav}
+      {mobileNavOpen && (
+        <button className="shade" aria-label="Close navigation" onClick={() => setMobileNavOpen(false)} />
+      )}
+      <dialog
+        ref={palette}
+        onClick={(e) => {
+          if (e.target === palette.current) palette.current.close();
+        }}
+        onKeyDown={(e) => {
+          if (['ArrowUp', 'ArrowDown'].includes(e.key)) {
+            e.preventDefault();
+            const els = Array.from(palette.current!.querySelectorAll<HTMLElement>('input,button'));
+            els[
+              (els.indexOf(document.activeElement as HTMLElement) +
+                (e.key === 'ArrowUp' ? -1 : 1) +
+                els.length) %
+                els.length
+            ].focus();
+          }
+        }}
+      >
+        <div className="stack">
+          <input
+            autoFocus
+            className="field"
+            placeholder="Find a page or run…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && commands.length) {
+                commands[0].action();
+                palette.current?.close();
+              }
+            }}
+          />
+          {!commands.length && 'No matches'}
+          {commands.map((c, i) => (
+            <button
+              className="row"
+              key={i}
+              onClick={() => {
+                c.action();
+                palette.current?.close();
+              }}
+            >
+              {c.label}
+              <ArrowUpRight />
+            </button>
+          ))}
+        </div>
+      </dialog>
+      <div className="min-w-0 grow">
+        <header className="top">
+          {!presentationMode && (
+            <>
+              <button
+                className="btn flat desktop"
+                title="Toggle sidebar"
+                onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
               >
-                {meta.run_status.toUpperCase()}
+                <PanelLeft />
+              </button>
+              <button className="btn flat mobile" title="Menu" onClick={() => setMobileNavOpen(true)}>
+                <Menu />
+              </button>
+            </>
+          )}
+          {!['research', 'settings', 'new_run'].includes(page) && runs.length > 0 ? (
+            <>
+              <select
+                className="runPick"
+                title={activeMeta?.user_goal}
+                aria-label="Active Run"
+                value={selectedRunId ?? ''}
+                onChange={(e) => {
+                  jumpTo(undefined);
+                  setSelectedRunId(e.target.value);
+                }}
+              >
+                {!selectedRunId && <option value="">Select workflow</option>}
+                {runs.map((r) => (
+                  <option key={r.run_id} value={r.run_id}>
+                    {title(r)} · {date(r.created_at)} · {r.run_id.slice(-5)}
+                  </option>
+                ))}
+              </select>
+              {ready && activeMeta && <span className="desktop small">{mode(activeMeta)}</span>}
+            </>
+          ) : (
+            <span className="small desktop">Autonomous Intelligence Workspace</span>
+          )}
+          <div className="grow" />
+          <button className="btn flat" title="Command palette" onClick={show}>
+            <Search />
+            <kbd className="desktop">Ctrl K</kbd>
+          </button>
+          <button
+            className="btn flat desktop"
+            title="Refresh"
+            onClick={() => {
+              refreshBootstrap();
+              reload();
+            }}
+          >
+            <RefreshCw className={loadingBootstrap ? 'animate-spin' : ''} />
+          </button>
+          <button
+            className={'btn flat ' + (pending ? 'warn' : '')}
+            title={pending ? 'Action required' : 'Interventions'}
+            onClick={() =>
+              pending
+                ? choose('recovery')
+                : pushToast(
+                    'info',
+                    recoveryRouting ? 'No pending requests for this run' : 'No intervention data',
+                  )
+            }
+          >
+            <Bell />
+            {pending && <i />}
+          </button>
+          <button
+            className="btn flat"
+            title="Presentation mode"
+            onClick={() => {
+              if (!presentationMode) choose('world');
+              setPresentationMode(!presentationMode);
+            }}
+          >
+            {presentationMode ? (
+              <>
+                <X />
+                Exit
+              </>
+            ) : (
+              <Presentation />
+            )}
+          </button>
+        </header>
+        {/* Backend Error / Disconnection Banner */}
+        {apiError && (
+          <div
+            role="alert"
+            className="mx-3 sm:mx-5 mt-3 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-red-300"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <ShieldAlert className="w-4 h-4 shrink-0 text-red-400" />
+              <span className="truncate">
+                Backend communication issue: <span className="font-mono">{apiError}</span>
               </span>
             </div>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setPresentationMode((p) => !p)}
-            title="Toggle projector-friendly presentation mode"
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#172033] hover:bg-slate-700 border border-[#293548] text-slate-200 text-xs"
-          >
-            {presentationMode ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-            <span className="hidden sm:inline">{presentationMode ? 'Exit Focus' : 'Present'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={refreshBootstrap}
-            title="Refresh backend & Ollama status"
-            className="p-1.5 rounded-md bg-[#172033] hover:bg-slate-700 border border-[#293548] text-slate-300"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </header>
-
-      {apiError && (
-        <div className="bg-red-500/15 border-b border-red-500/40 px-4 py-2 text-xs text-red-200 font-mono">
-          API Warning: {apiError}
-        </div>
-      )}
-
-      {/* Body Shell */}
-      <div className="flex-1 flex min-h-0">
-        {/* Left Navigation Sidebar */}
-        {!presentationMode && (
-          <aside className="w-52 border-r border-[#293548] bg-[#111827] p-3 flex flex-col justify-between shrink-0 hidden md:flex">
-            <nav className="space-y-1">
-              {navItems.map(({ id, label, icon: Icon }) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setPage(id)}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition ${
-                    page === id
-                      ? 'bg-sky-500/15 text-sky-300 border border-sky-500/40'
-                      : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/60'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{label}</span>
-                </button>
-              ))}
-            </nav>
-
-            <div className="rounded-lg border border-[#293548] bg-[#0B1020] p-2.5 text-[10px] space-y-1 text-slate-400">
-              <div className="font-semibold text-slate-200">Core Architectural Rule</div>
-              <p className="leading-relaxed">
-                Executor claims. Verifier proves. Contract locks the goal. Selective replanning preserves verified work.
-              </p>
-              <div className="font-mono text-slate-500 pt-1 border-t border-slate-800">
-                REVA · R23EA106 · Phase-I
-              </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  refreshBootstrap();
+                  reload();
+                }}
+                className="px-2.5 py-1 rounded-md border border-red-500/40 bg-surface hover:bg-elevated text-[11px] font-semibold text-primary"
+              >
+                Retry Connection
+              </button>
+              <button
+                type="button"
+                onClick={() => setApiError(null)}
+                aria-label="Dismiss error banner"
+                className="p-1 rounded hover:bg-red-500/20 text-red-300"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
             </div>
-          </aside>
+          </div>
         )}
 
-        {/* Main Workspace Content */}
-        <main className="flex-1 p-4 overflow-y-auto min-w-0">
-          {/* Mobile compact nav */}
-          <div className="flex md:hidden gap-1.5 mb-3 overflow-x-auto pb-1">
-            {navItems.map(({ id, label }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setPage(id)}
-                className={`px-2.5 py-1 rounded text-xs whitespace-nowrap border ${
-                  page === id ? 'bg-sky-500/20 border-sky-400 text-sky-300' : 'bg-[#111827] border-[#293548] text-slate-400'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          {page === 'world' && (
-            <div className="space-y-3">
-              {/* Quick One-Click Live Demo Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#293548] bg-[#111827] px-3 py-2">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] font-semibold text-slate-300 mr-1">Quick Demo:</span>
-                  {[
-                    ['normal_success', '1. Multi-Stage DAG'],
-                    ['false_success_retry', '2. False 99999 -> Retry'],
-                    ['selective_replanning', '3. Selective Replan'],
-                    ['goal_drift_u02', '4. U02 Goal Drift Blocked'],
-                    ['structured_json_success', '5. JSON Domain'],
-                  ].map(([id, label]) => (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => quickLaunchScenario(id)}
-                      className="px-2 py-1 rounded bg-[#172033] hover:bg-sky-500/20 hover:border-sky-400 border border-[#293548] text-[11px] text-slate-200 transition"
-                    >
-                      {label}
-                    </button>
+        {/* Main Workspace Surface */}
+        <main id="main-content" key={page}>
+          <div className="row heading">
+            <h1>{pageHeader.title}</h1>
+            {page === 'world' && (
+              <div className="line">
+                <select
+                  className="field"
+                  aria-label="Choose scenario"
+                  title={scenarios.find((s) => s.id === scenario)?.name}
+                  value={scenario}
+                  onChange={(e) => setScenario(e.target.value)}
+                >
+                  <option value="" disabled>
+                    Choose scenario
+                  </option>
+                  {scenarios.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
+                    </option>
                   ))}
+                </select>
+                {scenario && (
                   <button
-                    type="button"
-                    onClick={() => setPage('new_run')}
-                    className="px-2 py-1 rounded bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-[11px] text-sky-300 font-medium"
+                    className="btn primary"
+                    disabled={launching}
+                    onClick={() => quickLaunchScenario(scenario)}
                   >
-                    + Custom / Live Ollama
+                    Launch
                   </button>
-                </div>
-
-                {meta && (
-                  <div className="flex items-center gap-3 font-mono text-[11px] text-slate-300">
-                    <span>Plan v{meta.plan_version}</span>
-                    <span>Verified {meta.verified_requirements}/{meta.total_requirements}</span>
-                    <span>Tools {meta.total_tool_calls}</span>
-                    <span>Replans {meta.replan_count}</span>
-                  </div>
                 )}
+                <button className="btn" onClick={() => setInspectorOpen(!inspectorOpen)}>
+                  <TerminalSquare />
+                  {inspectorOpen ? 'Close snapshot' : 'Run snapshot'}
+                </button>
               </div>
-
-              {/* Agent World + Live Inspector Split */}
-              <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-                <div className="xl:col-span-8">
-                  <AgentWorldCanvas
-                    steps={projection.animationSteps}
-                    preservedSubtasks={projection.preservedSubtasks}
-                    backendStatus={meta?.run_status ?? 'idle'}
-                    isHistoricalReplay={Boolean(runDetail?.is_historical_replay)}
-                    onSelectStation={setSelectedStation}
-                  />
-                </div>
-                <div className="xl:col-span-4 xl:h-[630px]">
-                  <EngineeringInspector
-                    runDetail={runDetail}
-                    verification={verification}
-                    projection={projection}
-                    selectedStation={selectedStation}
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {page === 'new_run' && (
-            <NewRunPanel
-              domains={domains}
-              scenarios={scenarios}
-              modelStatus={modelStatus}
-              onRunStarted={handleRunStarted}
-            />
-          )}
-
-          {page === 'dashboard' && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <StatCard label="Total Runs" value={String(runs.length)} sub="Persisted isolated workspaces" />
-                <StatCard
-                  label="Verified Completed"
-                  value={String(runs.filter((r) => r.run_status === 'completed').length)}
-                  sub="Passed immutable goal gate"
-                  accent="text-emerald-400"
+            )}
+          </div>
+          {!selectedRunId || ready || ['research', 'settings', 'new_run', 'runs'].includes(page) ? (
+            <>
+              {page === 'overview' && (
+                <CommandCentreView
+                  runs={runs}
+                  activeRun={runDetail}
+                  recovery={recoveryRouting}
+                  modelStatus={modelStatus}
+                  capabilities={capabilities}
+                  events={projection.events}
+                  verification={verification}
+                  onSelectRun={handleSelectRunAndOpen}
+                  onNewTask={() => navigateTo('new_run')}
+                  onNavigate={(target) => navigateTo(target)}
                 />
-                <StatCard
-                  label="Blocked / Rejected"
-                  value={String(runs.filter((r) => r.run_status === 'blocked' || r.run_status === 'budget_exceeded').length)}
-                  sub="Zero false completions"
-                  accent="text-amber-300"
-                />
-                <StatCard
-                  label="Supported Domains"
-                  value={String(domains.length)}
-                  sub="revenue_v1, structured_json_v1"
-                  accent="text-sky-300"
-                />
-              </div>
+              )}
 
-              <div className="rounded-xl border border-[#293548] bg-[#111827] p-4">
-                <h2 className="text-sm font-semibold text-slate-100 mb-3">Recent Runs</h2>
-                {runs.length === 0 ? (
-                  <p className="text-xs text-slate-400">No runs recorded yet. Launch a scenario from Agent World or New Task.</p>
-                ) : (
-                  <div className="space-y-2">
-                    {runs.slice(0, 8).map((r) => (
+              {page === 'world' && (
+                <div className="space-y-3">
+                  <Suspense fallback={<div className="panel">Preparing laboratory…</div>}>
+                    <AgentWorldCanvas
+                      initial={jump?.run === selectedRunId ? jump.event : undefined}
+                      key={selectedRunId}
+                      events={projection.events}
+                      present={presentationMode}
+                      setPresent={setPresentationMode}
+                      checkpoints={checkpointsSnapshot?.checkpoints}
+                      runId={selectedRunId ?? ''}
+                      status={activeMeta?.run_status}
+                      connected={sseConnected}
+                      reduced={motion}
+                      onSelectStation={setSelectedStation}
+                      onRecovery={() => choose('recovery')}
+                      onNew={() => choose('new_run')}
+                    />
+                  </Suspense>
+                  {presentationMode && runDetail && (
+                    <PresentationView
+                      runDetail={runDetail}
+                      verification={verification}
+                      projection={projection}
+                      onOpen={choose}
+                    />
+                  )}
+                  {inspectorOpen && (
+                    <>
                       <button
-                        key={r.run_id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedRunId(r.run_id);
-                          setPage('world');
-                        }}
-                        className="w-full flex items-center justify-between gap-2 rounded-lg border border-[#293548] bg-[#0B1020] px-3 py-2 hover:border-sky-400 text-left"
-                      >
-                        <div>
-                          <div className="font-mono text-xs text-slate-100">{r.run_id}</div>
-                          <div className="text-[11px] text-slate-400 truncate max-w-xl">{r.user_goal}</div>
+                        className="shade"
+                        aria-label="Close snapshot"
+                        onClick={() => setInspectorOpen(false)}
+                      />
+                      <div className="drawer stack">
+                        <div className="row">
+                          <h2>Latest backend snapshot</h2>
+                          <button className="btn" title="Close" onClick={() => setInspectorOpen(false)}>
+                            <X />
+                          </button>
                         </div>
-                        <div className="flex items-center gap-2 font-mono text-[10px]">
-                          <span className="text-slate-400">{r.domain}</span>
-                          <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300">{r.execution_mode}</span>
-                          <span
-                            className={`px-2 py-0.5 rounded font-semibold uppercase ${
-                              r.run_status === 'completed'
-                                ? 'bg-emerald-500/20 text-emerald-300'
-                                : 'bg-red-500/20 text-red-300'
-                            }`}
-                          >
-                            {r.run_status}
-                          </span>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {page === 'runs' && (
-            <div className="rounded-xl border border-[#293548] bg-[#111827] overflow-hidden">
-              <div className="px-4 py-3 border-b border-[#293548] flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-slate-100">Run History & Historical Replay</h2>
-                <span className="text-xs text-slate-400">Click any run to inspect evidence & replay animation</span>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs font-mono">
-                  <thead>
-                    <tr className="bg-[#172033] text-slate-400 border-b border-[#293548]">
-                      <th className="text-left px-3 py-2">Run ID</th>
-                      <th className="text-left px-3 py-2">Domain</th>
-                      <th className="text-left px-3 py-2">Mode</th>
-                      <th className="text-left px-3 py-2">Status</th>
-                      <th className="text-right px-3 py-2">Plan</th>
-                      <th className="text-right px-3 py-2">Tools</th>
-                      <th className="text-right px-3 py-2">Replans</th>
-                      <th className="text-right px-3 py-2">Runtime</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {runs.map((r) => (
-                      <tr
-                        key={r.run_id}
-                        onClick={() => {
-                          setSelectedRunId(r.run_id);
-                          setPage('world');
-                        }}
-                        className="border-b border-slate-800/70 hover:bg-sky-500/10 cursor-pointer"
-                      >
-                        <td className="px-3 py-2 text-sky-300">{r.run_id}</td>
-                        <td className="px-3 py-2 text-slate-300">{r.domain}</td>
-                        <td className="px-3 py-2 text-slate-400">{r.execution_mode}</td>
-                        <td className="px-3 py-2 font-semibold uppercase">{r.run_status}</td>
-                        <td className="px-3 py-2 text-right">v{r.plan_version}</td>
-                        <td className="px-3 py-2 text-right">{r.total_tool_calls}</td>
-                        <td className="px-3 py-2 text-right">{r.replan_count}</td>
-                        <td className="px-3 py-2 text-right text-slate-400">
-                          {r.elapsed_seconds != null ? `${r.elapsed_seconds}s` : '—'}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-
-          {page === 'research' && <ResearchAnalyticsView benchmarks={benchmarks} />}
-
-          {page === 'settings' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="rounded-xl border border-[#293548] bg-[#111827] p-4 space-y-2 text-xs font-mono">
-                <h2 className="text-sm font-sans font-semibold text-slate-100">Backend Health</h2>
-                <pre className="p-3 rounded bg-[#0B1020] text-slate-300 overflow-x-auto">
-                  {JSON.stringify(health, null, 2)}
-                </pre>
-              </div>
-              <div className="rounded-xl border border-[#293548] bg-[#111827] p-4 space-y-2 text-xs font-mono">
-                <h2 className="text-sm font-sans font-semibold text-slate-100">Local Ollama Model Status</h2>
-                <pre className="p-3 rounded bg-[#0B1020] text-slate-300 overflow-x-auto">
-                  {JSON.stringify(modelStatus, null, 2)}
-                </pre>
-              </div>
-            </div>
-          )}
-
-          {page === 'about' && (
-            <div className="rounded-xl border border-[#293548] bg-[#111827] p-6 space-y-4 max-w-4xl">
-              <h2 className="text-base font-bold text-slate-100">
-                AAFLHT — AI Agents for Long-Horizon Tasks (Phase-I Architecture)
-              </h2>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Developed at REVA University (School of CSE, B.Tech CSE — AI & ML, Problem Statement{' '}
-                <code className="text-sky-300">CAIML_Nimrita_Koul_3_PS_212</code>, Student: Sanjeev Kumar, SRN{' '}
-                <code className="text-sky-300">R23EA106</code>). Assigned technical module:{' '}
-                <strong className="text-emerald-300">Independent Verification and Selective Replanning</strong>.
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="rounded-lg border border-[#293548] bg-[#0B1020] p-3">
-                  <div className="font-semibold text-sky-300 mb-1">LLM-Driven Components</div>
-                  <p className="text-slate-400">
-                    Planner (<code className="text-slate-200">planner.py</code>) and Executor action selection (<code className="text-slate-200">executor.py</code>) powered by local Ollama <code className="text-slate-200">qwen2.5:7b</code> with Pydantic JSON schema enforcement.
-                  </p>
+                        <p>Includes all recorded events, independent of replay position.</p>
+                        <EngineeringInspector
+                          key={selectedRunId}
+                          runDetail={runDetail}
+                          verification={verification}
+                          projection={projection}
+                          selectedStation={selectedStation}
+                          hierarchy={hierarchy}
+                          memory={memorySnapshot}
+                          checkpoints={checkpointsSnapshot}
+                          recovery={recoveryRouting}
+                          onCancelRun={() => setConfirmState({ open: true, action: 'cancel' })}
+                          onSubmitIntervention={handleSubmitIntervention}
+                        />
+                      </div>
+                    </>
+                  )}
                 </div>
-                <div className="rounded-lg border border-[#293548] bg-[#0B1020] p-3">
-                  <div className="font-semibold text-emerald-300 mb-1">Deterministic Verification & Control</div>
-                  <p className="text-slate-400">
-                    Independent Verifier (<code className="text-slate-200">verifier.py</code>), Immutable Contracts (<code className="text-slate-200">schemas.py</code>), Task State Store (<code className="text-slate-200">state_store.py</code>), Replanning Policy & Budgets (<code className="text-slate-200">policy.py</code>), and 8 Sandboxed Tools (<code className="text-slate-200">tools.py</code>) run with zero LLM self-grading.
-                  </p>
-                </div>
-              </div>
-            </div>
+              )}
+              {page === 'workflows' && (
+                <WorkflowStudioView
+                  key={selectedRunId}
+                  runDetail={runDetail}
+                  hierarchy={hierarchy}
+                  verification={verification}
+                  projection={projection}
+                  onNewTask={() => navigateTo('new_run')}
+                />
+              )}
+
+              {page === 'memory' && (
+                <MemoryExplorerView
+                  key={selectedRunId}
+                  checkpoints={checkpointsSnapshot}
+                  alternative={memoryRun}
+                  onSwitch={setSelectedRunId}
+                  runDetail={runDetail}
+                  memory={memorySnapshot}
+                  verification={verification}
+                  onNewTask={() => navigateTo('new_run')}
+                />
+              )}
+
+              {page === 'recovery' && (
+                <RecoveryCentreView
+                  replay={(n) => {
+                    navigateTo('world');
+                    jumpTo({ run: selectedRunId, event: n });
+                  }}
+                  key={selectedRunId}
+                  alternative={memoryRun}
+                  onSwitch={setSelectedRunId}
+                  runDetail={runDetail}
+                  checkpoints={checkpointsSnapshot}
+                  recovery={recoveryRouting}
+                  projection={projection}
+                  onRequestResume={() => setConfirmState({ open: true, action: 'resume' })}
+                  onRequestCancel={() => setConfirmState({ open: true, action: 'cancel' })}
+                  onSubmitIntervention={handleSubmitIntervention}
+                  onNewTask={() => navigateTo('new_run')}
+                />
+              )}
+
+              {page === 'research' && (
+                <ResearchAnalyticsView
+                  benchmarks={benchmarks}
+                  phase2Benchmarks={phase2Benchmarks}
+                  onNotify={(title, detail) => pushToast('info', title, detail)}
+                />
+              )}
+
+              {page === 'runs' && (
+                <RunHistoryView
+                  runs={runs}
+                  selectedRunId={selectedRunId}
+                  runDetail={runDetail}
+                  verification={verification}
+                  checkpoints={checkpointsSnapshot}
+                  onSelectRun={(id) => setSelectedRunId(id)}
+                  onOpenRunIn={(id, target) => handleSelectRunAndOpen(id, target)}
+                  onNewTask={() => navigateTo('new_run')}
+                />
+              )}
+
+              {page === 'settings' && (
+                <SettingsView
+                  reduced={motion}
+                  setReduced={setMotion}
+                  domains={domains}
+                  health={health}
+                  modelStatus={modelStatus}
+                  capabilities={capabilities}
+                  theme={theme}
+                  onChangeTheme={setTheme}
+                  onRefresh={() => {
+                    refreshBootstrap();
+                    pushToast(
+                      'info',
+                      'Diagnostics Refreshed',
+                      'Queried live FastAPI health, Ollama & sandbox status.',
+                    );
+                  }}
+                />
+              )}
+
+              {page === 'new_run' && (
+                <NewRunPanel
+                  domains={domains}
+                  scenarios={scenarios}
+                  modelStatus={modelStatus}
+                  onRunStarted={handleRunStarted}
+                />
+              )}
+            </>
+          ) : (
+            <p>{apiError ? 'Workflow unavailable' : 'Loading workflow…'}</p>
           )}
         </main>
       </div>
+
+      {/* Confirmation Dialog for Destructive / State-Changing Controls */}
+      <ConfirmDialog
+        open={confirmState.open}
+        title={
+          confirmState.action === 'cancel'
+            ? 'Cancel Active Workflow?'
+            : 'Resume Workflow from Latest Checkpoint?'
+        }
+        description={
+          confirmState.action === 'cancel'
+            ? `This will signal the backend to stop run ${selectedRunId ?? ''} and persist a terminal cancelled state.`
+            : `The backend will validate saved state and use checkpoint fallback if needed for ${selectedRunId}.`
+        }
+        confirmLabel={confirmState.action === 'cancel' ? 'Confirm Cancel' : 'Confirm Resume'}
+        tone={confirmState.action === 'cancel' ? 'danger' : 'primary'}
+        onCancel={() => setConfirmState({ open: false, action: null })}
+        onConfirm={() => {
+          const act = confirmState.action;
+          setConfirmState({ open: false, action: null });
+          if (act === 'cancel') executeCancelRun();
+          else if (act === 'resume') executeResumeRun();
+        }}
+      />
+
+      {/* Live Toast Notifications */}
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
     </div>
   );
 };
 
-const StatCard: React.FC<{ label: string; value: string; sub: string; accent?: string }> = ({
-  label,
-  value,
-  sub,
-  accent = 'text-slate-100',
-}) => (
-  <div className="rounded-xl border border-[#293548] bg-[#111827] p-4">
-    <div className="text-xs text-slate-400">{label}</div>
-    <div className={`text-2xl font-mono font-bold mt-1 ${accent}`}>{value}</div>
-    <div className="text-[11px] text-slate-500 mt-0.5">{sub}</div>
-  </div>
-);
+export default App;

@@ -1,0 +1,175 @@
+{
+  "captured_at": "2026-12-24T13:01:29",
+  "screenshots": [
+    "after_01_command_centre.png",
+    "after_02_agent_world.png",
+    "after_03_workflow_studio.png",
+    "after_04_memory_explorer.png",
+    "after_05_recovery_centre.png",
+    "after_06_research_lab.png",
+    "after_07_run_history.png",
+    "after_15_settings.png",
+    "after_08_new_task_wizard.png",
+    "after_09_presentation_mode.png",
+    "after_10_light_theme.png",
+    "after_11_1920x1080.png",
+    "after_12_1366x768.png",
+    "after_13_1024x768.png",
+    "after_14_mobile_390x844.png"
+  ],
+  "checks": {
+    "command_centre": {
+      "layout": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "scrollWidth": 1433,
+        "horizontalOverflow": false,
+        "theme": "dark",
+        "headerHeight": 59,
+        "hasCanvas": false,
+        "canvasWidth": 0,
+        "canvasHeight": 0,
+        "h1Text": "Command Centre"
+      },
+      "phaser_lazy_not_loaded_on_overview": true,
+      "shows_fail_closed_docker": true
+    },
+    "agent_world": {
+      "launched_selective_replan": true,
+      "layout": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "scrollWidth": 1433,
+        "horizontalOverflow": false,
+        "theme": "dark",
+        "headerHeight": 59,
+        "hasCanvas": true,
+        "canvasWidth": 673,
+        "canvasHeight": 414,
+        "h1Text": "Agent World 2.0"
+      },
+      "canvas_rendered": true,
+      "inspector_tabs_found": [
+        "Overview",
+        "Verifier",
+        "Plan",
+        "Tools",
+        "Mem",
+        "CP",
+        "Recovery",
+        "Routing",
+        "Files",
+        "Log"
+      ],
+      "all_10_inspector_tabs_present": true
+    },
+    "workflow_studio": {
+      "hasSvg": true,
+      "nodeCount": 3,
+      "hasPlanDiff": true
+    },
+    "memory_explorer": {
+      "has_4_layers": true,
+      "has_isolation_notice": true
+    },
+    "recovery_centre": {
+      "has_checkpoints_section": true,
+      "has_policy_section": true,
+      "has_journal_section": true
+    },
+    "research_lab": {
+      "hasPhase2": true,
+      "hasLiveSlice": true,
+      "hasPhase1": true,
+      "hasExportButtons": true,
+      "chartCount": 8
+    },
+    "run_history": {
+      "shows_runs": true,
+      "has_search": true
+    },
+    "settings": {
+      "has_theme_toggle": true,
+      "has_individual_project_note": true,
+      "has_fail_closed_sandbox": true
+    },
+    "new_task_wizard": {
+      "shows_all_4_domains": true,
+      "controlled_code_honestly_disabled": true,
+      "has_contract_preview": true
+    },
+    "presentation_mode": {
+      "entered_presentation": true,
+      "canvas_rendered": true,
+      "escape_exits_cleanly": true
+    },
+    "light_theme": {
+      "dom_theme": "light",
+      "stored_theme": "light",
+      "passed": true
+    },
+    "backend_offline_graceful_degradation": {
+      "hasAlertBanner": true,
+      "alertText": "Backend communication issue: HTTP 500Retry Connection",
+      "appStillAlive": true
+    }
+  },
+  "responsive": {
+    "1920x1080": {
+      "innerWidth": 1920,
+      "innerHeight": 1080,
+      "scrollWidth": 1920,
+      "horizontalOverflow": false,
+      "theme": "dark",
+      "headerHeight": 59,
+      "hasCanvas": true,
+      "canvasWidth": 911,
+      "canvasHeight": 560,
+      "h1Text": "Agent World 2.0"
+    },
+    "1366x768": {
+      "innerWidth": 1366,
+      "innerHeight": 768,
+      "scrollWidth": 1359,
+      "horizontalOverflow": false,
+      "theme": "dark",
+      "headerHeight": 59,
+      "hasCanvas": false,
+      "canvasWidth": 0,
+      "canvasHeight": 0,
+      "h1Text": "Command Centre"
+    },
+    "1024x768": {
+      "innerWidth": 1024,
+      "innerHeight": 768,
+      "scrollWidth": 1017,
+      "horizontalOverflow": false,
+      "theme": "dark",
+      "headerHeight": 59,
+      "hasCanvas": false,
+      "canvasWidth": 0,
+      "canvasHeight": 0,
+      "h1Text": "Workflow Studio"
+    },
+    "390x844": {
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "horizontalOverflow": false,
+      "theme": "dark",
+      "headerHeight": 84,
+      "hasCanvas": false,
+      "canvasWidth": 0,
+      "canvasHeight": 0,
+      "h1Text": "Command Centre",
+      "mobile_drawer_opened": true,
+      "mobile_drawer_closed_on_escape": true
+    }
+  },
+  "runtime_errors": {
+    "console_errors": [],
+    "uncaught_exceptions": [],
+    "failed_requests": [],
+    "http_errors": []
+  }
+}

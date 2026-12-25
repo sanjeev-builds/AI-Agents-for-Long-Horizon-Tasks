@@ -85,7 +85,17 @@ export interface RunSummary {
   execution_mode: ExecutionMode;
   scenario_id?: string | null;
   user_goal: string;
-  run_status: 'queued' | 'running' | 'completed' | 'blocked' | 'budget_exceeded' | 'failed';
+  run_status:
+    | 'queued'
+    | 'running'
+    | 'completed'
+    | 'blocked'
+    | 'budget_exceeded'
+    | 'failed'
+    | 'paused'
+    | 'cancelled'
+    | 'approval_required'
+    | 'clarification_required';
   overall_status?: string | null;
   model_name?: string | null;
   plan_version: number;
@@ -203,4 +213,180 @@ export interface BenchmarkResponse {
   dataset_count?: number;
   summary?: BenchmarkConfigStats[];
   trials?: Array<Record<string, unknown>>;
+}
+
+export interface HierarchyResponse {
+  run_id: string;
+  plan_version: number;
+  contract_version: number;
+  milestones: Array<{
+    milestone_id: string;
+    title: string;
+    status: string;
+    required: boolean;
+    depends_on: string[];
+    subtask_ids: string[];
+    refined: boolean;
+  }>;
+  requirements: Array<{
+    subtask_id: string;
+    requirement_id?: string | null;
+    milestone_id?: string | null;
+    title: string;
+    status: string;
+    required: boolean;
+    depends_on: string[];
+    artifact_dependencies: string[];
+    attempts: number;
+  }>;
+  edges: Array<{ from: string; to: string; kind: string }>;
+}
+
+export interface MemorySnapshotResponse {
+  run_id: string;
+  count: number;
+  records: Array<{
+    memory_id: string;
+    requirement_id?: string | null;
+    artifact_hashes?: Record<string, string>;
+    tags?: string[];
+    category: string;
+    trust_level: string;
+    content: string;
+    provenance: string;
+    verified: boolean;
+    invalidated: boolean;
+    invalidation_reason?: string | null;
+    created_at: string;
+  }>;
+}
+
+export interface CheckpointsSnapshotResponse {
+  run_id: string;
+  checkpoints: Array<{
+    checkpoint_id: string;
+    artifact_hashes?: Record<string, string>;
+    seq: number;
+    plan_version: number;
+    active_subtask_id?: string | null;
+    state_sha256: string;
+    budget_snapshot: Record<string, unknown>;
+    created_at: string;
+  }>;
+  journal: Array<{
+    journal_id: string;
+    idempotency_key: string;
+    subtask_id: string;
+    attempt: number;
+    side_effect_kind: string;
+    status: string;
+    updated_at: string;
+  }>;
+}
+
+export interface RecoveryAndRoutingResponse {
+  run_id: string;
+  pending_intervention?: {
+    intervention_id: string;
+    kind: string;
+    subtask_id?: string | null;
+    prompt: string;
+    proposed_action: string;
+    status: string;
+  } | null;
+  human_decisions: Array<Record<string, unknown>>;
+  contract_version: number;
+  contract_revisions: Array<Record<string, unknown>>;
+  recovery_decisions: Array<{
+    seq: number;
+    subtask_id?: string | null;
+    action: string;
+    reason: string;
+    failure_record?: {
+      category: string;
+      severity: string;
+      recoverable: boolean;
+    } | null;
+    backoff_seconds?: number;
+  }>;
+  model_routing: {
+    stats?: {
+      default_model: string;
+      total_requests: number;
+      total_tokens: number;
+      failures: number;
+      fallbacks: number;
+    } | null;
+    history: Array<Record<string, unknown>>;
+  };
+}
+
+export interface Phase2BenchmarkResponse {
+  available: boolean;
+  phase2_ablation?: {
+    generated_at: string;
+    mode: string;
+    model: string;
+    task_count: number;
+    domains: string[];
+    total_trials: number;
+    summary: Array<{
+      config_id: string;
+      label: string;
+      trials: number;
+      claimed_completions: number;
+      verified_completions: number;
+      false_acceptances: number;
+      recoveries_succeeded: number;
+      checkpoint_recoveries: number;
+      repeated_completed_subtasks: number;
+      wasted_permanent_retries: number;
+      avg_tool_calls: number;
+      avg_llm_requests: number;
+      avg_runtime_ms: number;
+    }>;
+  } | null;
+  live_llm_slice?: {
+    generated_at: string;
+    mode: string;
+    model: string;
+    trials: number;
+    verified_completions: number;
+    results: Array<{
+      task_id: string;
+      domain: string;
+      overall_status: string;
+      verified_complete: boolean;
+      plan_version: number;
+      replan_count: number;
+      total_rounds: number;
+      total_tool_calls: number;
+      llm_requests: number;
+      total_tokens: number;
+      checkpoints_saved: number;
+      verified_memories_stored: number;
+      duration_seconds: number;
+    }>;
+  } | null;
+}
+
+export interface SystemCapabilitiesResponse {
+  phase: string;
+  ownership: string;
+  domains: Array<{
+    kind: string;
+    display_name: string;
+    description: string;
+    permitted_tools?: string[];
+    verification_layers?: string[];
+    security_policy: string;
+    deterministic_scope_note?: string;
+  }>;
+  sandbox: {
+    docker_available: boolean;
+    untrusted_code_execution_enabled?: boolean;
+    isolation_mode: string;
+    details: string;
+  };
+  capabilities: Record<string, boolean>;
 }

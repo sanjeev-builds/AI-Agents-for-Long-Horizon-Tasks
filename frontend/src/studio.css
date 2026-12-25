@@ -1,0 +1,481 @@
+.labMini img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 16px 20px #05091460);
+}
+.studio.lab {
+  height: clamp(630px, calc(100dvh - 176px), 1250px);
+  background: #10151d;
+  box-shadow: 0 18px 42px #04091318;
+}
+.studio.lab:fullscreen {
+  height: 100dvh;
+}
+.studioBar,
+.switcher,
+.guide,
+.railMarks,
+.delta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.studioBar {
+  background: #161c25;
+  justify-content: space-between;
+  padding: 9px 16px;
+}
+.switcher {
+  gap: 3px;
+  background: #0d1118;
+  padding: 3px;
+  border-radius: 8px;
+}
+.switcher button,
+.jump {
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 13px;
+  color: #b6c2d2;
+  border-radius: 6px;
+}
+.switcher button:hover,
+.jump:hover:enabled {
+  background: #242e3b;
+  color: white;
+}
+.switcher button[aria-pressed='true'] {
+  background: #313b4c;
+  color: white;
+  box-shadow: 0 2px 5px #080b1280;
+}
+.studio .stage {
+  background:
+    radial-gradient(ellipse, #192840, transparent 75%), radial-gradient(#7389a425 1px, transparent 1px);
+  background-size:
+    auto,
+    18px 18px;
+}
+.studio .transport {
+  gap: 5px;
+  padding: 10px 16px 14px;
+}
+.timeRack {
+  flex: 1;
+  min-width: 240px;
+}
+.eventTrack {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  margin: 6px 6px 0;
+  cursor: pointer;
+}
+.eventTrack span {
+  flex: 1;
+  border-radius: 2px;
+}
+.eventTrack input {
+  position: absolute;
+  inset: -7px -6px;
+  width: calc(100% + 12px);
+  height: 26px;
+  opacity: 0;
+}
+.eventTrack:focus-within {
+  outline: 2px solid #96cfff;
+  outline-offset: 6px;
+}
+.needle {
+  position: absolute;
+  top: -3px;
+  width: 4px;
+  height: 18px;
+  background: white;
+  box-shadow: 0 1px 6px black;
+  border-radius: 3px;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+.railMarks {
+  gap: 1px;
+  flex-wrap: wrap;
+}
+.jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px;
+  font-size: 12px;
+  color: #d0dae8;
+}
+.jump b {
+  font-weight: 500;
+  color: #97a9c1;
+}
+.shell .jump svg:not([width='34']) {
+  width: 14px;
+  height: 14px;
+}
+.jump0 svg {
+  color: #ff8387;
+}
+.jump1 svg {
+  color: #65dfac;
+}
+.jump2 svg,
+.jump3 svg {
+  color: #ffbf78;
+}
+.jump4 svg {
+  color: #68e6de;
+}
+.lab .jump:disabled {
+  opacity: 0.65;
+}
+.eventInfo {
+  gap: 14px;
+  padding: 15px;
+}
+.stationEvidence {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  background: #0d121a;
+  border-radius: 8px;
+}
+.lab .link,
+.lab .stationEvidence small,
+.lab .virtual small,
+.lab .guide small {
+  color: #bdcadf;
+}
+.lab .eventInfo .link:hover {
+  color: #ffae88;
+}
+.delta {
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+  flex-wrap: wrap;
+}
+.delta b {
+  color: #e4eefb;
+}
+.eventList {
+  display: grid;
+  gap: 10px;
+  min-height: 0;
+  grid-template-rows: auto auto 1fr;
+  flex: 1;
+}
+.virtual {
+  overflow: auto;
+  min-height: 0;
+}
+.virtual button {
+  position: absolute;
+  left: 0;
+  text-align: left;
+  padding: 6px;
+  width: 100%;
+  height: 56px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-bottom: 1px solid #222d3b;
+}
+.virtual button:hover,
+.virtual [aria-current] {
+  background: #253148;
+  color: #ffb383;
+}
+.orbitModel {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+}
+.orbitReset {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+}
+.orbitLoading {
+  position: absolute;
+  inset: 40% 15%;
+  text-align: center;
+  pointer-events: none;
+}
+.guide {
+  background: #1b2533;
+  justify-content: space-between;
+  padding: 14px 20px;
+  gap: 24px;
+}
+.guide > div:first-child {
+  flex: 1;
+}
+.shell .guide h2 {
+  font-size: clamp(16px, 1.55vw, 24px);
+  max-height: 3.9em;
+  overflow: auto;
+}
+.projector .transport > .row {
+  display: none;
+}
+.present .heading {
+  display: none;
+}
+.present .studio.lab:not(:fullscreen) {
+  height: calc(100dvh - 108px);
+  min-height: 600px;
+}
+@media (min-width: 1101px) {
+  .inspecting .orbitModel {
+    left: 366px;
+  }
+}
+@media (max-width: 1250px) {
+  .jump {
+    padding-inline: 4px;
+  }
+  .timelineControls {
+    gap: 6px;
+  }
+}
+@media (max-width: 1020px) {
+  .timeRack {
+    flex-basis: 100%;
+    order: -1;
+    margin-bottom: 10px;
+  }
+  .studio .stage {
+    min-height: 290px;
+  }
+  .timelineControls {
+    justify-content: center;
+  }
+  .railMarks {
+    justify-content: center;
+  }
+  .studio.lab {
+    min-height: 666px;
+  }
+}
+@media (max-width: 720px) {
+  .studioBar {
+    gap: 4px;
+    flex-wrap: wrap;
+    padding: 7px;
+  }
+  .switcher button {
+    padding: 7px 6px;
+    font-size: 12px;
+  }
+  .studioBar .line {
+    gap: 3px;
+  }
+  .studioBar .btn {
+    min-height: 30px;
+    padding: 4px 6px !important;
+  }
+  .studioBar .btn:first-child svg {
+    display: none;
+  }
+  .studio .transport {
+    padding: 10px;
+    font-size: 13px;
+  }
+  .guide {
+    padding: 6px;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .guide .delta {
+    order: 2;
+  }
+  .studio .stageState {
+    font-size: 11px;
+  }
+  .studio .stageState small {
+    font-size: 11px;
+  }
+  .studio .transport .row {
+    justify-content: center;
+  }
+  .studio .eventInfo {
+    z-index: 2;
+  }
+  .studio.lab {
+    height: max(680px, calc(100dvh - 206px));
+  }
+  .studio.lab:fullscreen {
+    min-height: 0;
+    overflow: auto;
+  }
+  .projector .guide h2 {
+    font-size: 15px;
+  }
+  .projector .guide .btn {
+    font-size: 12px;
+  }
+  .jump {
+    font-size: 11.5px;
+  }
+  .studio .transport .line {
+    gap: 5px;
+  }
+}
+@media (max-height: 560px) {
+  .studio.lab:fullscreen {
+    min-height: 0;
+    overflow: auto;
+  }
+  .studio:fullscreen .stage {
+    min-height: 260px;
+  }
+}
+
+.shell svg.figure:not(.edges):not([width='34']) {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 900px;
+}
+.paper {
+  overflow: auto;
+  background: #f8fafc;
+  border-radius: 6px;
+}
+.compare .field {
+  flex: 1;
+  min-width: min(260px, 100%);
+}
+.atlasFlow {
+  display: grid;
+  grid-template-columns: 1fr auto minmax(0, 1.4fr) auto 1fr;
+  align-items: center;
+  gap: 18px;
+}
+.atlasFlow > .source,
+.paths {
+  display: grid;
+  gap: 9px;
+}
+.atlasFlow > .source {
+  padding: 16px;
+  background: var(--bg-panel);
+  border-radius: 8px;
+  box-shadow: inset 3px 0 var(--teal);
+}
+.paths div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+}
+.paths .btn[aria-pressed='true'] {
+  background: var(--teal);
+  color: var(--bg-canvas);
+}
+.atlasFlow > svg,
+.source > svg,
+.restore > svg {
+  color: var(--teal);
+}
+.restore {
+  gap: 12px;
+}
+.restoreSteps {
+  position: relative;
+  animation: reveal 0.24s;
+}
+.restoreSteps .row {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.restoreSteps b {
+  flex: 1;
+  min-width: 118px;
+}
+.revisionFlow .row {
+  padding: 14px;
+  background: var(--bg-panel);
+  margin-bottom: 16px;
+  border-radius: 8px;
+}
+.revisionFlow .row span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.revision strong {
+  position: relative;
+  text-align: center;
+  justify-self: center;
+}
+.revision strong:before,
+.revision strong:after {
+  content: '';
+  display: block;
+  position: absolute;
+  top: 50%;
+  width: 27px;
+  height: 2px;
+  background: currentColor;
+}
+.revision strong:before {
+  right: 110%;
+}
+.revision strong:after {
+  left: 110%;
+}
+.revision span:last-child {
+  text-align: right;
+}
+.revisionFlow .diff > span:last-child {
+  text-align: right;
+}
+.revisionFlow .diff > span:nth-child(2) {
+  text-align: center;
+}
+.revision[data-change='Revised'] span:last-child,
+.revision[data-change='Added'] span:last-child {
+  animation: slide 0.45s;
+}
+.overviewFocus {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1;
+}
+@media (max-width: 990px) {
+  .atlasFlow {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .atlasFlow > .source,
+  .paths {
+    width: 100%;
+  }
+  .atlasFlow > svg {
+    transform: rotate(90deg);
+  }
+  .revision strong:before,
+  .revision strong:after {
+    display: none;
+  }
+}
+
+.pager {
+  justify-content: center;
+  padding: 8px;
+  gap: 12px;
+}
+.paper:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
