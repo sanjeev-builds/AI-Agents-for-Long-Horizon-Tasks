@@ -1,9 +1,0 @@
-{
-  "source_csv": "sales.csv",
-  "row_count": 2,
-  "total_revenue": 30.0,
-  "monthly_breakdown": {
-    "2026-01": 10.0,
-    "2026-02": 20.0
-  }
-}

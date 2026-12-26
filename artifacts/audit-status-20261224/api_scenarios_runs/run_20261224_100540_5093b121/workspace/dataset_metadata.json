@@ -1,6 +1,0 @@
-{
-  "source_csv": "sales.csv",
-  "date_column": "date",
-  "amount_column": "revenue",
-  "status": "validated"
-}
