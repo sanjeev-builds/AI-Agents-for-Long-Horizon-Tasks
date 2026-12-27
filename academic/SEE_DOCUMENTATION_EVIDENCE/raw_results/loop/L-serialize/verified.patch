@@ -1,0 +1,6 @@
+--- a/rules.py
++++ b/rules.py
+@@ -1,2 +1,2 @@
+ def serialize(record):
+-    return {k:v for k,v in record.items() if v}
++    return {k:v for k,v in record.items() if v is not None}

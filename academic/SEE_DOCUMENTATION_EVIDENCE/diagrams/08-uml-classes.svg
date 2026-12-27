@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3200" height="1920" viewBox="0 0 1600 960" font-family="Arial, sans-serif"><title>UML classes behind repository repair</title><desc>Hollow triangles point to base classes. Dashed arrows show orchestrator dependencies.</desc><defs><marker id="end" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#425B71"/></marker></defs>
+<rect x="0" y="0" width="1600" height="960" rx="0" fill="white" stroke="none" stroke-width="2.5"/>
+<rect x="0" y="0" width="1600" height="8" rx="0" fill="#007665" stroke="none" stroke-width="2.5"/>
+<text x="60" y="54" text-anchor="start" font-size="21" fill="#007665" font-weight="700">AAFLHT    /    DESIGN    /    08</text>
+<text x="60" y="108" text-anchor="start" font-size="43" fill="#142F49" font-weight="700">UML classes behind repository repair</text>
+<text x="60" y="148" text-anchor="start" font-size="24" fill="#425B71" font-weight="400">Hollow triangles point to base classes. Dashed arrows show orchestrator dependencies.</text>
+<rect x="106" y="203" width="388" height="116" rx="6" fill="#EFF5FA" stroke="#285D9D" stroke-width="2.5"/>
+<text x="300" y="244" text-anchor="middle" font-size="26" fill="#142F49" font-weight="700">Planner</text>
+<polyline points="106,263 494,263" stroke="#425B71" fill="none" stroke-width="2.6"/>
+<text x="300" y="300" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">base class</text>
+<rect x="106" y="454" width="388" height="116" rx="6" fill="#EFF5FA" stroke="#285D9D" stroke-width="2.5"/>
+<text x="300" y="495" text-anchor="middle" font-size="26" fill="#142F49" font-weight="700">RepairPlanner</text>
+<polyline points="106,514 494,514" stroke="#425B71" fill="none" stroke-width="2.6"/>
+<text x="300" y="551" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">refine_milestone()</text>
+<polyline points="300,454 300,349" stroke="#425B71" fill="none" stroke-width="2.6"/>
+<polygon points="300,319 284,349 316,349" fill="white" stroke="#425B71" stroke-width="3"/>
+<polyline points="649,730 300,570" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)" stroke-dasharray="9,7"/>
+<rect x="606" y="203" width="388" height="116" rx="6" fill="#EFF5FA" stroke="#285D9D" stroke-width="2.5"/>
+<text x="800" y="244" text-anchor="middle" font-size="26" fill="#142F49" font-weight="700">Executor</text>
+<polyline points="606,263 994,263" stroke="#425B71" fill="none" stroke-width="2.6"/>
+<text x="800" y="300" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">base class</text>
+<rect x="606" y="454" width="388" height="116" rx="6" fill="#EFF5FA" stroke="#285D9D" stroke-width="2.5"/>
+<text x="800" y="495" text-anchor="middle" font-size="26" fill="#142F49" font-weight="700">RepairExecutor</text>
+<polyline points="606,514 994,514" stroke="#425B71" fill="none" stroke-width="2.6"/>
+<text x="800" y="551" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">execute_subtask()</text>
+<polyline points="800,454 800,349" stroke="#425B71" fill="none" stroke-width="2.6"/>
+<polygon points="800,319 784,349 816,349" fill="white" stroke="#425B71" stroke-width="3"/>
+<polyline points="800,730 800,570" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)" stroke-dasharray="9,7"/>
+<rect x="1106" y="203" width="388" height="116" rx="6" fill="#EFF5FA" stroke="#285D9D" stroke-width="2.5"/>
+<text x="1300" y="244" text-anchor="middle" font-size="26" fill="#142F49" font-weight="700">IndependentVerifier</text>
+<polyline points="1106,263 1494,263" stroke="#425B71" fill="none" stroke-width="2.6"/>
+<text x="1300" y="300" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">base class</text>
+<rect x="1106" y="454" width="388" height="116" rx="6" fill="#EFF5FA" stroke="#285D9D" stroke-width="2.5"/>
+<text x="1300" y="495" text-anchor="middle" font-size="26" fill="#142F49" font-weight="700">RepairVerifier</text>
+<polyline points="1106,514 1494,514" stroke="#425B71" fill="none" stroke-width="2.6"/>
+<text x="1300" y="551" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">verify_goal_contract()</text>
+<polyline points="1300,454 1300,349" stroke="#425B71" fill="none" stroke-width="2.6"/>
+<polygon points="1300,319 1284,349 1316,349" fill="white" stroke="#425B71" stroke-width="3"/>
+<polyline points="951,730 1300,570" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)" stroke-dasharray="9,7"/>
+<rect x="567" y="730" width="466" height="119" rx="7" fill="#E8F6F2" stroke="#007665" stroke-width="2.5"/>
+<text x="800" y="774" text-anchor="middle" font-size="29" fill="#007665" font-weight="700">Orchestrator</text>
+<polyline points="567,788 1033,788" stroke="#425B71" fill="none" stroke-width="2.6"/>
+<text x="800" y="827" text-anchor="middle" font-size="23" fill="#142F49" font-weight="400">run_task()    ·    resume_task()</text>
+<rect x="60" y="893" width="1480" height="2" rx="0" fill="#C9D6DF" stroke="none" stroke-width="2.5"/>
+<text x="60" y="932" text-anchor="start" font-size="21" fill="#425B71" font-weight="400">build_run supplies these three specializations. Arm L further specializes RepairVerifier as PublicFeedbackVerifier.</text>
+<text x="1540" y="932" text-anchor="end" font-size="20" fill="#007665" font-weight="700">R23EA106</text>
+</svg>

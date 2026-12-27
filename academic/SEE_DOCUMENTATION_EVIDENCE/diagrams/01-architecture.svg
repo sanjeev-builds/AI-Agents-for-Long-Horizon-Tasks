@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3200" height="1920" viewBox="0 0 1600 960" font-family="Arial, sans-serif"><title>Agent World and the repair engine</title><desc>Interactive repository path • the CLI can call build_run directly. Arrows show principal calls and writes.</desc><defs><marker id="end" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#425B71"/></marker></defs>
+<rect x="0" y="0" width="1600" height="960" rx="0" fill="white" stroke="none" stroke-width="2.5"/>
+<rect x="0" y="0" width="1600" height="8" rx="0" fill="#007665" stroke="none" stroke-width="2.5"/>
+<text x="60" y="54" text-anchor="start" font-size="21" fill="#007665" font-weight="700">AAFLHT    /    DESIGN    /    01</text>
+<text x="60" y="108" text-anchor="start" font-size="43" fill="#142F49" font-weight="700">Agent World and the repair engine</text>
+<text x="60" y="148" text-anchor="start" font-size="24" fill="#425B71" font-weight="400">Interactive repository path • the CLI can call build_run directly. Arrows show principal calls and writes.</text>
+<polyline points="495,237 605,237" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="519.0" y="198" width="62" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="550.0" y="220" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">HTTP</text>
+<polyline points="995,237 1105,237" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="1008.0" y="198" width="84" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="1050.0" y="220" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">events</text>
+<polyline points="800,290 800,368" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="752.5" y="314.0" width="95" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="800.0" y="336.0" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">compose</text>
+<polyline points="605,421 495,421" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="519.0" y="382" width="62" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="550.0" y="404" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">plan</text>
+<polyline points="995,421 1105,421" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="1008.0" y="382" width="84" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="1050.0" y="404" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">record</text>
+<polyline points="300,474 300,552" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="263.5" y="498.0" width="73" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="300.0" y="520.0" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">steps</text>
+<polyline points="800,474 800,552" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="758.0" y="498.0" width="84" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="800.0" y="520.0" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">verify</text>
+<polyline points="800,474 1300,552" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="1019.0" y="498.0" width="62" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="1050.0" y="520.0" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">save</text>
+<polyline points="300,658 300,736" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="258.0" y="682.0" width="84" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="300.0" y="704.0" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">prompt</text>
+<polyline points="300,658 800,736" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="502.5" y="682.0" width="95" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="550.0" y="704.0" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">publish</text>
+<polyline points="800,658 800,736" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="747.0" y="682.0" width="106" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="800.0" y="704.0" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">validate</text>
+<polyline points="800,658 1300,736" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="1013.5" y="682.0" width="73" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="1050.0" y="704.0" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">check</text>
+<rect x="105" y="184" width="390" height="106" rx="12" fill="#EFF3F7" stroke="#142F49" stroke-width="2.5"/>
+<text x="300" y="231" text-anchor="middle" font-size="27" fill="#142F49" font-weight="700">Repository Studio</text>
+<text x="300" y="263" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">React · Agent World</text>
+<rect x="605" y="184" width="390" height="106" rx="12" fill="#EFF3F7" stroke="#142F49" stroke-width="2.5"/>
+<text x="800" y="231" text-anchor="middle" font-size="27" fill="#142F49" font-weight="700">FastAPI + RunManager</text>
+<text x="800" y="263" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Approved key → build_run</text>
+<rect x="1105" y="184" width="390" height="106" rx="12" fill="#ECF3FC" stroke="#285D9D" stroke-width="2.5"/>
+<rect x="1115" y="189" width="4" height="96" rx="0" fill="#285D9D" stroke="none" stroke-width="2.5"/>
+<text x="1300" y="231" text-anchor="middle" font-size="27" fill="#285D9D" font-weight="700">Event stream</text>
+<text x="1300" y="263" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">JSONL · history and SSE</text>
+<rect x="105" y="368" width="390" height="106" rx="49" fill="#EFF5FC" stroke="#285D9D" stroke-width="2.5"/>
+<text x="300" y="415" text-anchor="middle" font-size="27" fill="#285D9D" font-weight="700">RepairPlanner</text>
+<text x="300" y="447" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Milestones and dependencies</text>
+<rect x="605" y="368" width="390" height="106" rx="12" fill="#E8F6F2" stroke="#007665" stroke-width="2.5"/>
+<text x="800" y="415" text-anchor="middle" font-size="27" fill="#007665" font-weight="700">Orchestrator</text>
+<text x="800" y="447" text-anchor="middle" font-size="20" fill="#142F49" font-weight="400">Budgets · scheduling · recovery</text>
+<rect x="1105" y="368" width="390" height="106" rx="12" fill="#ECF3FC" stroke="#285D9D" stroke-width="2.5"/>
+<rect x="1115" y="373" width="4" height="96" rx="0" fill="#285D9D" stroke="none" stroke-width="2.5"/>
+<text x="1300" y="415" text-anchor="middle" font-size="27" fill="#285D9D" font-weight="700">TaskStateStore</text>
+<text x="1300" y="447" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">task_state.json · goal gate</text>
+<rect x="105" y="552" width="390" height="106" rx="49" fill="#EFF5FC" stroke="#285D9D" stroke-width="2.5"/>
+<text x="300" y="599" text-anchor="middle" font-size="27" fill="#285D9D" font-weight="700">RepairExecutor</text>
+<text x="300" y="631" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Index · propose · publish</text>
+<rect x="605" y="552" width="390" height="106" rx="49" fill="#EFF5FC" stroke="#285D9D" stroke-width="2.5"/>
+<text x="800" y="599" text-anchor="middle" font-size="27" fill="#285D9D" font-weight="700">RepairVerifier</text>
+<text x="800" y="631" text-anchor="middle" font-size="21" fill="#142F49" font-weight="400">Reproduce · evaluate · recheck</text>
+<rect x="1105" y="552" width="390" height="106" rx="12" fill="#ECF3FC" stroke="#285D9D" stroke-width="2.5"/>
+<rect x="1115" y="557" width="4" height="96" rx="0" fill="#285D9D" stroke="none" stroke-width="2.5"/>
+<text x="1300" y="599" text-anchor="middle" font-size="27" fill="#285D9D" font-weight="700">Run-local SQLite</text>
+<text x="1300" y="631" text-anchor="middle" font-size="21" fill="#142F49" font-weight="400">Memory · journal · checkpoints</text>
+<rect x="105" y="736" width="390" height="106" rx="12" fill="#EFF3F7" stroke="#142F49" stroke-width="2.5"/>
+<text x="300" y="783" text-anchor="middle" font-size="27" fill="#142F49" font-weight="700">Ollama</text>
+<text x="300" y="815" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Local Qwen 2.5 7B</text>
+<rect x="605" y="736" width="390" height="106" rx="12" fill="#ECF3FC" stroke="#285D9D" stroke-width="2.5"/>
+<rect x="615" y="741" width="4" height="96" rx="0" fill="#285D9D" stroke="none" stroke-width="2.5"/>
+<text x="800" y="783" text-anchor="middle" font-size="27" fill="#285D9D" font-weight="700">Versioned trees</text>
+<text x="800" y="815" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Baseline and candidate</text>
+<rect x="1105" y="736" width="390" height="106" rx="12" fill="#FFF2EA" stroke="#A34826" stroke-width="2.5"/>
+<text x="1300" y="783" text-anchor="middle" font-size="27" fill="#A34826" font-weight="700">Docker runner</text>
+<text x="1300" y="815" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Fixed operations only</text>
+<rect x="60" y="893" width="1480" height="2" rx="0" fill="#C9D6DF" stroke="none" stroke-width="2.5"/>
+<text x="60" y="932" text-anchor="start" font-size="21" fill="#425B71" font-weight="400">RunManager relays events to the browser. Other task domains share the orchestrator through different adapters.</text>
+<text x="1540" y="932" text-anchor="end" font-size="20" fill="#007665" font-weight="700">R23EA106</text>
+</svg>

@@ -1,0 +1,21 @@
+﻿Arm,Issue,Level,Outcome,Target,Regression,Private,Prompt,Output,Tokens,Seconds,Tools,Replies,Replans,Preserved
+L,discount,simple,Verified,pass,pass,pass,697,73,770,13.657,11,1,0,0
+E,discount,simple,Verified,pass,pass,pass,841,61,902,17.14,11,1,0,0
+L,pages,simple,Verified,pass,pass,pass,674,54,728,13.703,11,1,0,0
+E,pages,simple,Verified,pass,pass,pass,817,54,871,17.125,11,1,0,0
+L,serialize,intermediate,Verified,pass,pass,pass,718,76,794,14.5,11,1,0,0
+E,serialize,intermediate,Verified,pass,pass,pass,863,65,928,17.781,11,1,0,0
+L,shipping,complex,Verified,pass,pass,pass,710,100,810,16.109,11,1,0,0
+E,shipping,complex,Target failed,assertion failure,unreached,unreached,2807,202,3009,23.782,13,3,2,6
+L,inventory,simple,Private reject,pass,pass,private rejection,653,53,706,13.781,11,1,0,0
+E,inventory,simple,Private reject,pass,pass,private rejection,2613,183,2796,32.25,13,3,2,6
+L,expiry,intermediate,Private reject,pass,pass,private rejection,666,55,721,15.453,11,1,0,0
+E,expiry,intermediate,Scope denied,unreached,unreached,unreached,810,50,860,7.609,11,1,0,0
+L,config,intermediate,Target failed,assertion failure,unreached,unreached,2275,230,2505,24.407,13,3,0,0
+E,config,intermediate,Target failed,assertion failure,unreached,unreached,2715,253,2968,25.5,13,3,2,6
+L,date,intermediate,Target failed,assertion failure,unreached,unreached,2535,183,2718,21.796,13,3,0,0
+E,date,intermediate,Target failed,assertion failure,unreached,unreached,3067,324,3391,27.187,13,3,2,6
+L,dedupe,complex,Target failed,assertion failure,unreached,unreached,2390,141,2531,20.75,13,3,0,0
+E,dedupe,complex,Target failed,assertion failure,unreached,unreached,2835,141,2976,21.89,13,3,2,6
+L,invoice,long-horizon,Target failed,assertion failure,unreached,unreached,3490,259,3749,25.985,19,3,0,0
+E,invoice,long-horizon,Target failed,assertion failure,unreached,unreached,3869,181,4050,31.594,19,3,2,6

@@ -1,0 +1,13 @@
+# Verified references
+
+Checked 26 December 2026 against primary pages. Numbers follow the frozen manuscript. The two arXiv entries use initial posting years and identify later revisions. Conference DOIs below are those displayed by the proceedings.
+
+1. Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan and Yuan Cao. [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629). arXiv:2210.03629, 2022. Version 3, 10 March 2023. Use for interleaving reasoning and action.
+2. Noah Shinn, Federico Cassano, Ashwin Gopinath, Karthik Narasimhan and Shunyu Yao. [Reflexion: Language Agents with Verbal Reinforcement Learning](https://proceedings.neurips.cc/paper_files/paper/2023/hash/1b44b878bb782e6954cd888628510e90-Abstract-Conference.html). Advances in Neural Information Processing Systems 36, 2023. [DOI 10.52202/075280-0377](https://doi.org/10.52202/075280-0377). Use for feedback retained in episodic memory.
+3. Carlos E. Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir Press and Karthik Narasimhan. [SWE-bench: Can Language Models Resolve Real-World GitHub Issues?](https://arxiv.org/abs/2310.06770). arXiv:2310.06770, 2023. Version 3, 11 November 2024. The original corpus has 2,294 issues across 12 Python repositories. AAFLHT did not run this benchmark.
+4. John Yang, Carlos E. Jimenez, Alexander Wettig, Kilian Lieret, Shunyu Yao, Karthik Narasimhan and Ofir Press. [SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering](https://proceedings.neurips.cc/paper_files/paper/2024/hash/5a7c947568c1b1328ccc5230172e1e7c-Abstract-Conference.html). Advances in Neural Information Processing Systems 37, 2024. [DOI 10.52202/079017-1601](https://doi.org/10.52202/079017-1601). Use for agent interfaces in software engineering.
+5. REVA University. [REVA Internship Opportunities](https://rio.reva.edu.in/). Institutional portal, accessed 26 December 2026. Supports programme purpose and AI/ML domain. The public page did not verify this student's allocation, signed statement, attendance, rubric revision or guide discussions.
+
+## Local primary material
+
+Cite Sanjeev Kumar, *AI Agents for Long Horizon Tasks*, individual project checkout fc34abd, 25 December 2026, unpublished implementation and experiment records. The current [manuscript](research_manuscript/RESEARCH_MANUSCRIPT_PHASE_III.md) is an unpublished working draft. Its four papers are the identifiable research sources in the draft. Reconcile any separate original proposal reading list with the approved brief. The [case generator](code_snippets/cases.py.txt) defines the local corpus. No external dataset score was used.

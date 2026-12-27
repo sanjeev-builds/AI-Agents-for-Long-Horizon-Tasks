@@ -1,0 +1,24 @@
+flowchart TB
+  N0["Bound contract · Known failing baseline"]
+  N1{"Valid input? · Scope + tree"}
+  N2["Reject · No valid reproduction or tree"]
+  N3["Reject · Target still fails"]
+  N4{"Target? · Public test"}
+  N5(["Fresh container · One operation per instance"])
+  N6(["Public suite · Run pytest on snapshot"])
+  N7{"Regression? · Full suite"}
+  N8["Reject · Public behavior changed"]
+  N9["Reject · Mismatch or identity drift"]
+  N10{"Private + IDs? · Host check"}
+  N11["Pass this gate · Record verification evidence"]
+  N0 --> N1
+  N1 -->|"no"| N2
+  N1 -->|"yes"| N4
+  N5 -->|"result"| N4
+  N4 -->|"no"| N3
+  N4 -->|"yes"| N7
+  N6 -->|"result"| N7
+  N7 -->|"no"| N8
+  N7 -->|"yes"| N10
+  N10 -->|"no"| N9
+  N10 -->|"yes"| N11

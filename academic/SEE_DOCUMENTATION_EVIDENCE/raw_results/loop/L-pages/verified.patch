@@ -1,0 +1,6 @@
+--- a/rules.py
++++ b/rules.py
+@@ -1,2 +1,2 @@
+ def pages(count, size):
+-    return count // size
++    return (count + size - 1) // size

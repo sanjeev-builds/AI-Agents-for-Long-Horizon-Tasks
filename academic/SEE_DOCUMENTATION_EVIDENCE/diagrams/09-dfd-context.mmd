@@ -1,0 +1,8 @@
+flowchart TB
+  S(["0 · AAFLHT"])
+  X0["Operator"] -->|"Issue, snapshot, suite"| S
+  S -->|"Status, evidence, diff"| X0
+  X1["Ollama"] -->|"Proposed edits"| S
+  S -->|"Public context"| X1
+  X2["Docker"] -->|"Test results"| S
+  S -->|"Tree and arguments"| X2

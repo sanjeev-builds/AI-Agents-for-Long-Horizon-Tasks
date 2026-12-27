@@ -1,0 +1,25 @@
+flowchart TB
+  N0["Failure evidence · Target still charges incorrectly"]
+  N1(["Classify failure · Reason · retry budget · scope"])
+  N2{"Recoverable? · Policy"}
+  N5["Stop or pause · Permanent or exhausted"]
+  N4{"New plan? · Decision"}
+  N3(["Local retry · Only if policy permits"])
+  N7(["Apply plan v2 · Match verified obligations"])
+  N6["Keep valid work · Explore · reproduce · investigate"]
+  N8(["Revise failed work · Repair stays pending"])
+  N9(["Schedule remaining work · Same contract and limits"])
+  N10(["Interactive amendment · Event 59 · bounded request"])
+  N11["Check new candidate · Events 68–75 pass"]
+  N0 --> N1
+  N1 --> N2
+  N2 -->|"no"| N5
+  N2 -->|"yes"| N4
+  N4 -->|"retry"| N3
+  N4 -->|"yes"| N7
+  N7 --> N6
+  N7 --> N8
+  N6 --> N9
+  N8 -->|"after edit"| N11
+  N9 --> N10
+  N10 --> N11

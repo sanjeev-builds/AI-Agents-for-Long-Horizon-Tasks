@@ -1,0 +1,25 @@
+flowchart TB
+  N0["Repository Studio · React · Agent World"]
+  N1["FastAPI + RunManager · Approved key → build_run"]
+  N2[("Event stream · JSONL · history and SSE")]
+  N3(["RepairPlanner · Milestones and dependencies"])
+  N4["Orchestrator · Budgets · scheduling · recovery"]
+  N5[("TaskStateStore · task_state.json · goal gate")]
+  N6(["RepairExecutor · Index · propose · publish"])
+  N7(["RepairVerifier · Reproduce · evaluate · recheck"])
+  N8[("Run-local SQLite · Memory · journal · checkpoints")]
+  N9["Ollama · Local Qwen 2.5 7B"]
+  N10[("Versioned trees · Baseline and candidate")]
+  N11["Docker runner · Fixed operations only"]
+  N0 -->|"HTTP"| N1
+  N1 -->|"events"| N2
+  N1 -->|"compose"| N4
+  N4 -->|"plan"| N3
+  N4 -->|"record"| N5
+  N3 -->|"steps"| N6
+  N4 -->|"verify"| N7
+  N4 -->|"save"| N8
+  N6 -->|"prompt"| N9
+  N6 -->|"publish"| N10
+  N7 -->|"validate"| N10
+  N7 -->|"check"| N11

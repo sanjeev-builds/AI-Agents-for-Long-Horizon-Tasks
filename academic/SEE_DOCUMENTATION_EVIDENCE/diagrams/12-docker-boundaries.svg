@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3200" height="1920" viewBox="0 0 1600 960" font-family="Arial, sans-serif"><title>Trust boundaries during evaluation</title><desc>The Docker daemon and host evaluator are trusted. Model output and repository code remain untrusted.</desc><defs><marker id="end" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#425B71"/></marker></defs>
+<rect x="0" y="0" width="1600" height="960" rx="0" fill="white" stroke="none" stroke-width="2.5"/>
+<rect x="0" y="0" width="1600" height="8" rx="0" fill="#007665" stroke="none" stroke-width="2.5"/>
+<text x="60" y="54" text-anchor="start" font-size="21" fill="#007665" font-weight="700">AAFLHT    /    DESIGN    /    12</text>
+<text x="60" y="108" text-anchor="start" font-size="43" fill="#142F49" font-weight="700">Trust boundaries during evaluation</text>
+<text x="60" y="148" text-anchor="start" font-size="24" fill="#425B71" font-weight="400">The Docker daemon and host evaluator are trusted. Model output and repository code remain untrusted.</text>
+<polyline points="495,237 605,237" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<polyline points="995,237 1105,237" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<polyline points="800,290 800,368" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="703.0" y="314.0" width="194" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="800.0" y="336.0" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">operation + args</text>
+<polyline points="1300,290 1300,368" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="1247.0" y="314.0" width="106" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="1300.0" y="336.0" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">expected</text>
+<polyline points="300,474 300,552" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="269.0" y="498.0" width="62" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="300.0" y="520.0" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">bind</text>
+<polyline points="495,605 605,605" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<polyline points="800,474 800,552" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="758.0" y="498.0" width="84" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="800.0" y="520.0" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">launch</text>
+<polyline points="995,605 1105,605" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="1008.0" y="566" width="84" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="1050.0" y="588" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">output</text>
+<polyline points="1300,552 1300,474" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="1258.0" y="498.0" width="84" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="1300.0" y="520.0" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">actual</text>
+<polyline points="300,736 800,658" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<polyline points="800,736 800,658" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<polyline points="1300,736 800,658" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="105" y="184" width="390" height="106" rx="12" fill="#EFF3F7" stroke="#142F49" stroke-width="2.5"/>
+<text x="300" y="231" text-anchor="middle" font-size="27" fill="#142F49" font-weight="700">Trusted host</text>
+<text x="300" y="263" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Original contract and suite</text>
+<rect x="605" y="184" width="390" height="106" rx="12" fill="#E8F6F2" stroke="#007665" stroke-width="2.5"/>
+<text x="800" y="231" text-anchor="middle" font-size="27" fill="#007665" font-weight="700">Host verifier</text>
+<text x="800" y="263" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Select fixed test operation</text>
+<rect x="1105" y="184" width="390" height="106" rx="12" fill="#EFF3F7" stroke="#142F49" stroke-width="2.5"/>
+<text x="1300" y="231" text-anchor="middle" font-size="27" fill="#142F49" font-weight="700">Host oracle</text>
+<text x="1300" y="263" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Expected return values</text>
+<rect x="105" y="368" width="390" height="106" rx="12" fill="#FFF2EA" stroke="#A34826" stroke-width="2.5"/>
+<text x="300" y="415" text-anchor="middle" font-size="27" fill="#A34826" font-weight="700">Untrusted source</text>
+<text x="300" y="447" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Validated snapshot only</text>
+<rect x="605" y="368" width="390" height="106" rx="49" fill="#EFF5FC" stroke="#285D9D" stroke-width="2.5"/>
+<text x="800" y="415" text-anchor="middle" font-size="27" fill="#285D9D" font-weight="700">Docker boundary</text>
+<text x="800" y="447" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Pinned image · no pull</text>
+<rect x="1105" y="368" width="390" height="106" rx="12" fill="#ECF3FC" stroke="#285D9D" stroke-width="2.5"/>
+<rect x="1115" y="373" width="4" height="96" rx="0" fill="#285D9D" stroke="none" stroke-width="2.5"/>
+<text x="1300" y="415" text-anchor="middle" font-size="27" fill="#285D9D" font-weight="700">Host comparison</text>
+<text x="1300" y="447" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Private JSON against oracle</text>
+<rect x="105" y="552" width="390" height="106" rx="12" fill="#FFF2EA" stroke="#A34826" stroke-width="2.5"/>
+<text x="300" y="599" text-anchor="middle" font-size="27" fill="#A34826" font-weight="700">Read-only mount</text>
+<text x="300" y="631" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Candidate tree at /work</text>
+<rect x="605" y="552" width="390" height="106" rx="12" fill="#FFF2EA" stroke="#A34826" stroke-width="2.5"/>
+<text x="800" y="599" text-anchor="middle" font-size="27" fill="#A34826" font-weight="700">Disposable runner</text>
+<text x="800" y="631" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">UID 65534 · network none</text>
+<rect x="1105" y="552" width="390" height="106" rx="12" fill="#FFF2EA" stroke="#A34826" stroke-width="2.5"/>
+<text x="1300" y="599" text-anchor="middle" font-size="27" fill="#A34826" font-weight="700">Untrusted output</text>
+<text x="1300" y="631" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Exit status and bounded text</text>
+<rect x="105" y="736" width="390" height="106" rx="12" fill="#EFF3F7" stroke="#142F49" stroke-width="2.5"/>
+<text x="300" y="783" text-anchor="middle" font-size="27" fill="#142F49" font-weight="700">Filesystem controls</text>
+<text x="300" y="815" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Read-only root · tmpfs</text>
+<rect x="605" y="736" width="390" height="106" rx="12" fill="#EFF3F7" stroke="#142F49" stroke-width="2.5"/>
+<text x="800" y="783" text-anchor="middle" font-size="27" fill="#142F49" font-weight="700">Resource limits</text>
+<text x="800" y="815" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">1 CPU · 256 MiB · 48 PIDs</text>
+<rect x="1105" y="736" width="390" height="106" rx="12" fill="#EFF3F7" stroke="#142F49" stroke-width="2.5"/>
+<text x="1300" y="783" text-anchor="middle" font-size="27" fill="#142F49" font-weight="700">Privilege controls</text>
+<text x="1300" y="815" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Drop all capabilities</text>
+<rect x="60" y="893" width="1480" height="2" rx="0" fill="#C9D6DF" stroke="none" stroke-width="2.5"/>
+<text x="60" y="932" text-anchor="start" font-size="21" fill="#425B71" font-weight="400">Each check starts a fresh container. Private arguments are observable by the candidate. The host retains expected results.</text>
+<text x="1540" y="932" text-anchor="end" font-size="20" fill="#007665" font-weight="700">R23EA106</text>
+</svg>

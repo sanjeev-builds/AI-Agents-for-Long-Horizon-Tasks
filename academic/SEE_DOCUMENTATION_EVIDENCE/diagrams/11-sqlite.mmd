@@ -1,0 +1,24 @@
+flowchart TB
+  N0[("task_state.json · TaskState · contract · budgets")]
+  N1["Run identity · run_id · task_id"]
+  N2[("memory.db · memories · PK memory_id")]
+  N3[("checkpoints · PK checkpoint_id · seq")]
+  N4[("execution_journal · PK journal_id · attempt")]
+  N5[("resume_leases · PK run_id · owner_pid")]
+  N6["Snapshot data · state_json · state_sha256"]
+  N7["Intent identity · Unique idempotency_key"]
+  N8["Lease lifetime · acquired_at · expires_at"]
+  N9["Memory references · memory_refs_json"]
+  N10["Side effects · operation_type · status"]
+  N11["Resume guard · Exclusive owner per run"]
+  N1 -->|"one"| N0
+  N1 -->|"many"| N2
+  N1 -->|"many"| N3
+  N1 -->|"many"| N4
+  N1 -->|"0 or 1"| N5
+  N3 --> N6
+  N4 --> N7
+  N5 --> N8
+  N6 --> N9
+  N7 --> N10
+  N8 --> N11

@@ -1,0 +1,30 @@
+flowchart TB
+  N0["Operator · Local task owner"]
+  N1(["1.0  Bind inputs · Filter and pin identity"])
+  N2[("D1  Workspace · Baseline and candidate")]
+  N3[("D2  Run records · State · SQLite")]
+  N4(["2.0  Plan · Obligations and context"])
+  N5(["3.0  Propose and apply · Exact replacements"])
+  N6["Docker · Isolated behavior"]
+  N7(["4.0  Evaluate · Host acceptance decision"])
+  N8["Ollama · Local inference"]
+  N9[("D3  Evidence · Digests and event history")]
+  N10(["5.0  Report · State and validated diff"])
+  N11["Operator · Review and replay"]
+  N0 -->|"inputs"| N1
+  N1 -->|"base"| N2
+  N1 -->|"contract"| N4
+  N3 -->|"facts"| N4
+  N4 -->|"steps"| N5
+  N5 -->|"edits"| N2
+  N5 -->|"context"| N8
+  N8 -->|"proposal"| N5
+  N5 -->|"tree"| N7
+  N7 -->|"inputs"| N6
+  N6 -->|"results"| N7
+  N7 -->|"verdict"| N10
+  N7 -->|"state"| N3
+  N7 -->|"checks"| N9
+  N9 -->|"history"| N10
+  N10 -->|"report"| N11
+  N2 -->|"source"| N5

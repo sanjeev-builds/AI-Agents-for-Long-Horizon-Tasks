@@ -1,0 +1,21 @@
+Local checkout • 2026-12-26 IST • before academic packaging
+C:\Users\Sanjeev\Desktop\STACK\AAFLHT
+git status --short --branch
+## dev/agent-world-phase1
+git remote
+(none configured)
+git rev-parse HEAD
+fc34abddf0481decdbab37c00bd55ba23a1a5a98
+git ls-files • 2337 paths
+git log --date=iso
+fc34abd 2026-12-25 17:09:11 +0530 feat(phase-iii): add repository maintenance, isolated verification and live research evidence
+9675d49 2026-12-25 17:08:41 +0530 feat(frontend): deliver Agent World 2.0 interface, assets and browser QA
+ff76494 2026-12-25 17:08:24 +0530 feat(phase-ii): integrate agent reliability, recovery, benchmarks and review evidence
+09ba192 2026-12-04 11:32:54 +0530 fix(frontend): guard Phaser scene methods before create() and switch to Phaser.CANVAS with RootErrorBoundary
+44e2254 2026-12-04 11:11:17 +0530 docs(release): add structured_json subtask verifier, start_aaflht.ps1, SEE docs, and final engineering audit
+3a8a50a 2026-12-04 11:05:39 +0530 feat(benchmarks): add 12-dataset synthetic generator and 48-trial comparative pilot benchmark
+47b2df6 2026-12-04 11:04:53 +0530 feat(frontend): implement Phaser pixel-art Agent World, Engineering Inspector, and Research Analytics UI
+a9fa259 2026-12-04 10:57:13 +0530 feat(api): add FastAPI v1 service, SSE streaming, scenarios, and API integration tests
+71a0a90 2026-12-04 10:52:59 +0530 feat(core): remediate B02-B12, add DAG/stable IDs, structured_json_v1 domain, and v1.0 events
+5054c89 2026-12-04 10:45:00 +0530 chore: establish verified AAFLHT Phase-I baseline (2026-12-04)
+Git warned about unreadable user-level ignore settings. No tracked differences or visible untracked files before collection.

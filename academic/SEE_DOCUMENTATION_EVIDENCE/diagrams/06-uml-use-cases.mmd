@@ -1,0 +1,20 @@
+flowchart LR
+  Op["Operator"]
+  LM["Ollama"]
+  DK["Docker"]
+  subgraph App["AAFLHT"]
+    U0(["Stage an approved snapshot"])
+    U1(["Request a repair proposal"])
+    U2(["Inspect independent checks"])
+    U3(["Resume an interrupted run"])
+    U4(["Review a verified patch"])
+    U5(["Present or replay evidence"])
+  end
+  Op --- U0
+  Op --- U1
+  Op --- U2
+  Op --- U3
+  Op --- U4
+  Op --- U5
+  U1 --- LM
+  U2 --- DK

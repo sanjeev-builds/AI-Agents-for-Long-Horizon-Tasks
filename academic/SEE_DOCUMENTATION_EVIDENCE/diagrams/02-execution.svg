@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3200" height="1920" viewBox="0 0 1600 960" font-family="Arial, sans-serif"><title>From a milestone to a verified goal</title><desc>The executor reports an attempt. The verifier tests it before the controller can advance.</desc><defs><marker id="end" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#425B71"/></marker></defs>
+<rect x="0" y="0" width="1600" height="960" rx="0" fill="white" stroke="none" stroke-width="2.5"/>
+<rect x="0" y="0" width="1600" height="8" rx="0" fill="#007665" stroke="none" stroke-width="2.5"/>
+<text x="60" y="54" text-anchor="start" font-size="21" fill="#007665" font-weight="700">AAFLHT    /    DESIGN    /    02</text>
+<text x="60" y="108" text-anchor="start" font-size="43" fill="#142F49" font-weight="700">From a milestone to a verified goal</text>
+<text x="60" y="148" text-anchor="start" font-size="24" fill="#425B71" font-weight="400">The executor reports an attempt. The verifier tests it before the controller can advance.</text>
+<polyline points="495,237 605,237" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<polyline points="995,237 1105,237" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<polyline points="1300,290 1300,346" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="1241.5" y="314.0" width="117" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="1300.0" y="336.0" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">untrusted</text>
+<polyline points="1105,421 995,421" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="1030.0" y="382" width="40" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="1050.0" y="404" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">no</text>
+<polyline points="605,421 495,421" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="519.0" y="382" width="62" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="550.0" y="404" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">stop</text>
+<polyline points="800,368 800,290" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="758.0" y="314.0" width="84" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="800.0" y="336.0" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">replan</text>
+<polyline points="1300,496 1300,552" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="1274.5" y="498.0" width="51" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="1300.0" y="520.0" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">yes</text>
+<polyline points="1105,605 995,605" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<polyline points="605,605 495,605" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="530.0" y="566" width="40" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="550.0" y="588" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">no</text>
+<polyline points="105,605 60,605 60,328 665,328 665,290" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="269.0" y="313.0" width="62" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="300" y="335.0" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">next</text>
+<polyline points="800,680 800,714" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="774.5" y="682.0" width="51" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="800.0" y="704.0" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">yes</text>
+<polyline points="995,789 1105,789" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="1024.5" y="750" width="51" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="1050.0" y="772" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">yes</text>
+<polyline points="605,789 495,789" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="530.0" y="750" width="40" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="550.0" y="772" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">no</text>
+<rect x="105" y="184" width="390" height="106" rx="12" fill="#EFF3F7" stroke="#142F49" stroke-width="2.5"/>
+<text x="300" y="231" text-anchor="middle" font-size="27" fill="#142F49" font-weight="700">Bind contract</text>
+<text x="300" y="263" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Snapshot · issue · limits</text>
+<rect x="605" y="184" width="390" height="106" rx="49" fill="#EFF5FC" stroke="#285D9D" stroke-width="2.5"/>
+<text x="800" y="231" text-anchor="middle" font-size="27" fill="#285D9D" font-weight="700">Plan and refine</text>
+<text x="800" y="263" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Select ready obligation</text>
+<rect x="1105" y="184" width="390" height="106" rx="49" fill="#EFF5FC" stroke="#285D9D" stroke-width="2.5"/>
+<text x="1300" y="231" text-anchor="middle" font-size="27" fill="#285D9D" font-weight="700">Execute</text>
+<text x="1300" y="263" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Journal intent in E</text>
+<rect x="105" y="368" width="390" height="106" rx="12" fill="#FFF2EA" stroke="#A34826" stroke-width="2.5"/>
+<text x="300" y="415" text-anchor="middle" font-size="27" fill="#A34826" font-weight="700">Blocked or paused</text>
+<text x="300" y="447" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Preserve diagnostic record</text>
+<rect x="605" y="368" width="390" height="106" rx="49" fill="#EFF5FC" stroke="#285D9D" stroke-width="2.5"/>
+<text x="800" y="415" text-anchor="middle" font-size="27" fill="#285D9D" font-weight="700">Recovery policy</text>
+<text x="800" y="447" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Classify and check budget</text>
+<polygon points="1105,421 1300,346 1495,421 1300,496" fill="#ECF3FC" stroke="#285D9D" stroke-width="2.5"/>
+<text x="1300" y="415" text-anchor="middle" font-size="27" fill="#285D9D" font-weight="700">Step passed?</text>
+<text x="1300" y="447" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Verify claim</text>
+<rect x="105" y="552" width="390" height="106" rx="12" fill="#E8F6F2" stroke="#007665" stroke-width="2.5"/>
+<text x="300" y="599" text-anchor="middle" font-size="27" fill="#007665" font-weight="700">Next obligation</text>
+<text x="300" y="631" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Retain valid evidence</text>
+<polygon points="605,605 800,530 995,605 800,680" fill="#ECF3FC" stroke="#285D9D" stroke-width="2.5"/>
+<text x="800" y="599" text-anchor="middle" font-size="27" fill="#285D9D" font-weight="700">All done?</text>
+<text x="800" y="631" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Milestones</text>
+<rect x="1105" y="552" width="390" height="106" rx="49" fill="#EFF5FC" stroke="#285D9D" stroke-width="2.5"/>
+<text x="1300" y="599" text-anchor="middle" font-size="27" fill="#285D9D" font-weight="700">Commit step</text>
+<text x="1300" y="631" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Verified evidence</text>
+<rect x="105" y="736" width="390" height="106" rx="12" fill="#ECF3FC" stroke="#285D9D" stroke-width="2.5"/>
+<rect x="115" y="741" width="4" height="96" rx="0" fill="#285D9D" stroke="none" stroke-width="2.5"/>
+<text x="300" y="783" text-anchor="middle" font-size="27" fill="#285D9D" font-weight="700">Goal blocked</text>
+<text x="300" y="815" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Retain failure evidence</text>
+<polygon points="605,789 800,714 995,789 800,864" fill="#ECF3FC" stroke="#285D9D" stroke-width="2.5"/>
+<text x="800" y="783" text-anchor="middle" font-size="27" fill="#285D9D" font-weight="700">Goal passes?</text>
+<text x="800" y="815" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Recheck</text>
+<rect x="1105" y="736" width="390" height="106" rx="12" fill="#E8F6F2" stroke="#007665" stroke-width="2.5"/>
+<text x="1300" y="783" text-anchor="middle" font-size="27" fill="#007665" font-weight="700">Deliver</text>
+<text x="1300" y="815" text-anchor="middle" font-size="22" fill="#142F49" font-weight="400">Write verified.patch</text>
+<rect x="60" y="893" width="1480" height="2" rx="0" fill="#C9D6DF" stroke="none" stroke-width="2.5"/>
+<text x="60" y="932" text-anchor="start" font-size="21" fill="#425B71" font-weight="400">Success on an intermediate step still requires an independent contract check. Recovery is expanded in figure 05.</text>
+<text x="1540" y="932" text-anchor="end" font-size="20" fill="#007665" font-weight="700">R23EA106</text>
+</svg>

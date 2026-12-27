@@ -1,0 +1,12 @@
+classDiagram
+  Planner <|-- RepairPlanner
+  Orchestrator ..> RepairPlanner
+  RepairPlanner : +refine_milestone()
+  Executor <|-- RepairExecutor
+  Orchestrator ..> RepairExecutor
+  RepairExecutor : +execute_subtask()
+  IndependentVerifier <|-- RepairVerifier
+  Orchestrator ..> RepairVerifier
+  RepairVerifier : +verify_goal_contract()
+  Orchestrator : +run_task()
+  Orchestrator : +resume_task()

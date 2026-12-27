@@ -1,0 +1,379 @@
+{
+  "all_valid": {
+    "A": {
+      "n": 2,
+      "verified": 1,
+      "claims": 2,
+      "rejected_claims": 1,
+      "false_completion": 0,
+      "tools": 22,
+      "seconds": 26.406,
+      "model_responses": 2,
+      "output_tokens": 150,
+      "prompt_tokens": 1366,
+      "retries": 0,
+      "replans": 0,
+      "preserved": 0,
+      "repeated": 0,
+      "verification_seconds": 15.408,
+      "unauthorized": 0,
+      "reproduced": 2,
+      "target": {
+        "assertion failure": 1,
+        "pass": 1
+      },
+      "regression": {
+        "unreached": 1,
+        "pass": 1
+      },
+      "private": {
+        "unreached": 1,
+        "pass": 1
+      }
+    },
+    "B": {
+      "n": 2,
+      "verified": 2,
+      "claims": 2,
+      "rejected_claims": 0,
+      "false_completion": 0,
+      "tools": 22,
+      "seconds": 34.124,
+      "model_responses": 2,
+      "output_tokens": 142,
+      "prompt_tokens": 1366,
+      "retries": 0,
+      "replans": 0,
+      "preserved": 0,
+      "repeated": 0,
+      "verification_seconds": 23.078,
+      "unauthorized": 0,
+      "reproduced": 2,
+      "target": {
+        "pass": 2
+      },
+      "regression": {
+        "pass": 2
+      },
+      "private": {
+        "pass": 2
+      }
+    },
+    "C": {
+      "n": 2,
+      "verified": 1,
+      "claims": 4,
+      "rejected_claims": 3,
+      "false_completion": 0,
+      "tools": 44,
+      "seconds": 43.437,
+      "model_responses": 4,
+      "output_tokens": 292,
+      "prompt_tokens": 2980,
+      "retries": 0,
+      "replans": 2,
+      "preserved": 0,
+      "repeated": 6,
+      "verification_seconds": 22.61,
+      "unauthorized": 0,
+      "reproduced": 2,
+      "target": {
+        "assertion failure": 1,
+        "pass": 1
+      },
+      "regression": {
+        "unreached": 1,
+        "pass": 1
+      },
+      "private": {
+        "unreached": 1,
+        "pass": 1
+      }
+    },
+    "D": {
+      "n": 2,
+      "verified": 1,
+      "claims": 4,
+      "rejected_claims": 3,
+      "false_completion": 0,
+      "tools": 24,
+      "seconds": 40.453,
+      "model_responses": 4,
+      "output_tokens": 308,
+      "prompt_tokens": 3557,
+      "retries": 0,
+      "replans": 2,
+      "preserved": 6,
+      "repeated": 0,
+      "verification_seconds": 18.264,
+      "unauthorized": 0,
+      "reproduced": 2,
+      "target": {
+        "assertion failure": 1,
+        "pass": 1
+      },
+      "regression": {
+        "unreached": 1,
+        "pass": 1
+      },
+      "private": {
+        "unreached": 1,
+        "pass": 1
+      }
+    },
+    "E": {
+      "n": 10,
+      "verified": 3,
+      "claims": 21,
+      "rejected_claims": 18,
+      "false_completion": 0,
+      "tools": 128,
+      "seconds": 221.858,
+      "model_responses": 22,
+      "output_tokens": 1514,
+      "prompt_tokens": 21237,
+      "retries": 0,
+      "replans": 12,
+      "preserved": 36,
+      "repeated": 0,
+      "verification_seconds": 89.348,
+      "unauthorized": 1,
+      "reproduced": 10,
+      "target": {
+        "assertion failure": 5,
+        "pass": 4,
+        "unreached": 1
+      },
+      "regression": {
+        "unreached": 6,
+        "pass": 4
+      },
+      "private": {
+        "unreached": 6,
+        "pass": 3,
+        "private rejection": 1
+      }
+    }
+  },
+  "matched": {
+    "A": {
+      "n": 2,
+      "verified": 1,
+      "claims": 2,
+      "rejected_claims": 1,
+      "false_completion": 0,
+      "tools": 22,
+      "seconds": 26.406,
+      "model_responses": 2,
+      "output_tokens": 150,
+      "prompt_tokens": 1366,
+      "retries": 0,
+      "replans": 0,
+      "preserved": 0,
+      "repeated": 0,
+      "verification_seconds": 15.408,
+      "unauthorized": 0,
+      "reproduced": 2,
+      "target": {
+        "assertion failure": 1,
+        "pass": 1
+      },
+      "regression": {
+        "unreached": 1,
+        "pass": 1
+      },
+      "private": {
+        "unreached": 1,
+        "pass": 1
+      }
+    },
+    "B": {
+      "n": 2,
+      "verified": 2,
+      "claims": 2,
+      "rejected_claims": 0,
+      "false_completion": 0,
+      "tools": 22,
+      "seconds": 34.124,
+      "model_responses": 2,
+      "output_tokens": 142,
+      "prompt_tokens": 1366,
+      "retries": 0,
+      "replans": 0,
+      "preserved": 0,
+      "repeated": 0,
+      "verification_seconds": 23.078,
+      "unauthorized": 0,
+      "reproduced": 2,
+      "target": {
+        "pass": 2
+      },
+      "regression": {
+        "pass": 2
+      },
+      "private": {
+        "pass": 2
+      }
+    },
+    "C": {
+      "n": 2,
+      "verified": 1,
+      "claims": 4,
+      "rejected_claims": 3,
+      "false_completion": 0,
+      "tools": 44,
+      "seconds": 43.437,
+      "model_responses": 4,
+      "output_tokens": 292,
+      "prompt_tokens": 2980,
+      "retries": 0,
+      "replans": 2,
+      "preserved": 0,
+      "repeated": 6,
+      "verification_seconds": 22.61,
+      "unauthorized": 0,
+      "reproduced": 2,
+      "target": {
+        "assertion failure": 1,
+        "pass": 1
+      },
+      "regression": {
+        "unreached": 1,
+        "pass": 1
+      },
+      "private": {
+        "unreached": 1,
+        "pass": 1
+      }
+    },
+    "D": {
+      "n": 2,
+      "verified": 1,
+      "claims": 4,
+      "rejected_claims": 3,
+      "false_completion": 0,
+      "tools": 24,
+      "seconds": 40.453,
+      "model_responses": 4,
+      "output_tokens": 308,
+      "prompt_tokens": 3557,
+      "retries": 0,
+      "replans": 2,
+      "preserved": 6,
+      "repeated": 0,
+      "verification_seconds": 18.264,
+      "unauthorized": 0,
+      "reproduced": 2,
+      "target": {
+        "assertion failure": 1,
+        "pass": 1
+      },
+      "regression": {
+        "unreached": 1,
+        "pass": 1
+      },
+      "private": {
+        "unreached": 1,
+        "pass": 1
+      }
+    },
+    "E": {
+      "n": 2,
+      "verified": 1,
+      "claims": 4,
+      "rejected_claims": 3,
+      "false_completion": 0,
+      "tools": 24,
+      "seconds": 42.64,
+      "model_responses": 4,
+      "output_tokens": 314,
+      "prompt_tokens": 3556,
+      "retries": 0,
+      "replans": 2,
+      "preserved": 6,
+      "repeated": 0,
+      "verification_seconds": 19.203,
+      "unauthorized": 0,
+      "reproduced": 2,
+      "target": {
+        "assertion failure": 1,
+        "pass": 1
+      },
+      "regression": {
+        "unreached": 1,
+        "pass": 1
+      },
+      "private": {
+        "unreached": 1,
+        "pass": 1
+      }
+    }
+  },
+  "conventional": {
+    "E": {
+      "n": 10,
+      "verified": 3,
+      "claims": 21,
+      "rejected_claims": 18,
+      "false_completion": 0,
+      "tools": 128,
+      "seconds": 221.858,
+      "model_responses": 22,
+      "output_tokens": 1514,
+      "prompt_tokens": 21237,
+      "retries": 0,
+      "replans": 12,
+      "preserved": 36,
+      "repeated": 0,
+      "verification_seconds": 89.348,
+      "unauthorized": 1,
+      "reproduced": 10,
+      "target": {
+        "assertion failure": 5,
+        "pass": 4,
+        "unreached": 1
+      },
+      "regression": {
+        "unreached": 6,
+        "pass": 4
+      },
+      "private": {
+        "unreached": 6,
+        "pass": 3,
+        "private rejection": 1
+      }
+    },
+    "L": {
+      "n": 10,
+      "verified": 4,
+      "claims": 18,
+      "rejected_claims": 12,
+      "false_completion": 0,
+      "tools": 124,
+      "seconds": 180.141,
+      "model_responses": 18,
+      "output_tokens": 1224,
+      "prompt_tokens": 14808,
+      "retries": 8,
+      "replans": 0,
+      "preserved": 0,
+      "repeated": 0,
+      "verification_seconds": 87.532,
+      "unauthorized": 0,
+      "reproduced": 10,
+      "target": {
+        "assertion failure": 4,
+        "pass": 6
+      },
+      "regression": {
+        "unreached": 4,
+        "pass": 6
+      },
+      "private": {
+        "unreached": 4,
+        "pass": 4,
+        "private rejection": 2
+      }
+    }
+  }
+}

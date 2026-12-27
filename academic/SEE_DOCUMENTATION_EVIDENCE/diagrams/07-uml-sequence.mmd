@@ -1,0 +1,26 @@
+sequenceDiagram
+  participant A0 as Studio
+  participant A1 as API / worker
+  participant A2 as Orchestrator
+  participant A3 as Executor
+  participant A4 as Qwen
+  participant A5 as Verifier
+  participant A6 as Docker
+  A0->>A1: POST task key
+  A1-->>A0: 201 + run ID
+  A1->>A2: Start bound run
+  A2->>A5: Check baseline
+  A5->>A6: Run target
+  A6-->>A5: Failure
+  A2->>A3: Repair step
+  A3->>A4: Public context
+  A4-->>A3: Exact edits
+  A3-->>A2: Candidate ref
+  A2->>A5: Verify candidate
+  A5->>A6: Run checks
+  A5-->>A2: Evidence
+  A2->>A5: Final gate
+  A5->>A6: Repeat checks
+  A5-->>A2: Goal evidence
+  A2-->>A1: State + patch ready
+  A1-->>A0: GET result

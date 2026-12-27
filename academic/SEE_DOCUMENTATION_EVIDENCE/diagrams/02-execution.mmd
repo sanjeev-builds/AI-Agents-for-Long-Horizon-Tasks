@@ -1,0 +1,26 @@
+flowchart TB
+  N0["Bind contract · Snapshot · issue · limits"]
+  N1(["Plan and refine · Select ready obligation"])
+  N2(["Execute · Journal intent in E"])
+  N3["Blocked or paused · Preserve diagnostic record"]
+  N4(["Recovery policy · Classify and check budget"])
+  N5{"Step passed? · Verify claim"}
+  N6["Next obligation · Retain valid evidence"]
+  N7{"All done? · Milestones"}
+  N8(["Commit step · Verified evidence"])
+  N9[("Goal blocked · Retain failure evidence")]
+  N10{"Goal passes? · Recheck"}
+  N11["Deliver · Write verified.patch"]
+  N0 --> N1
+  N1 --> N2
+  N2 -->|"untrusted"| N5
+  N5 -->|"no"| N4
+  N4 -->|"stop"| N3
+  N4 -->|"replan"| N1
+  N5 -->|"yes"| N8
+  N8 --> N7
+  N7 -->|"no"| N6
+  N6 -->|"next"| N1
+  N7 -->|"yes"| N10
+  N10 -->|"yes"| N11
+  N10 -->|"no"| N9

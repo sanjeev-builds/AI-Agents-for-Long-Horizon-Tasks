@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3200" height="1920" viewBox="0 0 1600 960" font-family="Arial, sans-serif"><title>UML sequence for a successful repair</title><desc>Abbreviated E path • event history and delivery are read separately from the launch response.</desc><defs><marker id="end" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#425B71"/></marker></defs>
+<rect x="0" y="0" width="1600" height="960" rx="0" fill="white" stroke="none" stroke-width="2.5"/>
+<rect x="0" y="0" width="1600" height="8" rx="0" fill="#007665" stroke="none" stroke-width="2.5"/>
+<text x="60" y="54" text-anchor="start" font-size="21" fill="#007665" font-weight="700">AAFLHT    /    DESIGN    /    07</text>
+<text x="60" y="108" text-anchor="start" font-size="43" fill="#142F49" font-weight="700">UML sequence for a successful repair</text>
+<text x="60" y="148" text-anchor="start" font-size="24" fill="#425B71" font-weight="400">Abbreviated E path • event history and delivery are read separately from the launch response.</text>
+<rect x="41" y="186" width="198" height="58" rx="9" fill="#ECF3FC" stroke="none" stroke-width="2.5"/>
+<text x="140" y="223" text-anchor="middle" font-size="23" fill="#142F49" font-weight="700">Studio</text>
+<polyline points="140,244 140,864" stroke="#425B71" fill="none" stroke-width="2.6" stroke-dasharray="9,7"/>
+<rect x="261" y="186" width="198" height="58" rx="9" fill="#ECF3FC" stroke="none" stroke-width="2.5"/>
+<text x="360" y="223" text-anchor="middle" font-size="23" fill="#142F49" font-weight="700">API / worker</text>
+<polyline points="360,244 360,864" stroke="#425B71" fill="none" stroke-width="2.6" stroke-dasharray="9,7"/>
+<rect x="481" y="186" width="198" height="58" rx="9" fill="#E8F6F2" stroke="none" stroke-width="2.5"/>
+<text x="580" y="223" text-anchor="middle" font-size="23" fill="#142F49" font-weight="700">Orchestrator</text>
+<polyline points="580,244 580,864" stroke="#425B71" fill="none" stroke-width="2.6" stroke-dasharray="9,7"/>
+<rect x="701" y="186" width="198" height="58" rx="9" fill="#ECF3FC" stroke="none" stroke-width="2.5"/>
+<text x="800" y="223" text-anchor="middle" font-size="23" fill="#142F49" font-weight="700">Executor</text>
+<polyline points="800,244 800,864" stroke="#425B71" fill="none" stroke-width="2.6" stroke-dasharray="9,7"/>
+<rect x="921" y="186" width="198" height="58" rx="9" fill="#ECF3FC" stroke="none" stroke-width="2.5"/>
+<text x="1020" y="223" text-anchor="middle" font-size="23" fill="#142F49" font-weight="700">Qwen</text>
+<polyline points="1020,244 1020,864" stroke="#425B71" fill="none" stroke-width="2.6" stroke-dasharray="9,7"/>
+<rect x="1141" y="186" width="198" height="58" rx="9" fill="#E8F6F2" stroke="none" stroke-width="2.5"/>
+<text x="1240" y="223" text-anchor="middle" font-size="23" fill="#142F49" font-weight="700">Verifier</text>
+<polyline points="1240,244 1240,864" stroke="#425B71" fill="none" stroke-width="2.6" stroke-dasharray="9,7"/>
+<rect x="1361" y="186" width="198" height="58" rx="9" fill="#ECF3FC" stroke="none" stroke-width="2.5"/>
+<text x="1460" y="223" text-anchor="middle" font-size="23" fill="#142F49" font-weight="700">Docker</text>
+<polyline points="1460,244 1460,864" stroke="#425B71" fill="none" stroke-width="2.6" stroke-dasharray="9,7"/>
+<polyline points="140,284 360,284" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="164.0" y="255" width="172" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="250.0" y="277" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">POST task key</text>
+<polyline points="360,318 140,318" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)" stroke-dasharray="9,7"/>
+<rect x="175.0" y="289" width="150" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="250.0" y="311" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">201 + run ID</text>
+<polyline points="360,352 580,352" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="378.5" y="323" width="183" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="470.0" y="345" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">Start bound run</text>
+<polyline points="580,386 1240,386" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="824.0" y="357" width="172" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="910.0" y="379" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">Check baseline</text>
+<polyline points="1240,420 1460,420" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="1286.0" y="391" width="128" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="1350.0" y="413" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">Run target</text>
+<polyline points="1460,454 1240,454" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)" stroke-dasharray="9,7"/>
+<rect x="1302.5" y="425" width="95" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="1350.0" y="447" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">Failure</text>
+<polyline points="580,488 800,488" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="620.5" y="459" width="139" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="690.0" y="481" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">Repair step</text>
+<polyline points="800,522 1020,522" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="824.0" y="493" width="172" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="910.0" y="515" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">Public context</text>
+<polyline points="1020,556 800,556" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)" stroke-dasharray="9,7"/>
+<rect x="840.5" y="527" width="139" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="910.0" y="549" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">Exact edits</text>
+<polyline points="800,590 580,590" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)" stroke-dasharray="9,7"/>
+<rect x="609.5" y="561" width="161" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="690.0" y="583" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">Candidate ref</text>
+<polyline points="580,624 1240,624" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="813.0" y="595" width="194" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="910.0" y="617" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">Verify candidate</text>
+<polyline points="1240,658 1460,658" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="1286.0" y="629" width="128" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="1350.0" y="651" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">Run checks</text>
+<polyline points="1240,692 580,692" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)" stroke-dasharray="9,7"/>
+<rect x="857.0" y="663" width="106" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="910.0" y="685" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">Evidence</text>
+<polyline points="580,726 1240,726" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="846.0" y="697" width="128" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="910.0" y="719" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">Final gate</text>
+<polyline points="1240,760 1460,760" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)"/>
+<rect x="1269.5" y="731" width="161" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="1350.0" y="753" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">Repeat checks</text>
+<polyline points="1240,794 580,794" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)" stroke-dasharray="9,7"/>
+<rect x="829.5" y="765" width="161" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="910.0" y="787" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">Goal evidence</text>
+<polyline points="580,828 360,828" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)" stroke-dasharray="9,7"/>
+<rect x="356.5" y="799" width="227" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="470.0" y="821" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">State + patch ready</text>
+<polyline points="360,862 140,862" stroke="#425B71" fill="none" stroke-width="2.6" marker-end="url(#end)" stroke-dasharray="9,7"/>
+<rect x="186.0" y="833" width="128" height="30" rx="6" fill="white" stroke="none" stroke-width="2.5"/>
+<text x="250.0" y="855" text-anchor="middle" font-size="19" fill="#425B71" font-weight="700">GET result</text>
+<rect x="60" y="893" width="1480" height="2" rx="0" fill="#C9D6DF" stroke="none" stroke-width="2.5"/>
+<text x="60" y="932" text-anchor="start" font-size="21" fill="#425B71" font-weight="400">Each check group covers target, regression and private behavior. The diagram omits streaming and persistence calls.</text>
+<text x="1540" y="932" text-anchor="end" font-size="20" fill="#007665" font-weight="700">R23EA106</text>
+</svg>

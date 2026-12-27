@@ -1,0 +1,25 @@
+flowchart TB
+  N0["Trusted host · Original contract and suite"]
+  N1["Host verifier · Select fixed test operation"]
+  N2["Host oracle · Expected return values"]
+  N3["Untrusted source · Validated snapshot only"]
+  N4(["Docker boundary · Pinned image · no pull"])
+  N5[("Host comparison · Private JSON against oracle")]
+  N6["Read-only mount · Candidate tree at /work"]
+  N7["Disposable runner · UID 65534 · network none"]
+  N8["Untrusted output · Exit status and bounded text"]
+  N9["Filesystem controls · Read-only root · tmpfs"]
+  N10["Resource limits · 1 CPU · 256 MiB · 48 PIDs"]
+  N11["Privilege controls · Drop all capabilities"]
+  N0 --> N1
+  N1 --> N2
+  N1 -->|"operation + args"| N4
+  N2 -->|"expected"| N5
+  N3 -->|"bind"| N6
+  N6 --> N7
+  N4 -->|"launch"| N7
+  N7 -->|"output"| N8
+  N8 -->|"actual"| N5
+  N9 --> N7
+  N10 --> N7
+  N11 --> N7

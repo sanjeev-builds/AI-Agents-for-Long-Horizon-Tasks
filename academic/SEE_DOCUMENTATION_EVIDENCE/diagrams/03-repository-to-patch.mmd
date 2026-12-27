@@ -1,0 +1,24 @@
+flowchart TB
+  N0["Approved folder · Issue and separate suite"]
+  N1(["Filter snapshot · Guard paths and file budgets"])
+  N2[("Baseline manifest · Content hashes · test target")]
+  N3(["Reproduce · 11.50 observed vs 8.50"])
+  N4(["Rank evidence · Issue terms and local imports"])
+  N5(["Parse Python · Definitions and import graph"])
+  N6(["Build context · Public excerpts and feedback"])
+  N7(["Propose exact edits · ledger.py · subtract refunds"])
+  N8(["Validate changes · Allowlist · unique match · AST"])
+  N9["Verified patch · Review before applying"]
+  N10["Evaluate twice · Repair step and goal contract"]
+  N11[("Publish candidate · New tree and atomic pointer")]
+  N0 --> N1
+  N1 --> N2
+  N2 --> N5
+  N5 --> N4
+  N4 --> N3
+  N3 -->|"failure confirmed"| N6
+  N6 --> N7
+  N7 --> N8
+  N8 -->|"valid only"| N11
+  N11 --> N10
+  N10 -->|"pass"| N9

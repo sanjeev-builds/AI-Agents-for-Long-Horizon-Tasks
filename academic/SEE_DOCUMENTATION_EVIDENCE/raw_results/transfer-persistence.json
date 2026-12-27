@@ -1,0 +1,76 @@
+{
+  "checkpoints": 9,
+  "checkpoint sequence": [
+    [
+      1,
+      1,
+      null
+    ],
+    [
+      2,
+      1,
+      "explore"
+    ],
+    [
+      3,
+      1,
+      null
+    ],
+    [
+      4,
+      1,
+      "reproduce"
+    ],
+    [
+      5,
+      1,
+      null
+    ],
+    [
+      6,
+      1,
+      "investigate"
+    ],
+    [
+      7,
+      1,
+      null
+    ],
+    [
+      8,
+      1,
+      "repair"
+    ],
+    [
+      9,
+      1,
+      null
+    ]
+  ],
+  "execution_journal": 4,
+  "journal groups": [
+    [
+      "subtask_execution",
+      "committed",
+      4
+    ]
+  ],
+  "resume_leases": 0,
+  "memories": 5,
+  "memory groups": [
+    [
+      "procedural",
+      "verified_fact",
+      1,
+      0,
+      1
+    ],
+    [
+      "semantic",
+      "verified_fact",
+      1,
+      0,
+      4
+    ]
+  ]
+}
