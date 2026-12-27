@@ -859,6 +859,8 @@ summary {
   color: var(--text-secondary);
 }
 button.diff {
+  width: 100%;
+  align-items: center;
   padding-block: 12px;
   border-top: 1px solid var(--border-subtle);
 }
